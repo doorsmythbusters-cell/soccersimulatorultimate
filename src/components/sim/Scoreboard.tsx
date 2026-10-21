@@ -77,9 +77,8 @@ export function MatchFeed({ match, home, away }: { match: MatchState; home: Nati
               className={`sim-feed-event sim-text font-semibold ${e.type === "goal" ? (e.disallowed ? "sim-disallowed" : "sim-gold-text") : e.type === "var" ? "sim-disallowed" : "opacity-85"}`}
             >
               <span className="mr-2 inline-block w-10 opacity-70">{minuteLabel(e)}</span>
-              {e.type === "yellow" ? "🟨 " : e.type === "red" ? "🟥 " : e.type === "goal" ? "⚽ " : e.type === "var" ? "📺 " : ""}
-              {e.text}
-              {e.disallowed && " (NO GOAL)"}
+              {e.type === "yellow" ? "🟨 " : e.type === "red" ? "🟥 " : e.type === "goal" ? (e.disallowed ? "📺 " : "⚽ ") : e.type === "var" ? "📺 " : ""}
+              {shortLabel(e)}
             </li>
           ))}
         </ul>
