@@ -153,7 +153,7 @@ function resolveVar(s: MatchState, home: Nation, away: Nation, force: boolean) {
 }
 
 export function tick(state: MatchState, home: Nation, away: Nation): MatchState {
-  const s = state;
+  const s: MatchState = structuredClone(state);
   resolveVar(s, home, away, false);
   if (s.phase === "first" && s.minute === 45) {
     if (s.extra === 0)
