@@ -41,8 +41,8 @@ export function Toggle({ label, checked, onChange, disabled }: { label: string; 
 export function SpeedSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   return (
     <div className="sim-panel w-[min(46vw,11rem)] min-w-0 shrink px-3 py-2 text-center sm:w-96 sm:px-6">
-      <div className="sim-text text-base sm:text-3xl">GAME SPEED</div>
-      <div className="sim-text flex justify-between text-[10px] sm:text-base">
+      <div className="sim-text text-sm sm:text-3xl">GAME SPEED</div>
+      <div className="sim-text hidden justify-between text-[10px] sm:flex sm:text-base">
         <span>SLOW</span>
         <span>FAST</span>
       </div>

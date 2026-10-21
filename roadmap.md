@@ -8,3 +8,5 @@
 - [x] Match Aarhus flag to uploaded photo
 - [x] Move tournament access into menu
 - [x] Round UI and flags; add energetic interaction feedback without changing background or match rules
+- [x] Shorten commentary to one or two words per event
+- [x] Keep only the latest 3 commentary lines so REPLAY is reachable without scrolling

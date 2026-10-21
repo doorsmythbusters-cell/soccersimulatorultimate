@@ -167,6 +167,7 @@
 .sim-select { background: var(--sim-purple); border-radius: 12px; outline: none; }
 .sim-panel { background: var(--sim-panel); border: 4px solid var(--sim-purple); border-radius: 16px; }
 .sim-panel-soft { background: color-mix(in oklch, var(--sim-panel) 82%, transparent); border: 2px solid var(--sim-purple); border-radius: 16px; }
+.sim-action-bar { position: sticky; bottom: 0; z-index: 30; background: var(--sim-panel); border-top: 2px solid var(--sim-purple); border-radius: 16px 16px 0 0; box-shadow: 0 -10px 24px color-mix(in oklch, var(--sim-ink) 55%, transparent); }
 .sim-btn-start { background: var(--sim-start); border-radius: 12px; }
 .sim-btn-back { background: var(--sim-back); border-radius: 12px; }
 .sim-btn-gold { background: var(--sim-gold); color: var(--sim-ink); border-radius: 12px; font-weight: 800; }

@@ -78,6 +78,9 @@ function shortLabel(e: { type: string; text: string; disallowed?: boolean }): st
   }
 }
 
+/** How many commentary lines to keep on screen — newest first, so the controls below never need scrolling. */
+const FEED_ROWS = 3;
+
 /** Commentary + stats panel (new feature). */
 export function MatchFeed({ match, home, away }: { match: MatchState; home: Nation; away: Nation }) {
   const [tab, setTab] = useState<"feed" | "stats">("feed");
@@ -94,8 +97,8 @@ export function MatchFeed({ match, home, away }: { match: MatchState; home: Nati
   ];
   const varCount = match.events.filter((e) => e.disallowed).length;
   return (
-    <section className="sim-panel-soft mx-2 p-3 sm:mx-8">
-      <div className="mb-2 grid grid-cols-2 gap-2">
+    <section className="sim-panel-soft mx-2 p-2 sm:mx-8 sm:p-3">
+      <div className="mb-1.5 grid grid-cols-2 gap-2">
         {(["feed", "stats"] as const).map((t) => (
           <Button variant="sim" key={t} onClick={() => setTab(t)} className={`sim-text h-8 rounded text-xs ${tab === t ? "sim-box" : "sim-tab-off"}`}>
             {t === "feed" ? "LIVE COMMENTARY" : "MATCH STATS"}
@@ -103,17 +106,20 @@ export function MatchFeed({ match, home, away }: { match: MatchState; home: Nati
         ))}
       </div>
       {tab === "feed" ? (
-        <ul className="max-h-48 space-y-1 overflow-y-auto text-xs">
-          {match.events.map((e, i) => (
-            <li
-              key={match.events.length - i}
-              className={`sim-feed-event sim-text font-semibold ${e.type === "goal" ? (e.disallowed ? "sim-disallowed" : "sim-gold-text") : e.type === "var" ? "sim-disallowed" : "opacity-85"}`}
-            >
-              <span className="mr-2 inline-block w-10 opacity-70">{minuteLabel(e)}</span>
-              {e.type === "yellow" ? "🟨 " : e.type === "red" ? "🟥 " : e.type === "goal" ? (e.disallowed ? "📺 " : "⚽ ") : e.type === "var" ? "📺 " : ""}
-              {shortLabel(e)}
-            </li>
-          ))}
+        <ul aria-live="polite" className="flex flex-col gap-1 text-xs">
+          {match.events
+            .map((e, i) => ({ e, i }))
+            .slice(0, FEED_ROWS)
+            .map(({ e, i }) => (
+              <li
+                key={i}
+                className={`sim-feed-event sim-text font-semibold ${e.type === "goal" ? (e.disallowed ? "sim-disallowed" : "sim-gold-text") : e.type === "var" ? "sim-disallowed" : "opacity-85"}`}
+              >
+                <span className="mr-2 inline-block w-10 opacity-70">{minuteLabel(e)}</span>
+                {e.type === "yellow" ? "🟨 " : e.type === "red" ? "🟥 " : e.type === "goal" ? (e.disallowed ? "📺 " : "⚽ ") : e.type === "var" ? "📺 " : ""}
+                {shortLabel(e)}
+              </li>
+            ))}
         </ul>
       ) : (
         <table className="w-full text-xs">
