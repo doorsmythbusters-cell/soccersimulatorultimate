@@ -1,8 +1,9 @@
+import { Button } from "@/components/ui/button";
 import { flagSrc, type Nation } from "@/lib/nations";
 
 export function DiceButton({ gold, onClick, disabled }: { gold?: boolean; onClick: () => void; disabled?: boolean }) {
   return (
-    <button onClick={onClick} disabled={disabled} aria-label="Random team" className="sim-box flex h-9 w-9 shrink-0 items-center justify-center disabled:opacity-60">
+    <Button variant="sim" onClick={onClick} disabled={disabled} aria-label="Random team" className="sim-dice sim-box flex h-9 w-9 shrink-0 items-center justify-center disabled:opacity-60">
       <svg viewBox="0 0 24 24" className="h-6 w-6">
         <rect x="2" y="2" width="20" height="20" rx="4" fill={gold ? "var(--sim-gold)" : "var(--sim-ink)"} />
         {[
@@ -15,13 +16,13 @@ export function DiceButton({ gold, onClick, disabled }: { gold?: boolean; onClic
           <circle key={`${x}${y}`} cx={x} cy={y} r="1.8" fill={gold ? "var(--sim-ink)" : "var(--sim-paper)"} />
         ))}
       </svg>
-    </button>
+    </Button>
   );
 }
 
 export function Toggle({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
-    <button
+    <Button variant="sim"
       type="button"
       disabled={disabled}
       onClick={() => onChange(!checked)}
@@ -29,11 +30,11 @@ export function Toggle({ label, checked, onChange, disabled }: { label: string; 
       title={`${label}: ${checked ? "on" : "off"}`}
       className="group flex min-h-[44px] shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 px-1 disabled:cursor-not-allowed disabled:opacity-60"
     >
-      <span className="sim-text text-nowrap text-[min(3.6vw,0.95rem)] leading-none sm:text-xl">{label}</span>
-      <span className="sim-box grid h-[min(7.5vw,2.5rem)] w-[min(11vw,3.5rem)] place-items-center transition duration-150 group-active:scale-95 sm:h-11 sm:w-14">
-        {checked && <span className="sim-text text-[min(5vw,1.4rem)] leading-none sm:text-2xl">✓</span>}
+      <span className="sim-text text-nowrap text-xs leading-none sm:text-xl">{label}</span>
+      <span className="sim-toggle-track" data-checked={checked} aria-hidden="true">
+        <span className="sim-toggle-thumb">{checked ? "✓" : ""}</span>
       </span>
-    </button>
+    </Button>
   );
 }
 
@@ -61,7 +62,7 @@ export function SpeedSlider({ value, onChange }: { value: number; onChange: (v: 
 
 export function NationButton({ nation, onClick, disabled, label }: { nation: Nation; onClick: () => void; disabled?: boolean; label: string }) {
   return (
-    <button
+    <Button variant="sim"
       disabled={disabled}
       aria-label={label}
       onClick={onClick}
@@ -70,7 +71,7 @@ export function NationButton({ nation, onClick, disabled, label }: { nation: Nat
       <img src={flagSrc(nation)} alt="" className="h-5 w-7 shrink-0 object-contain sm:h-7 sm:w-10" />
       <span className="min-w-0 flex-1 text-left leading-tight [overflow-wrap:anywhere]">{nation.name.toUpperCase()}</span>
       <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs">▼</span>
-    </button>
+    </Button>
   );
 }
 

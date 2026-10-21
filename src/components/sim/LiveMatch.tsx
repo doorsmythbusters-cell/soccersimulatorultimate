@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import type { Nation } from "@/lib/nations";
 import { newMatch, penalties, quickSim, tick, type MatchState } from "@/lib/engine";
@@ -40,9 +41,9 @@ export function LiveMatch({ home, away, title, onDone, onClose }: { home: Nation
         <div className="flex items-center justify-between">
           <span className="sim-text text-lg sm:text-2xl">{title}</span>
           {!done && (
-            <button onClick={onClose} className="sim-box sim-text h-9 px-3 text-sm" aria-label="Close match">
+            <Button variant="sim" onClick={onClose} className="sim-box sim-text h-9 px-3 text-sm" aria-label="Close match">
               ✕
-            </button>
+            </Button>
           )}
         </div>
         <div className="flex justify-center">
@@ -52,7 +53,7 @@ export function LiveMatch({ home, away, title, onDone, onClose }: { home: Nation
           <TeamColumn team={home} match={match} side="home" />
           <div className="flex w-24 shrink-0 flex-col items-center sm:w-40">
             <span className="sim-text h-8 text-2xl sm:text-4xl">{clockLabel(match)}</span>
-            <span className="sim-text whitespace-nowrap text-4xl sm:text-6xl">
+            <span key={`${match.homeScore}-${match.awayScore}`} className="sim-score sim-text whitespace-nowrap text-4xl sm:text-6xl" aria-live="polite">
               {match.homeScore} - {match.awayScore}
             </span>
             {pens && <span className="sim-text sim-gold-text mt-1 text-xs sm:text-base">PENS {pens.h} - {pens.a}</span>}
@@ -63,17 +64,17 @@ export function LiveMatch({ home, away, title, onDone, onClose }: { home: Nation
         <MatchFeed match={match} home={home} away={away} />
         <div className="grid grid-cols-2 gap-3">
           {done ? (
-            <button onClick={finish} disabled={!winner} className="sim-btn-start sim-text col-span-2 h-12 text-lg">
+            <Button variant="sim" onClick={finish} disabled={!winner} className="sim-btn-start sim-text col-span-2 h-12 text-lg">
               CONTINUE
-            </button>
+            </Button>
           ) : (
             <>
-              <button onClick={() => setRunning((r) => !r)} className="sim-btn-start sim-text h-12 text-lg">
+              <Button variant="sim" onClick={() => setRunning((r) => !r)} className="sim-btn-start sim-text h-12 text-lg">
                 {running ? "PAUSE" : "RESUME"}
-              </button>
-              <button onClick={skip} className="sim-box sim-text h-12 text-lg">
+              </Button>
+              <Button variant="sim" onClick={skip} className="sim-box sim-text h-12 text-lg">
                 SKIP TO FT
-              </button>
+              </Button>
             </>
           )}
         </div>

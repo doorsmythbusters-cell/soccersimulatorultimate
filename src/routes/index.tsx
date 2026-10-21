@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import bg from "@/assets/bg-poly.jpg";
 import { NATIONS, type Nation } from "@/lib/nations";
@@ -153,7 +154,7 @@ function Home() {
           <TeamColumn team={mHome} match={match} side="home" />
           <div className="flex w-24 shrink-0 flex-col items-center sm:w-48">
             <span className="sim-text h-8 text-2xl sm:h-12 sm:text-5xl">{clockLabel(match)}</span>
-            <span className="sim-text whitespace-nowrap text-4xl sm:text-7xl">
+            <span key={`${hs}-${as}`} className={`sim-text whitespace-nowrap text-4xl sm:text-7xl ${match ? "sim-score" : ""}`} aria-live="polite" aria-label={`Score ${hs} to ${as}`}>
               {hs} - {as}
             </span>
             {note && <span className="sim-text mt-1 text-center text-[10px] sm:text-base">{note}</span>}
@@ -172,19 +173,16 @@ function Home() {
             </div>
           </div>
         </section>
-        <Link to="/tournament" className="sim-btn-gold mx-2 flex h-11 items-center justify-center text-base sm:mx-8">
-          🏆 TOURNAMENT MODE · UP TO 64 NATIONS
-        </Link>
         <div className="mt-auto grid grid-cols-3 items-center gap-3 pb-2 portrait:grid-cols-2">
-          <button onClick={start} className="sim-btn-start sim-text h-12 text-lg sm:h-20 sm:text-3xl portrait:col-span-2">
+          <Button variant="sim" onClick={start} className="sim-btn-start sim-text h-12 text-lg sm:h-20 sm:text-3xl portrait:col-span-2">
             {startLabel}
-          </button>
-          <button onClick={() => setMenu(true)} className="sim-box sim-text h-12 text-lg sm:h-20 sm:text-3xl">
+          </Button>
+          <Button variant="sim" onClick={() => setMenu(true)} className="sim-box sim-text h-12 text-lg sm:h-20 sm:text-3xl">
             MENU
-          </button>
-          <button onClick={reset} className="sim-btn-back sim-text h-12 text-lg sm:h-20 sm:text-3xl">
+          </Button>
+          <Button variant="sim" onClick={reset} className="sim-btn-back sim-text h-12 text-lg sm:h-20 sm:text-3xl">
             GO BACK
-          </button>
+          </Button>
         </div>
       </div>
       {picker && (
