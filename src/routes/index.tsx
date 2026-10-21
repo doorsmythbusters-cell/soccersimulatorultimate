@@ -123,9 +123,9 @@ function Home() {
 
   const selector = (n: Nation, side: "h" | "a") => (
     <div className={`flex min-w-0 flex-1 items-center gap-1 ${side === "a" ? "flex-row-reverse" : ""}`}>
-      <DiceButton disabled={live} onClick={() => choose(side, randomOther(all, n.id))} />
+      <DiceButton disabled={live} onClick={() => choose(side, randomOther(all, n.id)!)} />
       <NationButton nation={n} disabled={live} label={`Select ${side === "h" ? "home" : "away"} nation`} onClick={() => setPicker(side)} />
-      <DiceButton gold disabled={live} onClick={() => choose(side, randomOther(all, n.id))} />
+      <DiceButton gold disabled={live} onClick={() => choose(side, randomOther(all, n.id)!)} />
     </div>
   );
 

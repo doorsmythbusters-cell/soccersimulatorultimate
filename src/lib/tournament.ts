@@ -96,7 +96,7 @@ export function nextPlayable(t: Tournament): TMatch | undefined {
 
 export function champion(t: Tournament): Nation | null {
   const f = t.rounds[t.rounds.length - 1]![0]!;
-  return f.winnerId ? t.teams[f.winnerId] : null;
+  return f.winnerId ? (t.teams[f.winnerId] ?? null) : null;
 }
 
 export function currentRoundIndex(t: Tournament) {

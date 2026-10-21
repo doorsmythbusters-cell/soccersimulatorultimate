@@ -9,8 +9,8 @@ const ar = NATIONS.find((n) => n.id === "ar")!;
 describe("records count penalty results", () => {
   it("a draw won on penalties counts as a win for the winner and a loss for the loser", () => {
     const r = updateRecords({}, fr, ar, 1, 1, { h: 4, a: 3 });
-    expect(r[fr.id].win).toMatchObject({ opponent: "Argentina", scored: 1, conceded: 1, pensFor: 4, pensAgainst: 3 });
-    expect(r[ar.id].loss).toMatchObject({ opponent: "France", pensFor: 3, pensAgainst: 4 });
+    expect(r[fr.id]!.win).toMatchObject({ opponent: "Argentina", scored: 1, conceded: 1, pensFor: 4, pensAgainst: 3 });
+    expect(r[ar.id]!.loss).toMatchObject({ opponent: "France", pensFor: 3, pensAgainst: 4 });
   });
   it("a plain draw without penalties is not recorded", () => {
     expect(updateRecords({}, fr, ar, 2, 2)).toEqual({});
@@ -18,7 +18,7 @@ describe("records count penalty results", () => {
   it("a penalty win does not replace a real-margin win", () => {
     const r1 = updateRecords({}, fr, ar, 3, 0);
     const r2 = updateRecords(r1, fr, ar, 0, 0, { h: 5, a: 4 });
-    expect(r2[fr.id].win).toMatchObject({ scored: 3, conceded: 0 });
+    expect(r2[fr.id]!.win).toMatchObject({ scored: 3, conceded: 0 });
   });
 });
 

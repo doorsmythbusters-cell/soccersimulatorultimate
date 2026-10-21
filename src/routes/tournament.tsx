@@ -95,7 +95,7 @@ function TournamentPage() {
   };
 
   const apply = (base: Tournament, m: TMatch, res: TResult, rec: Records) => {
-    const home = base.teams[m.homeId!], away = base.teams[m.awayId!];
+    const home = base.teams[m.homeId!]!, away = base.teams[m.awayId!]!;
     const r = updateRecords(rec, home, away, res.hs, res.as, res.pens);
     return { t: recordResult(base, m.id, res), rec: r };
   };
@@ -116,7 +116,7 @@ function TournamentPage() {
     setView(currentRoundIndex(nt));
   };
   const simResult = (base: Tournament, m: TMatch): TResult => {
-    const h = base.teams[m.homeId!], a = base.teams[m.awayId!];
+    const h = base.teams[m.homeId!]!, a = base.teams[m.awayId!]!;
     const s = quickSim(h, a);
     return { hs: s.homeScore, as: s.awayScore, pens: s.homeScore === s.awayScore ? penalties(h, a) : null, disallowed: s.events.filter((e) => e.disallowed).length };
   };
@@ -130,8 +130,8 @@ function TournamentPage() {
     let cur = t, rec = records;
     const ri = currentRoundIndex(t);
     for (let r = ri; r < cur.rounds.length; r++) {
-      for (const m of cur.rounds[r]) {
-        const live = cur.rounds[r].find((x) => x.id === m.id)!;
+      for (const m of cur.rounds[r]!) {
+        const live = cur.rounds[r]!.find((x) => x.id === m.id)!;
         if (!isPlayable(live)) continue;
         const out = apply(cur, live, simResult(cur, live), rec);
         cur = out.t;
@@ -235,7 +235,7 @@ function TournamentPage() {
               ))}
             </div>
             <div className="sim-panel-soft flex flex-col gap-2 p-2 sm:p-3">
-              {t.rounds[view].map((m) => (
+              {(t.rounds[view] ?? []).map((m) => (
                 <MatchRow key={m.id} m={m} t={t} onWatch={() => setWatching(m)} onSim={() => simMatch(m)} />
               ))}
             </div>
@@ -266,8 +266,8 @@ function TournamentPage() {
       )}
       {t && watching && watching.homeId && watching.awayId && (
         <LiveMatch
-          home={t.teams[watching.homeId]}
-          away={t.teams[watching.awayId]}
+          home={t.teams[watching.homeId]!}
+          away={t.teams[watching.awayId]!}
           title={`${t.name.toUpperCase()} · ${roundName(t.rounds.find((r) => r.some((x) => x.id === watching.id))!.length * 2)}`}
           onClose={() => setWatching(null)}
           onDone={(res) => {
