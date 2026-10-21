@@ -14,7 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      custom_nations: {
+        Row: {
+          attack: number
+          created_at: string
+          defense: number
+          flag_url: string
+          form: number
+          id: string
+          name: string
+          short: string
+          user_id: string
+        }
+        Insert: {
+          attack?: number
+          created_at?: string
+          defense?: number
+          flag_url: string
+          form?: number
+          id?: string
+          name: string
+          short: string
+          user_id: string
+        }
+        Update: {
+          attack?: number
+          created_at?: string
+          defense?: number
+          flag_url?: string
+          form?: number
+          id?: string
+          name?: string
+          short?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
