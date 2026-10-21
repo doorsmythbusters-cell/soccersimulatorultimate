@@ -1,10 +1,12 @@
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import { flagSrc, type Nation } from "@/lib/nations";
 
 export function DiceButton({ gold, onClick, disabled }: { gold?: boolean; onClick: () => void; disabled?: boolean }) {
+  const [roll, setRoll] = useState(0);
   return (
-    <Button variant="sim" onClick={onClick} disabled={disabled} aria-label="Random team" className="sim-dice sim-box flex h-9 w-9 shrink-0 items-center justify-center disabled:opacity-60">
-      <svg viewBox="0 0 24 24" className="h-6 w-6">
+    <Button variant="sim" onClick={() => { setRoll((r) => r + 1); onClick(); }} disabled={disabled} aria-label="Random team" className="sim-dice sim-box flex h-9 w-9 shrink-0 items-center justify-center disabled:opacity-60">
+      <svg key={roll} viewBox="0 0 24 24" className="h-6 w-6">
         <rect x="2" y="2" width="20" height="20" rx="4" fill={gold ? "var(--sim-gold)" : "var(--sim-ink)"} />
         {[
           [7, 7],

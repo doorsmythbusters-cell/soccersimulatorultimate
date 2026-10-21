@@ -157,7 +157,8 @@
   --sim-record-loss: oklch(87% 0.09 30);
   --sim-disallowed: oklch(65% 0.24 27);
   --sim-tab-off: oklch(30% 0.06 265);
-  --sim-control-shadow: 0 3px 0 color-mix(in oklch, var(--sim-ink) 45%, transparent);
+  --sim-control-shadow: inset 0 1px 0 color-mix(in oklch, var(--sim-paper) 22%, transparent), 0 4px 0 color-mix(in oklch, var(--sim-ink) 65%, transparent), 0 5px 10px color-mix(in oklch, var(--sim-ink) 25%, transparent);
+  --sim-control-pressed: inset 0 2px 5px color-mix(in oklch, var(--sim-ink) 35%, transparent);
   --sim-control-glow: 0 0 0 3px color-mix(in oklch, var(--sim-gold) 25%, transparent);
   --sim-flag-shadow: 0 4px 12px color-mix(in oklch, var(--sim-ink) 35%, transparent);
 }
@@ -204,9 +205,10 @@
 .sim-control:focus-visible, .sim-root a:focus-visible, .sim-select:focus-visible, .sim-range:focus-visible {
   outline: 2px solid var(--sim-gold); outline-offset: 3px;
 }
-.sim-control:not(:disabled):active, .sim-root a:active { transform: translateY(2px) scale(.97); box-shadow: none; }
+.sim-control:not(:disabled):active, .sim-root a:active { transform: translateY(3px) scale(.95); box-shadow: var(--sim-control-pressed), var(--sim-control-glow); filter: brightness(1.2); transition-duration: 65ms; }
 @media (hover: hover) {
-  .sim-control:not(:disabled):hover, .sim-root a:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .sim-control:not(:disabled):hover, .sim-root a:hover { filter: brightness(1.12); transform: translateY(-2px); }
+  .sim-control:not(:disabled):active, .sim-root a:active { transform: translateY(3px) scale(.95); }
   .sim-nation-row:hover { background: color-mix(in oklch, var(--sim-purple) 20%, transparent); }
   .sim-dice:hover svg { animation: sim-dice-roll 350ms ease; }
 }
@@ -215,14 +217,22 @@
 .sim-nation-row { border-radius: 12px; transition: background-color 180ms ease; }
 .sim-overlay > .sim-panel { animation: sim-reveal 240ms ease-out; }
 .sim-score { display: inline-block; animation: sim-score-bounce 420ms ease-out; }
-.sim-feed-event { animation: sim-reveal 250ms ease-out; }
+.sim-feed-event { animation: sim-reveal 250ms ease-out; border-radius: 6px; padding-inline: 4px; }
+.sim-feed-event.sim-gold-text { background: color-mix(in oklch, var(--sim-gold) 12%, transparent); }
+.sim-feed-event.sim-disallowed { background: color-mix(in oklch, var(--sim-disallowed) 12%, transparent); }
+.sim-dice svg { animation: sim-dice-roll 420ms cubic-bezier(.2,.8,.2,1); }
+.sim-range { cursor: pointer; }
+.sim-range::-webkit-slider-thumb { box-shadow: var(--sim-control-shadow); transition: transform 150ms ease, box-shadow 150ms ease; }
+.sim-range:active::-webkit-slider-thumb { transform: scale(1.2); box-shadow: var(--sim-control-glow); }
+.sim-range::-moz-range-thumb { box-shadow: var(--sim-control-shadow); transition: transform 150ms ease; }
+.sim-range:active::-moz-range-thumb { transform: scale(1.2); }
 .sim-toggle-track { position: relative; width: 52px; height: 30px; border-radius: 999px; background: var(--sim-tab-off); box-shadow: inset var(--sim-control-shadow); transition: background-color 180ms ease; }
 .sim-toggle-track[data-checked="true"] { background: var(--sim-start); }
 .sim-toggle-thumb { position: absolute; top: 4px; left: 4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--sim-paper); color: var(--sim-start); font-size: 14px; transition: transform 220ms cubic-bezier(.2,.8,.2,1); }
 .sim-toggle-track[data-checked="true"] .sim-toggle-thumb { transform: translateX(22px); }
 @keyframes sim-reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes sim-score-bounce { 0% { transform: scale(.9); } 45% { transform: scale(1.12); color: var(--sim-gold); } 100% { transform: scale(1); } }
-@keyframes sim-dice-roll { 50% { transform: rotate(18deg) scale(1.1); } }
+@keyframes sim-score-bounce { 0% { transform: scale(.8); } 40% { transform: scale(1.2); color: var(--sim-gold); } 70% { transform: scale(.97); } 100% { transform: scale(1); } }
+@keyframes sim-dice-roll { 35% { transform: rotate(-25deg) scale(.85); } 70% { transform: rotate(20deg) scale(1.12); } }
 @media (prefers-reduced-motion: reduce) {
   .sim-root *, .sim-overlay * { animation: none !important; transition: none !important; }
   .sim-control:not(:disabled):hover, .sim-control:not(:disabled):active, .sim-root a:hover, .sim-root a:active { transform: none; }

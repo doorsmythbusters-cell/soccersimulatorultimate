@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { NATIONS } from "@/lib/nations";
-import { DISALLOW_CHANCE, quickSim, updateRecords } from "@/lib/engine";
+import { DISALLOW_CHANCE, newMatch, tick, quickSim, updateRecords } from "@/lib/engine";
 import { MAX_TEAMS, champion, createTournament, nextPlayable, recordResult } from "@/lib/tournament";
 
 const fr = NATIONS.find((n) => n.id === "fr")!;
@@ -23,9 +23,28 @@ describe("records count penalty results", () => {
 });
 
 describe("disallowed goals", () => {
-  it("are rare but happen, and never count in the final score", () => {
-    expect(DISALLOW_CHANCE).toBeGreaterThan(0.03);
-    expect(DISALLOW_CHANCE).toBeLessThan(0.2);
+  it("use a more common 20% chance", () => {
+    expect(DISALLOW_CHANCE).toBe(0.20);
+  });
+  it.each([0.199, 0.20])("applies the VAR boundary at %s and reverses only reviewed goals", (chance) => {
+    const initial = newMatch();
+    let call = 0;
+    const random = vi.spyOn(Math, "random").mockImplementation(() => call++ === 10 ? chance : 0.1);
+    try {
+      const scored = tick(initial, fr, ar);
+      const goal = scored.events.find((e) => e.type === "goal");
+      expect(goal).toBeDefined();
+      expect(scored.homeScore + scored.awayScore).toBe(1);
+      expect(goal?.varTicks !== undefined).toBe(chance < 0.20);
+      random.mockReturnValue(0.9);
+      const resolved = tick(tick(scored, fr, ar), fr, ar);
+      expect(resolved.homeScore + resolved.awayScore).toBe(chance < 0.20 ? 0 : 1);
+      expect(resolved.events.some((e) => e.disallowed)).toBe(chance < 0.20);
+    } finally {
+      random.mockRestore();
+    }
+  });
+  it("happen, and never count in the final score", () => {
     let seen = 0;
     for (let i = 0; i < 400; i++) {
       const m = quickSim(fr, ar);

@@ -112,7 +112,7 @@ export function MatchFeed({ match, home, away }: { match: MatchState; home: Nati
             .slice(0, FEED_ROWS)
             .map(({ e, i }) => (
               <li
-                key={i}
+                key={`${e.type}-${e.minute}-${e.extra ?? 0}-${e.teamId ?? "match"}-${e.disallowed ?? false}`}
                 className={`sim-feed-event sim-text font-semibold ${e.type === "goal" ? (e.disallowed ? "sim-disallowed" : "sim-gold-text") : e.type === "var" ? "sim-disallowed" : "opacity-85"}`}
               >
                 <span className="mr-2 inline-block w-10 opacity-70">{minuteLabel(e)}</span>
