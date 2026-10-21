@@ -85,6 +85,9 @@ export async function identifyNation(input: string) {
   for (const f of specific) if ((flag = await commonsUrl(f))) break;
   if (!flag) for (const q of info.searchTerms) if ((flag = await commonsSearch(q))) break;
   if (!flag && info.iso2 && (await flagcdnOk(info.iso2.toLowerCase()))) flag = `https://flagcdn.com/w320/${info.iso2.toLowerCase()}.png`;
+  // No real (even unofficial) flag exists online: have AI design an unofficial one
+  // rather than falling back to the parent territory's flag.
+  if (!flag) flag = await generateFlag(apiKey, info.name).catch(() => null);
   if (!flag && info.flagFiles.length > 1) flag = await commonsUrl(info.flagFiles[info.flagFiles.length - 1]);
   if (!flag) flag = await commonsSearch(`Flag of ${info.name}`);
   if (!flag) throw new Error(`Couldn't find any flag for ${info.name}.`);
@@ -98,4 +101,23 @@ export async function identifyNation(input: string) {
     defense: clamp(info.defense),
     form: clamp(info.form),
   };
+}
+
+async function generateFlag(apiKey: string, name: string): Promise<string | null> {
+  const r = await fetch("https://ai.gateway.lovable.dev/v1/images/generations", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "openai/gpt-image-2.5-sunburst",
+      prompt: `A flat, unofficial national flag for "${name}", designed like a real vexillological flag: simple bold shapes and colours inspired by its geography and identity, full-bleed 3:2 rectangle filling the entire image edge to edge, no border, no pole, no text, no lettering, no background, no waving, no shadows.`,
+      size: "1536x1024",
+      quality: "low",
+      output_format: "jpeg",
+      output_compression: 60,
+    }),
+  });
+  if (!r.ok) return null;
+  const j = (await r.json()) as { data?: { b64_json?: string }[] };
+  const b64 = j.data?.[0]?.b64_json;
+  return b64 ? `data:image/jpeg;base64,${b64}` : null;
 }
