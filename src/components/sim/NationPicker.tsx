@@ -5,7 +5,7 @@ import { recordLabel, strength, type Records } from "@/lib/engine";
 const FAV_KEY = "matchday-favorites";
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function RecordLines({ record }: { record?: Records[string] }) {
+export function RecordLines({ record }: { record?: Records[string] | undefined }) {
   return (
     <span className="block min-w-0 text-xs font-normal leading-relaxed [overflow-wrap:anywhere]">
       <span className="sim-record-win block">Biggest win: {recordLabel(record?.win)}</span>

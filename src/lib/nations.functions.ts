@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const addCustomNation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { name: string; flagUrl?: string }) => {
+  .inputValidator((d: { name: string; flagUrl?: string | undefined }) => {
     const name = String(d?.name ?? "").trim();
     if (!name || name.length > 80) throw new Error("Enter a nation name.");
     const flagUrl = String(d?.flagUrl ?? "").trim();

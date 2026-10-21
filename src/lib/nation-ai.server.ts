@@ -65,7 +65,7 @@ async function flagcdnOk(code: string) {
 }
 
 export async function identifyNation(input: string, ownFlagUrl?: string) {
-  const apiKey = process.env.LOVABLE_API_KEY;
+  const apiKey = process.env['LOVABLE_API_KEY'];
   if (!apiKey) throw new Error("AI is not configured.");
   const provider = createOpenAI({
     baseURL: "https://ai.gateway.lovable.dev/v1",

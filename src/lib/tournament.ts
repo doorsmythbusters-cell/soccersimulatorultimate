@@ -40,7 +40,7 @@ export function createTournament(nations: Nation[], seeding: "ranked" | "random"
   const order = seedOrder(size);
   const slot = (seed: number) => seeded[seed - 1]?.id ?? null; // null = bye
   const first: TMatch[] = [];
-  for (let i = 0; i < size; i += 2) first.push({ id: `r0-${i / 2}`, homeId: slot(order[i]), awayId: slot(order[i + 1]) });
+  for (let i = 0; i < size; i += 2) first.push({ id: `r0-${i / 2}`, homeId: slot(order[i]!), awayId: slot(order[i + 1]!) });
   const rounds: TMatch[][] = [first];
   for (let r = 1, n = size / 4; n >= 1; r++, n /= 2)
     rounds.push(Array.from({ length: n }, (_, i) => ({ id: `r${r}-${i}`, homeId: null, awayId: null })));
@@ -50,7 +50,7 @@ export function createTournament(nations: Nation[], seeding: "ranked" | "random"
 
 /** Byes advance automatically. */
 function resolveByes(t: Tournament): Tournament {
-  for (const m of t.rounds[0]) {
+  for (const m of t.rounds[0]!) {
     if (m.winnerId !== undefined) continue;
     if (m.homeId && !m.awayId) m.winnerId = m.homeId;
     else if (!m.homeId && m.awayId) m.winnerId = m.awayId;
@@ -62,9 +62,9 @@ function resolveByes(t: Tournament): Tournament {
 
 function propagate(t: Tournament) {
   for (let r = 0; r < t.rounds.length - 1; r++) {
-    t.rounds[r].forEach((m, i) => {
+    t.rounds[r]!.forEach((m, i) => {
       if (m.winnerId === undefined) return;
-      const next = t.rounds[r + 1][Math.floor(i / 2)];
+      const next = t.rounds[r + 1]![Math.floor(i / 2)]!;
       if (i % 2 === 0) next.homeId = m.winnerId;
       else next.awayId = m.winnerId;
     });
@@ -95,7 +95,7 @@ export function nextPlayable(t: Tournament): TMatch | undefined {
 }
 
 export function champion(t: Tournament): Nation | null {
-  const f = t.rounds[t.rounds.length - 1][0];
+  const f = t.rounds[t.rounds.length - 1]![0]!;
   return f.winnerId ? t.teams[f.winnerId] : null;
 }
 

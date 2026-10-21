@@ -33,7 +33,7 @@ export type MatchEvent = {
   teamId?: string;
   text: string;
   /** goal under VAR review: ticks left before it is chalked off */
-  varTicks?: number;
+  varTicks?: number | undefined;
   disallowed?: boolean;
 };
 
@@ -271,7 +271,7 @@ export function quickSim(home: Nation, away: Nation): MatchState {
 export const minuteLabel = (e: { minute: number; extra?: number }) => `${e.minute}${e.extra ? `+${e.extra}` : ""}′`;
 
 // ---------- Records ----------
-export type RecordEntry = { opponent: string; scored: number; conceded: number; pensFor?: number; pensAgainst?: number };
+export type RecordEntry = { opponent: string; scored: number; conceded: number; pensFor?: number | undefined; pensAgainst?: number | undefined };
 export type Records = Record<string, { win?: RecordEntry; loss?: RecordEntry }>;
 export const RECORDS_KEY = "matchday-simulated-records-v2";
 
