@@ -34,12 +34,24 @@ async function commonsUrl(title: string): Promise<string | null> {
   return page.imageinfo?.[0]?.thumburl ?? page.imageinfo?.[0]?.url ?? null;
 }
 
-async function commonsSearch(q: string): Promise<string | null> {
+const GENERIC = new Set(["the", "of", "and", "island", "islands", "flag", "republic", "svg", "png"]);
+const tokens = (x: string) =>
+  x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\bst\b\.?/g, "saint").split(/[^a-z]+/).filter((t) => t.length >= 3 && !GENERIC.has(t));
+/** Title must actually be about this place (not e.g. the parent territory). */
+function relevantTo(title: string, names: string[]) {
+  const tt = new Set(tokens(title));
+  return names.some((n) => {
+    const nt = tokens(n);
+    return nt.length > 0 && nt.filter((t) => tt.has(t)).length >= Math.ceil(nt.length * 0.6);
+  });
+}
+
+async function commonsSearch(q: string, names: string[]): Promise<string | null> {
   const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=10&srsearch=${encodeURIComponent(q)}`;
   const r = await fetch(u, { headers: { "User-Agent": "MatchdaySim/1.0" } });
   if (!r.ok) return null;
   const j = (await r.json()) as { query?: { search?: { title: string }[] } };
-  const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) => /flag/i.test(t) && /\.(svg|png|jpe?g)$/i.test(t));
+  const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) => /flag/i.test(t) && /\.(svg|png|jpe?g)$/i.test(t) && relevantTo(t, names));
   for (const h of hits.slice(0, 3)) {
     const url = await commonsUrl(h);
     if (url) return url;
@@ -81,15 +93,15 @@ export async function identifyNation(input: string) {
 
   // Unofficial / specific flags first (Commons), then ISO, then search.
   let flag: string | null = null;
-  const specific = info.flagFiles.slice(0, -1).length ? info.flagFiles.slice(0, -1) : info.flagFiles;
-  for (const f of specific) if ((flag = await commonsUrl(f))) break;
-  if (!flag) for (const q of info.searchTerms) if ((flag = await commonsSearch(q))) break;
+  const names = [info.name, input];
+  for (const f of info.flagFiles.filter((f) => relevantTo(f, names))) if ((flag = await commonsUrl(f))) break;
+  if (!flag) for (const q of info.searchTerms) if ((flag = await commonsSearch(q, names))) break;
   if (!flag && info.iso2 && (await flagcdnOk(info.iso2.toLowerCase()))) flag = `https://flagcdn.com/w320/${info.iso2.toLowerCase()}.png`;
   // No real (even unofficial) flag exists online: have AI design an unofficial one
   // rather than falling back to the parent territory's flag.
   if (!flag) flag = await generateFlag(apiKey, info.name).catch(() => null);
-  if (!flag && info.flagFiles.length > 1) flag = await commonsUrl(info.flagFiles[info.flagFiles.length - 1]);
-  if (!flag) flag = await commonsSearch(`Flag of ${info.name}`);
+  if (!flag) for (const f of info.flagFiles) if ((flag = await commonsUrl(f))) break;
+  if (!flag) flag = await commonsSearch(`Flag of ${info.name}`, []);
   if (!flag) throw new Error(`Couldn't find any flag for ${info.name}.`);
 
   const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
