@@ -51,7 +51,7 @@ export type MatchState = {
 };
 
 /** Chance that a scored goal is later chalked off by VAR. */
-export const DISALLOW_CHANCE = 0.09;
+export const DISALLOW_CHANCE = 0.20;
 
 const blankStats = (): Stats => ({
   possession: 50,

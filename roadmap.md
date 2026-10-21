@@ -10,3 +10,5 @@
 - [x] Round UI and flags; add energetic interaction feedback without changing background or match rules
 - [x] Shorten commentary to one or two words per event
 - [x] Keep only the latest 3 commentary lines so REPLAY is reachable without scrolling
+- [x] Add stronger tactile UI feedback while preserving background and compact replay access
+- [x] Increase disallowed-goal frequency and verify score reversals
