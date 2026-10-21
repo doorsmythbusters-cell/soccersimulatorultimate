@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { flagSrc, type Nation } from "@/lib/nations";
 import { minuteLabel, type MatchState } from "@/lib/engine";
@@ -23,7 +24,7 @@ export function GoalTimes({ match, team }: { match: MatchState; team: Nation }) 
 export function TeamColumn({ team, match, side }: { team: Nation; match: MatchState | null; side: string }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
-      <img src={flagSrc(team)} alt={`${team.name} flag`} className="aspect-[3/2] w-full max-w-[230px] object-contain drop-shadow-lg" />
+      <img key={team.id} src={flagSrc(team)} alt={`${team.name} flag`} className="sim-team-flag aspect-[3/2] w-full max-w-[230px] object-contain" />
       <span className="sim-text w-full min-w-0 text-center text-base leading-tight [overflow-wrap:anywhere] sm:text-3xl">
         {team.name.toUpperCase()}
       </span>
@@ -63,9 +64,9 @@ export function MatchFeed({ match, home, away }: { match: MatchState; home: Nati
     <section className="sim-panel-soft mx-2 p-3 sm:mx-8">
       <div className="mb-2 grid grid-cols-2 gap-2">
         {(["feed", "stats"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`sim-text h-8 rounded text-xs ${tab === t ? "sim-box" : "sim-tab-off"}`}>
+          <Button variant="sim" key={t} onClick={() => setTab(t)} className={`sim-text h-8 rounded text-xs ${tab === t ? "sim-box" : "sim-tab-off"}`}>
             {t === "feed" ? "LIVE COMMENTARY" : "MATCH STATS"}
-          </button>
+          </Button>
         ))}
       </div>
       {tab === "feed" ? (
@@ -73,7 +74,7 @@ export function MatchFeed({ match, home, away }: { match: MatchState; home: Nati
           {match.events.map((e, i) => (
             <li
               key={match.events.length - i}
-              className={`sim-text font-semibold ${e.type === "goal" ? (e.disallowed ? "sim-disallowed" : "sim-gold-text") : e.type === "var" ? "sim-disallowed" : "opacity-85"}`}
+              className={`sim-feed-event sim-text font-semibold ${e.type === "goal" ? (e.disallowed ? "sim-disallowed" : "sim-gold-text") : e.type === "var" ? "sim-disallowed" : "opacity-85"}`}
             >
               <span className="mr-2 inline-block w-10 opacity-70">{minuteLabel(e)}</span>
               {e.type === "yellow" ? "🟨 " : e.type === "red" ? "🟥 " : e.type === "goal" ? "⚽ " : e.type === "var" ? "📺 " : ""}

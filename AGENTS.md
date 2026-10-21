@@ -12,3 +12,4 @@
 ## Matchday Sim
 - Match engine, records and VAR logic live in pure modules under `src/lib/` (engine.ts, tournament.ts) so they stay unit-testable in `src/test/sim-rules.test.ts`.
 - Custom-nation AI (flag lookup + AI-designed fallback flag) runs only server-side in `src/lib/nation-ai.server.ts`, called via `nations.functions.ts`; generated flags are stored as data URLs because public storage buckets are blocked.
+- Simulator controls use the shared Button's sim variant and global sim tokens for consistent tactile feedback without altering match logic; respect reduced-motion preferences.

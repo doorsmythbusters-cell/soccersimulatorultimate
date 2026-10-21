@@ -157,21 +157,24 @@
   --sim-record-loss: oklch(87% 0.09 30);
   --sim-disallowed: oklch(65% 0.24 27);
   --sim-tab-off: oklch(30% 0.06 265);
+  --sim-control-shadow: 0 3px 0 color-mix(in oklch, var(--sim-ink) 45%, transparent);
+  --sim-control-glow: 0 0 0 3px color-mix(in oklch, var(--sim-gold) 25%, transparent);
+  --sim-flag-shadow: 0 4px 12px color-mix(in oklch, var(--sim-ink) 35%, transparent);
 }
 .sim-root { color: var(--sim-paper); font-family: "Open Sans", system-ui, sans-serif; }
-.sim-text { color: var(--sim-paper); letter-spacing: 0.01em; font-weight: 800; }
-.sim-box { background: var(--sim-purple); border-radius: 4px; }
-.sim-select { background: var(--sim-purple); border-radius: 4px; outline: none; }
-.sim-panel { background: var(--sim-panel); border: 4px solid var(--sim-purple); border-radius: 6px; }
-.sim-panel-soft { background: color-mix(in oklch, var(--sim-panel) 82%, transparent); border: 2px solid var(--sim-purple); border-radius: 6px; }
-.sim-btn-start { background: var(--sim-start); border-radius: 4px; }
-.sim-btn-back { background: var(--sim-back); border-radius: 4px 0 0 4px; }
-.sim-btn-gold { background: var(--sim-gold); color: var(--sim-ink); border-radius: 4px; font-weight: 800; }
+.sim-text { color: var(--sim-paper); letter-spacing: 0; font-weight: 800; }
+.sim-box { background: var(--sim-purple); border-radius: 12px; }
+.sim-select { background: var(--sim-purple); border-radius: 12px; outline: none; }
+.sim-panel { background: var(--sim-panel); border: 4px solid var(--sim-purple); border-radius: 16px; }
+.sim-panel-soft { background: color-mix(in oklch, var(--sim-panel) 82%, transparent); border: 2px solid var(--sim-purple); border-radius: 16px; }
+.sim-btn-start { background: var(--sim-start); border-radius: 12px; }
+.sim-btn-back { background: var(--sim-back); border-radius: 12px; }
+.sim-btn-gold { background: var(--sim-gold); color: var(--sim-ink); border-radius: 12px; font-weight: 800; }
 .sim-btn-start:hover, .sim-btn-back:hover, .sim-btn-gold:hover, .sim-box:hover { filter: brightness(1.1); }
 .sim-range { appearance: none; background: linear-gradient(to right, var(--sim-red) var(--p), oklch(35% 0.05 265) var(--p)); border-radius: 999px; height: 10px; }
 .sim-range::-webkit-slider-thumb { -webkit-appearance: none; background: var(--sim-paper); cursor: pointer; border-radius: 999px; width: 22px; height: 22px; }
 .sim-range::-moz-range-thumb { background: var(--sim-paper); border: 0; border-radius: 999px; width: 22px; height: 22px; }
-.sim-tab-off { background: var(--sim-tab-off); }
+.sim-tab-off { background: var(--sim-tab-off); border-radius: 12px; }
 .sim-error { color: oklch(80% 0.15 30); }
 .sim-record-win { color: var(--sim-record-win); }
 .sim-record-loss { color: var(--sim-record-loss); }
@@ -182,8 +185,44 @@
 .sim-winner { color: var(--sim-gold); }
 .sim-loser { opacity: 0.5; }
 .sim-overlay { background: color-mix(in oklch, var(--sim-ink) 75%, transparent); }
-@media (orientation: portrait) { .sim-btn-back { border-radius: 4px; } }
 @keyframes sim-pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 .sim-pop { animation: sim-pop 0.6s ease-out both; }
 @keyframes sim-flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .sim-flash { animation: sim-flash 0.8s ease-in-out 3; }
+
+/* Tactile controls: movement is visual only and never changes match odds. */
+.sim-control, .sim-root a {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+.sim-control:is(.sim-box, .sim-select, .sim-tab-off, .sim-btn-start, .sim-btn-back, .sim-btn-gold),
+.sim-root a:is(.sim-btn-back, .sim-btn-gold) { border-radius: 12px; box-shadow: var(--sim-control-shadow); }
+.sim-control:disabled { cursor: not-allowed; }
+.sim-control:focus-visible, .sim-root a:focus-visible, .sim-select:focus-visible, .sim-range:focus-visible {
+  outline: 2px solid var(--sim-gold); outline-offset: 3px;
+}
+.sim-control:not(:disabled):active, .sim-root a:active { transform: translateY(2px) scale(.97); box-shadow: none; }
+@media (hover: hover) {
+  .sim-control:not(:disabled):hover, .sim-root a:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .sim-nation-row:hover { background: color-mix(in oklch, var(--sim-purple) 20%, transparent); }
+  .sim-dice:hover svg { animation: sim-dice-roll 350ms ease; }
+}
+.sim-root img { border-radius: 6px; }
+.sim-team-flag { border-radius: 12px !important; filter: drop-shadow(var(--sim-flag-shadow)); animation: sim-reveal 320ms ease-out; }
+.sim-nation-row { border-radius: 12px; transition: background-color 180ms ease; }
+.sim-overlay > .sim-panel { animation: sim-reveal 240ms ease-out; }
+.sim-score { display: inline-block; animation: sim-score-bounce 420ms ease-out; }
+.sim-feed-event { animation: sim-reveal 250ms ease-out; }
+.sim-toggle-track { position: relative; width: 52px; height: 30px; border-radius: 999px; background: var(--sim-tab-off); box-shadow: inset var(--sim-control-shadow); transition: background-color 180ms ease; }
+.sim-toggle-track[data-checked="true"] { background: var(--sim-start); }
+.sim-toggle-thumb { position: absolute; top: 4px; left: 4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--sim-paper); color: var(--sim-start); font-size: 14px; transition: transform 220ms cubic-bezier(.2,.8,.2,1); }
+.sim-toggle-track[data-checked="true"] .sim-toggle-thumb { transform: translateX(22px); }
+@keyframes sim-reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sim-score-bounce { 0% { transform: scale(.9); } 45% { transform: scale(1.12); color: var(--sim-gold); } 100% { transform: scale(1); } }
+@keyframes sim-dice-roll { 50% { transform: rotate(18deg) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .sim-root *, .sim-overlay * { animation: none !important; transition: none !important; }
+  .sim-control:not(:disabled):hover, .sim-control:not(:disabled):active, .sim-root a:hover, .sim-root a:active { transform: none; }
+}

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { FIFA_DATE, FIFA_POINTS, flagSrc, type Nation } from "@/lib/nations";
 import { recordLabel, strength, type Records } from "@/lib/engine";
@@ -69,17 +70,17 @@ export function NationPicker(props: Props) {
       >
         <div className="flex items-center justify-between gap-2">
           <span className="sim-text text-xl">{title}</span>
-          <button onClick={onClose} className="sim-box sim-text h-9 min-w-9 px-2 text-lg" aria-label="Close">
+          <Button variant="sim" onClick={onClose} className="sim-box sim-text h-9 min-w-9 px-2 text-lg" aria-label="Close">
             {props.multi ? "DONE" : "✕"}
-          </button>
+          </Button>
         </div>
         <div className="flex items-center gap-2 text-xs">
-          <button className={`sim-text h-8 rounded px-3 ${onlyCustom ? "sim-box" : "sim-tab-off"}`} onClick={() => setOnlyCustom((v) => !v)}>
+          <Button variant="sim" className={`sim-text h-8 rounded px-3 ${onlyCustom ? "sim-box" : "sim-tab-off"}`} onClick={() => setOnlyCustom((v) => !v)}>
             CUSTOM
-          </button>
-          <button className="sim-text sim-tab-off h-8 rounded px-3" onClick={() => setByPoints((v) => !v)}>
+          </Button>
+          <Button variant="sim" className="sim-text sim-tab-off h-8 rounded px-3" onClick={() => setByPoints((v) => !v)}>
             {byPoints ? "POINTS ↓" : "A–Z"}
-          </button>
+          </Button>
           <span className="sim-text ml-auto opacity-70">
             {props.multi ? `${props.selectedIds.length}/${props.max} picked` : `${list.length} nations`}
           </span>
@@ -93,15 +94,15 @@ export function NationPicker(props: Props) {
           aria-label="Search nations"
         />
         <div className="flex gap-2">
-          <button className={`sim-text h-9 flex-1 rounded ${onlyFav ? "sim-tab-off" : "sim-box"}`} onClick={() => setOnlyFav(false)}>
+          <Button variant="sim" className={`sim-text h-9 flex-1 rounded ${onlyFav ? "sim-tab-off" : "sim-box"}`} onClick={() => setOnlyFav(false)}>
             ALL NATIONS
-          </button>
-          <button
+          </Button>
+          <Button variant="sim"
             className={`sim-text flex h-9 flex-1 items-center justify-center gap-1 rounded ${onlyFav ? "sim-box" : "sim-tab-off"}`}
             onClick={() => setOnlyFav(true)}
           >
             <Star filled={false} /> FAVORITES
-          </button>
+          </Button>
         </div>
         <div className="min-h-0 overflow-y-auto">
           {list.map((n) => {
@@ -109,7 +110,7 @@ export function NationPicker(props: Props) {
             const full = props.multi && !sel && props.selectedIds.length >= props.max;
             return (
               <div key={n.id} className={`sim-nation-row flex items-start gap-2 py-3 ${sel ? "sim-box" : ""}`}>
-                <button
+                <Button variant="sim"
                   disabled={full}
                   onClick={() => (props.multi ? props.onToggle(n) : props.onPick(n))}
                   className="flex min-w-0 flex-1 items-start gap-3 px-2 text-left disabled:opacity-40"
@@ -129,14 +130,14 @@ export function NationPicker(props: Props) {
                       <RecordLines record={records[n.id]} />
                     </span>
                   </span>
-                </button>
-                <button
+                </Button>
+                <Button variant="sim"
                   className={`shrink-0 pr-2 ${favs.includes(n.id) ? "sim-favorite" : "sim-text opacity-60"}`}
                   onClick={() => toggleFav(n.id)}
                   aria-label={`${favs.includes(n.id) ? "Unfavorite" : "Favorite"} ${n.name}`}
                 >
                   <Star filled={favs.includes(n.id)} />
-                </button>
+                </Button>
               </div>
             );
           })}

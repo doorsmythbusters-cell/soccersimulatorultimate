@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import bg from "@/assets/bg-poly.jpg";
@@ -161,39 +162,39 @@ function TournamentPage() {
               <span className="sim-text text-sm">
                 {selected.length}/{MAX_TEAMS} NATIONS
               </span>
-              <button onClick={() => setSelected([])} className="sim-text text-xs underline opacity-80">
+              <Button variant="sim" onClick={() => setSelected([])} className="sim-text text-xs underline opacity-80">
                 CLEAR
-              </button>
+              </Button>
             </div>
-            <button onClick={() => setPicking(true)} className="sim-box sim-text h-12 text-base">
+            <Button variant="sim" onClick={() => setPicking(true)} className="sim-box sim-text h-12 text-base">
               + PICK NATIONS
-            </button>
+            </Button>
             <div className="grid grid-cols-4 gap-2">
               {[8, 16, 32, 64].map((n) => (
-                <button key={n} onClick={() => fillRandom(n)} className="sim-tab-off sim-text h-9 rounded text-xs">
+                <Button variant="sim" key={n} onClick={() => fillRandom(n)} className="sim-tab-off sim-text h-9 rounded text-xs">
                   RANDOM {n}
-                </button>
+                </Button>
               ))}
               {[8, 16, 32, 64].map((n) => (
-                <button key={`t${n}`} onClick={() => fillTop(n)} className="sim-tab-off sim-text h-9 rounded text-xs">
+                <Button variant="sim" key={`t${n}`} onClick={() => fillTop(n)} className="sim-tab-off sim-text h-9 rounded text-xs">
                   TOP {n}
-                </button>
+                </Button>
               ))}
             </div>
             <div className="grid grid-cols-2 gap-2">
               {(["ranked", "random"] as const).map((s) => (
-                <button key={s} onClick={() => setSeeding(s)} className={`sim-text h-9 rounded text-xs ${seeding === s ? "sim-box" : "sim-tab-off"}`}>
+                <Button variant="sim" key={s} onClick={() => setSeeding(s)} className={`sim-text h-9 rounded text-xs ${seeding === s ? "sim-box" : "sim-tab-off"}`}>
                   {s === "ranked" ? "SEED BY RANKING" : "RANDOM DRAW"}
-                </button>
+                </Button>
               ))}
             </div>
             {selected.length > 0 && (
               <div className="flex max-h-64 flex-wrap gap-1.5 overflow-y-auto">
                 {selected.map((n) => (
-                  <button key={n.id} onClick={() => toggle(n)} className="sim-tab-off sim-text flex items-center gap-1.5 rounded px-2 py-1 text-[11px]" title="Remove">
+                  <Button variant="sim" key={n.id} onClick={() => toggle(n)} className="sim-tab-off sim-text flex items-center gap-1.5 rounded px-2 py-1 text-[11px]" title="Remove">
                     <img src={flagSrc(n)} alt="" className="h-3.5 w-5 object-contain" />
                     {n.short} ✕
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
@@ -201,9 +202,9 @@ function TournamentPage() {
               <p className="sim-text text-xs opacity-70">Not a power of 2 — the top seeds get a bye into round 2.</p>
             )}
             {err && <p className="sim-text sim-error text-sm">{err}</p>}
-            <button disabled={selected.length < 2} onClick={start} className="sim-btn-start sim-text h-14 text-xl disabled:opacity-50">
+            <Button variant="sim" disabled={selected.length < 2} onClick={start} className="sim-btn-start sim-text h-14 text-xl disabled:opacity-50">
               START TOURNAMENT
-            </button>
+            </Button>
             {history.length > 0 && (
               <div>
                 <h2 className="sim-text mb-1 text-xs opacity-80">HALL OF CHAMPIONS</h2>
@@ -229,9 +230,9 @@ function TournamentPage() {
             )}
             <div className="flex gap-1.5 overflow-x-auto pb-1">
               {t.rounds.map((r, i) => (
-                <button key={i} onClick={() => setView(i)} className={`sim-text h-9 shrink-0 rounded px-3 text-xs ${view === i ? "sim-box" : "sim-tab-off"}`}>
+                <Button variant="sim" key={i} onClick={() => setView(i)} className={`sim-text h-9 shrink-0 rounded px-3 text-xs ${view === i ? "sim-box" : "sim-tab-off"}`}>
                   {roundName(r.length * 2)}
-                </button>
+                </Button>
               ))}
             </div>
             <div className="sim-panel-soft flex flex-col gap-2 p-2 sm:p-3">
@@ -241,22 +242,22 @@ function TournamentPage() {
             </div>
             {!champ && (
               <div className="grid grid-cols-2 gap-3">
-                <button onClick={() => simRound(false)} className="sim-box sim-text h-12 text-base">
+                <Button variant="sim" onClick={() => simRound(false)} className="sim-box sim-text h-12 text-base">
                   SIM ROUND
-                </button>
-                <button onClick={() => simRound(true)} className="sim-btn-start sim-text h-12 text-base">
+                </Button>
+                <Button variant="sim" onClick={() => simRound(true)} className="sim-btn-start sim-text h-12 text-base">
                   SIM ALL
-                </button>
+                </Button>
               </div>
             )}
-            <button
+            <Button variant="sim"
               onClick={() => {
                 if (champ || confirm("Abandon this tournament?")) persist(null);
               }}
               className="sim-btn-back sim-text h-11 rounded text-sm"
             >
               {champ ? "NEW TOURNAMENT" : "ABANDON TOURNAMENT"}
-            </button>
+            </Button>
           </>
         )}
       </div>
@@ -306,12 +307,12 @@ function MatchRow({ m, t, onWatch, onSim }: { m: TMatch; t: Tournament; onWatch:
       </div>
       {isPlayable(m) && (
         <div className="flex shrink-0 flex-col gap-1">
-          <button onClick={onWatch} className="sim-btn-start sim-text h-8 rounded px-3 text-xs">
+          <Button variant="sim" onClick={onWatch} className="sim-btn-start sim-text h-8 rounded px-3 text-xs">
             WATCH
-          </button>
-          <button onClick={onSim} className="sim-box sim-text h-8 px-3 text-xs">
+          </Button>
+          <Button variant="sim" onClick={onSim} className="sim-box sim-text h-8 px-3 text-xs">
             SIM
-          </button>
+          </Button>
         </div>
       )}
     </div>

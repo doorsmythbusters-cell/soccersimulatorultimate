@@ -1,3 +1,4 @@
+import aarhusFlag from "@/assets/aarhus-photo-flag.png.asset.json";
 // Nation data ported from the original simulator.
 export type Nation = {
   id: string;
@@ -545,7 +546,7 @@ export const NATIONS: Nation[] = sortByName([
       42,
       `https://commons.wikimedia.org/wiki/Special:FilePath/Proposed%20flag%20of%20R%C3%A9union%20%28VAR%29.svg?width=320`,
     ),
-    X("x-aarhus", "Aarhus", "AAR", 40, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Aarhus.svg?width=320"),
+    X("x-aarhus", "Aarhus", "AAR", 40, aarhusFlag.url),
     X("x-abkhazia", "Abkhazia", "ABK", 40, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20the%20Republic%20of%20Abkhazia.svg?width=320"),
     X("x-abu-dhabi", "Abu Dhabi", "ABD", 40, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_the_United_Arab_Emirates.svg?width=320"),
     X("x-african-union", "African Union", "AFU", 72, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_the_African_Union.svg?width=320"),
