@@ -12,7 +12,7 @@ export type Nation = {
   form: number;
   custom?: boolean;
 };
-export const FIFA_DATE = `2026-10-07`,
+export const FIFA_DATE = `2026-10-07`;
 export const FIFA_POINTS: Record<string, number> = {
     es: 2011.57,
     ar: 1972.8,
@@ -225,7 +225,7 @@ export const FIFA_POINTS: Record<string, number> = {
     vg: 771.83,
     ai: 752.75,
     sm: 736.67,
-  },
+  };
 export const EST_POINTS: Record<string, number> = {
     boe: 820,
     gyf: 1010,
@@ -238,12 +238,12 @@ export const EST_POINTS: Record<string, number> = {
     mp: 760,
     zan: 950,
     reu: 1050,
-  },
-export const pointsFromRating = (e: number) => Math.round(100 + (Math.max(0, Math.min(100, e)) / 100) * 2e3),
-export const ratingFromPoints = (e: number) => Math.max(0, Math.min(100, Math.round(((e - 100) / 2e3) * 100))),
+  };
+export const pointsFromRating = (e: number) => Math.round(100 + (Math.max(0, Math.min(100, e)) / 100) * 2e3);
+export const ratingFromPoints = (e: number) => Math.max(0, Math.min(100, Math.round(((e - 100) / 2e3) * 100)));
 const M = (e: string, t: string, n: string, _r: number, _i: number, _a: number, o?: string): Nation => {
-    let s = k[e] ?? te[e] ?? 100,
-      c = j(s);
+    const s = FIFA_POINTS[e] ?? EST_POINTS[e] ?? 100,
+      c = ratingFromPoints(s);
     return {
       id: e,
       flag: e,
@@ -256,11 +256,11 @@ const M = (e: string, t: string, n: string, _r: number, _i: number, _a: number, 
       defense: c,
       form: c,
     };
-  },
+  };
 export const sortByName = (e: Nation[]) =>
     [...e].sort((e, t) =>
       e.name.localeCompare(t.name, `en`, { sensitivity: `base` }),
-    ),
+    );
 export const NATIONS: Nation[] = sortByName([
     M(`al`, `Albania`, `ALB`, 75, 71, 71),
     M(`ad`, `Andorra`, `AND`, 43, 44, 43),
@@ -540,8 +540,6 @@ export const NATIONS: Nation[] = sortByName([
       42,
       `https://commons.wikimedia.org/wiki/Special:FilePath/Proposed%20flag%20of%20R%C3%A9union%20%28VAR%29.svg?width=320`,
     ),
-  ]),
-export const flagSrc = (e: Pick<Nation, "flag" | "flagUrl">) => e.flagUrl ?? `https://flagcdn.com/w320/${e.flag}.png`,
-export const _unused = (e: { extra: number; phase: string; minute: number }) =>
-    e.extra > 0
-      ? `${e.phase === `first` ? 45 : 90}+${e.extra}'`
+  ]);
+export const flagSrc = (e: Pick<Nation, "flag" | "flagUrl">) =>
+  e.flagUrl ?? `https://flagcdn.com/w320/${e.flag}.png`;
