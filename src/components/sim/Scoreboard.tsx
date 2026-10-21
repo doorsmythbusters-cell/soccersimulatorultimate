@@ -45,6 +45,39 @@ export function clockLabel(m: MatchState | null) {
   return m.extra > 0 ? `${m.phase === "first" ? 45 : 90}+${m.extra}'` : `${m.minute}'`;
 }
 
+/** One- or two-word commentary for the feed. */
+function shortLabel(e: { type: string; text: string; disallowed?: boolean }): string {
+  if (e.disallowed) return "NO GOAL";
+  switch (e.type) {
+    case "kickoff":
+      return e.text.startsWith("Back") ? "2ND HALF" : "KICK OFF";
+    case "goal":
+      return "GOAL!";
+    case "var":
+      return "VAR";
+    case "save":
+      return "SAVE";
+    case "chance":
+      return "MISS";
+    case "corner":
+      return "CORNER";
+    case "offside":
+      return "OFFSIDE";
+    case "red":
+      return "RED CARD";
+    case "yellow":
+      return "YELLOW";
+    case "foul":
+      return /signals/.test(e.text) ? "STOPPAGE" : "FOUL";
+    case "halftime":
+      return "HALF TIME";
+    case "fulltime":
+      return "FULL TIME";
+    default:
+      return "";
+  }
+}
+
 /** Commentary + stats panel (new feature). */
 export function MatchFeed({ match, home, away }: { match: MatchState; home: Nation; away: Nation }) {
   const [tab, setTab] = useState<"feed" | "stats">("feed");
@@ -77,9 +110,8 @@ export function MatchFeed({ match, home, away }: { match: MatchState; home: Nati
               className={`sim-feed-event sim-text font-semibold ${e.type === "goal" ? (e.disallowed ? "sim-disallowed" : "sim-gold-text") : e.type === "var" ? "sim-disallowed" : "opacity-85"}`}
             >
               <span className="mr-2 inline-block w-10 opacity-70">{minuteLabel(e)}</span>
-              {e.type === "yellow" ? "🟨 " : e.type === "red" ? "🟥 " : e.type === "goal" ? "⚽ " : e.type === "var" ? "📺 " : ""}
-              {e.text}
-              {e.disallowed && " (NO GOAL)"}
+              {e.type === "yellow" ? "🟨 " : e.type === "red" ? "🟥 " : e.type === "goal" ? (e.disallowed ? "📺 " : "⚽ ") : e.type === "var" ? "📺 " : ""}
+              {shortLabel(e)}
             </li>
           ))}
         </ul>
