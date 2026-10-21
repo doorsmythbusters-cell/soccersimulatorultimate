@@ -12,3 +12,7 @@
 - [x] Keep only the latest 3 commentary lines so REPLAY is reachable without scrolling
 - [x] Add stronger tactile UI feedback while preserving background and compact replay access
 - [x] Increase disallowed-goal frequency and verify score reversals
+- [ ] Add saved match history, head-to-head rivalry and streaks
+- [ ] Add swap sides, balanced opponent, history rematches and result export
+- [ ] Add optional match sounds and stronger goal/VAR feedback
+- [ ] Verify new features and compact phone replay access
