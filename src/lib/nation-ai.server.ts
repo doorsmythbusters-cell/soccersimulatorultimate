@@ -64,14 +64,14 @@ export async function identifyNation(input: string) {
     model: provider.responses("openai/gpt-6-astra"),
     system: INSTRUCTIONS,
     messages: [{ role: "user", content: input }],
-    experimental_output: Output.object({ schema }),
+    output: Output.object({ schema }),
     providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: "low" } },
   });
   let info: z.infer<typeof schema>;
   try {
     // drain stream
     for await (const _ of result.textStream) void _;
-    info = (await result.experimental_output) as z.infer<typeof schema>;
+    info = (await result.output) as z.infer<typeof schema>;
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     if (/402/.test(msg)) throw new Error("Out of AI credits — add credits to keep creating nations.");
