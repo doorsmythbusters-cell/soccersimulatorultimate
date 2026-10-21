@@ -1,0 +1,167 @@
+import { useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { addCustomNation } from "@/lib/nations.functions";
+import type { CustomRow } from "@/lib/sim-store";
+
+export function MenuDialog({
+  open,
+  onClose,
+  user,
+  rows,
+  reload,
+}: {
+  open: boolean;
+  onClose: () => void;
+  user: User | null;
+  rows: CustomRow[];
+  reload: () => void;
+}) {
+  const [tab, setTab] = useState<"account" | "nations">("account");
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [name, setName] = useState("");
+  const [flagUrl, setFlagUrl] = useState("");
+  const add = useServerFn(addCustomNation);
+  if (!open) return null;
+
+  const auth = async () => {
+    setBusy(true);
+    setMsg("");
+    const r =
+      mode === "in"
+        ? await supabase.auth.signInWithPassword({ email, password })
+        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+    setBusy(false);
+    if (r.error) setMsg(r.error.message);
+    else if (mode === "up" && !r.data.session) setMsg("Check your email to confirm your account.");
+  };
+  const google = async () => {
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    if (r.error) setMsg(String(r.error.message ?? r.error));
+  };
+  const addNation = async () => {
+    if (!name.trim()) return;
+    setBusy(true);
+    setMsg("");
+    try {
+      await add({ data: { name, flagUrl: flagUrl || undefined } });
+      setName("");
+      setFlagUrl("");
+      reload();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Failed");
+    }
+    setBusy(false);
+  };
+  const del = async (id: string) => {
+    await supabase.from("custom_nations").delete().eq("id", id);
+    reload();
+  };
+  const input = "sim-select sim-text h-11 w-full px-3 text-base placeholder:opacity-60";
+
+  return (
+    <div className="sim-overlay fixed inset-0 z-50 flex items-center justify-center p-3" onClick={onClose}>
+      <div className="sim-panel sim-root flex max-h-[92vh] w-full max-w-md flex-col gap-3 overflow-y-auto p-4" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between">
+          <span className="sim-text text-2xl">MENU</span>
+          <button onClick={onClose} className="sim-box sim-text h-9 w-9 text-lg" aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <Link to="/tournament" className="sim-btn-gold flex h-11 items-center justify-center text-base">
+          🏆 TOURNAMENT MODE
+        </Link>
+        <div className="grid grid-cols-2 gap-2">
+          {(["account", "nations"] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => {
+                setTab(t);
+                setMsg("");
+              }}
+              className={`sim-text h-10 rounded ${tab === t ? "sim-box" : "sim-tab-off"}`}
+            >
+              {t === "account" ? "ACCOUNT" : "MY NATIONS"}
+            </button>
+          ))}
+        </div>
+
+        {tab === "account" &&
+          (user ? (
+            <div className="flex flex-col gap-3">
+              <p className="sim-text text-sm">Signed in as {user.email}</p>
+              <p className="sim-text text-xs opacity-70">
+                {rows.length} custom nation{rows.length === 1 ? "" : "s"}
+              </p>
+              <button onClick={() => supabase.auth.signOut()} className="sim-btn-back sim-text h-11 rounded">
+                SIGN OUT
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <input className={input} placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input className={input} placeholder="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <button disabled={busy} onClick={auth} className="sim-btn-start sim-text h-11">
+                {mode === "in" ? "SIGN IN" : "CREATE ACCOUNT"}
+              </button>
+              <button onClick={google} className="sim-btn-back sim-text h-11 rounded">
+                CONTINUE WITH GOOGLE
+              </button>
+              <button onClick={() => setMode(mode === "in" ? "up" : "in")} className="sim-text text-sm underline">
+                {mode === "in" ? "No account? Create one" : "Have an account? Sign in"}
+              </button>
+            </div>
+          ))}
+
+        {tab === "nations" &&
+          (user ? (
+            <div className="flex flex-col gap-3">
+              <p className="sim-text text-xs opacity-80">
+                Type any nation, island or micronation — AI finds its flag, including unofficial ones. If none exists, it designs one.
+              </p>
+              <input
+                className={input}
+                placeholder="e.g. Little Saint James, Sealand"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && addNation()}
+              />
+              <div className="flex gap-2">
+                <input
+                  className={`${input} text-sm`}
+                  placeholder="Own flag image link (optional)"
+                  value={flagUrl}
+                  onChange={(e) => setFlagUrl(e.target.value)}
+                />
+                <button disabled={busy} onClick={addNation} className="sim-btn-start sim-text h-11 shrink-0 px-4">
+                  {busy ? "…" : "ADD"}
+                </button>
+              </div>
+              {busy && <p className="sim-text text-xs opacity-70">Finding the flag… this can take up to a minute.</p>}
+              {[...rows]
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((r) => (
+                  <div key={r.id} className="flex items-center gap-3">
+                    <img src={r.flag_url} alt={`${r.name} flag`} className="h-8 w-12 object-contain" />
+                    <span className="sim-text min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]">{r.name.toUpperCase()}</span>
+                    <button onClick={() => del(r.id)} className="sim-text text-sm opacity-80" aria-label={`Delete ${r.name}`}>
+                      ✕
+                    </button>
+                  </div>
+                ))}
+            </div>
+          ) : (
+            <p className="sim-text text-sm">Sign in to add your own nations.</p>
+          ))}
+        {msg && <p className="sim-text sim-error text-sm">{msg}</p>}
+      </div>
+    </div>
+  );
+}

@@ -142,3 +142,48 @@
     color: var(--color-foreground);
   }
 }
+
+/* ---------- Matchday Sim design system (ported from the original) ---------- */
+:root {
+  --sim-ink: oklch(15% 0.02 260);
+  --sim-paper: oklch(98% 0 0);
+  --sim-gold: oklch(88% 0.15 95);
+  --sim-purple: oklch(52% 0.17 278);
+  --sim-panel: oklch(20% 0.06 265);
+  --sim-red: oklch(60% 0.22 27);
+  --sim-start: oklch(42% 0.06 150);
+  --sim-back: oklch(60% 0.13 250);
+  --sim-record-win: oklch(87% 0.1 150);
+  --sim-record-loss: oklch(87% 0.09 30);
+  --sim-disallowed: oklch(65% 0.24 27);
+  --sim-tab-off: oklch(30% 0.06 265);
+}
+.sim-root { color: var(--sim-paper); font-family: "Open Sans", system-ui, sans-serif; }
+.sim-text { color: var(--sim-paper); letter-spacing: 0.01em; font-weight: 800; }
+.sim-box { background: var(--sim-purple); border-radius: 4px; }
+.sim-select { background: var(--sim-purple); border-radius: 4px; outline: none; }
+.sim-panel { background: var(--sim-panel); border: 4px solid var(--sim-purple); border-radius: 6px; }
+.sim-panel-soft { background: color-mix(in oklch, var(--sim-panel) 82%, transparent); border: 2px solid var(--sim-purple); border-radius: 6px; }
+.sim-btn-start { background: var(--sim-start); border-radius: 4px; }
+.sim-btn-back { background: var(--sim-back); border-radius: 4px 0 0 4px; }
+.sim-btn-gold { background: var(--sim-gold); color: var(--sim-ink); border-radius: 4px; font-weight: 800; }
+.sim-btn-start:hover, .sim-btn-back:hover, .sim-btn-gold:hover, .sim-box:hover { filter: brightness(1.1); }
+.sim-range { appearance: none; background: linear-gradient(to right, var(--sim-red) var(--p), oklch(35% 0.05 265) var(--p)); border-radius: 999px; height: 10px; }
+.sim-range::-webkit-slider-thumb { -webkit-appearance: none; background: var(--sim-paper); cursor: pointer; border-radius: 999px; width: 22px; height: 22px; }
+.sim-range::-moz-range-thumb { background: var(--sim-paper); border: 0; border-radius: 999px; width: 22px; height: 22px; }
+.sim-tab-off { background: var(--sim-tab-off); }
+.sim-error { color: oklch(80% 0.15 30); }
+.sim-record-win { color: var(--sim-record-win); }
+.sim-record-loss { color: var(--sim-record-loss); }
+.sim-favorite { color: var(--sim-gold); }
+.sim-gold-text { color: var(--sim-gold); }
+.sim-disallowed { color: var(--sim-disallowed); }
+.sim-nation-row + .sim-nation-row { border-top: 1px solid var(--sim-purple); }
+.sim-winner { color: var(--sim-gold); }
+.sim-loser { opacity: 0.5; }
+.sim-overlay { background: color-mix(in oklch, var(--sim-ink) 75%, transparent); }
+@media (orientation: portrait) { .sim-btn-back { border-radius: 4px; } }
+@keyframes sim-pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.sim-pop { animation: sim-pop 0.6s ease-out both; }
+@keyframes sim-flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.sim-flash { animation: sim-flash 0.8s ease-in-out 3; }

@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { NATIONS } from "@/lib/nations";
+import { DISALLOW_CHANCE, quickSim, updateRecords } from "@/lib/engine";
+import { MAX_TEAMS, champion, createTournament, nextPlayable, recordResult } from "@/lib/tournament";
+
+const fr = NATIONS.find((n) => n.id === "fr")!;
+const ar = NATIONS.find((n) => n.id === "ar")!;
+
+describe("records count penalty results", () => {
+  it("a draw won on penalties counts as a win for the winner and a loss for the loser", () => {
+    const r = updateRecords({}, fr, ar, 1, 1, { h: 4, a: 3 });
+    expect(r[fr.id]!.win).toMatchObject({ opponent: "Argentina", scored: 1, conceded: 1, pensFor: 4, pensAgainst: 3 });
+    expect(r[ar.id]!.loss).toMatchObject({ opponent: "France", pensFor: 3, pensAgainst: 4 });
+  });
+  it("a plain draw without penalties is not recorded", () => {
+    expect(updateRecords({}, fr, ar, 2, 2)).toEqual({});
+  });
+  it("a penalty win does not replace a real-margin win", () => {
+    const r1 = updateRecords({}, fr, ar, 3, 0);
+    const r2 = updateRecords(r1, fr, ar, 0, 0, { h: 5, a: 4 });
+    expect(r2[fr.id]!.win).toMatchObject({ scored: 3, conceded: 0 });
+  });
+});
+
+describe("disallowed goals", () => {
+  it("are rare but happen, and never count in the final score", () => {
+    expect(DISALLOW_CHANCE).toBeGreaterThan(0.03);
+    expect(DISALLOW_CHANCE).toBeLessThan(0.2);
+    let seen = 0;
+    for (let i = 0; i < 400; i++) {
+      const m = quickSim(fr, ar);
+      const valid = (id: string) => m.events.filter((e) => e.type === "goal" && e.teamId === id && !e.disallowed).length;
+      expect(m.homeScore).toBe(valid(fr.id));
+      expect(m.awayScore).toBe(valid(ar.id));
+      seen += m.events.filter((e) => e.disallowed).length;
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+});
+
+describe("tournament", () => {
+  it("allows up to 64 nations and rejects 65", () => {
+    expect(MAX_TEAMS).toBe(64);
+    expect(createTournament(NATIONS.slice(0, 64), "ranked").rounds[0]).toHaveLength(32);
+    expect(() => createTournament(NATIONS.slice(0, 65), "ranked")).toThrow();
+  });
+  it("gives byes and crowns one champion", () => {
+    let t = createTournament(NATIONS.slice(0, 5), "ranked");
+    let m;
+    while ((m = nextPlayable(t))) t = recordResult(t, m.id, { hs: 1, as: 1, pens: { h: 5, a: 4 }, disallowed: 0 });
+    expect(champion(t)).not.toBeNull();
+  });
+});

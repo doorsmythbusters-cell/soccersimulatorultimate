@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1792546454512,
+      "tag": "0000_custom_nations",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792546603576,
+      "tag": "0001_flags_bucket_policies",
+      "breakpoints": true
+    }
+  ]
+}

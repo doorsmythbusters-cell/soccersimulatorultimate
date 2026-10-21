@@ -1,0 +1,112 @@
+import { useState } from "react";
+import { flagSrc, type Nation } from "@/lib/nations";
+import { minuteLabel, type MatchState } from "@/lib/engine";
+
+/** Goal minutes; VAR-disallowed goals show in red and struck through. */
+export function GoalTimes({ match, team }: { match: MatchState; team: Nation }) {
+  const goals = match.events.filter((e) => e.type === "goal" && e.teamId === team.id).reverse();
+  if (!goals.length) return <>—</>;
+  return (
+    <>
+      {goals.map((g, i) => (
+        <span key={i}>
+          {i > 0 && ", "}
+          <span className={g.disallowed ? "sim-disallowed line-through" : g.varTicks !== undefined ? "sim-flash" : ""} title={g.disallowed ? "Disallowed by VAR" : undefined}>
+            {minuteLabel(g)}
+          </span>
+        </span>
+      ))}
+    </>
+  );
+}
+
+export function TeamColumn({ team, match, side }: { team: Nation; match: MatchState | null; side: string }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
+      <img src={flagSrc(team)} alt={`${team.name} flag`} className="aspect-[3/2] w-full max-w-[230px] object-contain drop-shadow-lg" />
+      <span className="sim-text w-full min-w-0 text-center text-base leading-tight [overflow-wrap:anywhere] sm:text-3xl">
+        {team.name.toUpperCase()}
+      </span>
+      {match && (
+        <span aria-label={`${team.name} goal times`} className="sim-text w-full text-center text-xs leading-relaxed [overflow-wrap:anywhere] sm:text-base">
+          <GoalTimes match={match} team={team} />
+        </span>
+      )}
+      <span className="sr-only">{side}</span>
+    </div>
+  );
+}
+
+export function clockLabel(m: MatchState | null) {
+  if (!m) return "";
+  if (m.phase === "fulltime") return "FT";
+  if (m.phase === "halftime") return "HT";
+  return m.extra > 0 ? `${m.phase === "first" ? 45 : 90}+${m.extra}'` : `${m.minute}'`;
+}
+
+/** Commentary + stats panel (new feature). */
+export function MatchFeed({ match, home, away }: { match: MatchState; home: Nation; away: Nation }) {
+  const [tab, setTab] = useState<"feed" | "stats">("feed");
+  const rows: [string, number | string, number | string][] = [
+    ["Possession", `${Math.round(match.home.possession)}%`, `${Math.round(match.away.possession)}%`],
+    ["Shots", match.home.shots, match.away.shots],
+    ["On target", match.home.shotsOnTarget, match.away.shotsOnTarget],
+    ["Corners", match.home.corners, match.away.corners],
+    ["Fouls", match.home.fouls, match.away.fouls],
+    ["Yellow cards", match.home.yellows, match.away.yellows],
+    ["Red cards", match.home.reds, match.away.reds],
+    ["Offsides", match.home.offsides, match.away.offsides],
+    ["Passes", match.home.passes, match.away.passes],
+  ];
+  const varCount = match.events.filter((e) => e.disallowed).length;
+  return (
+    <section className="sim-panel-soft mx-2 p-3 sm:mx-8">
+      <div className="mb-2 grid grid-cols-2 gap-2">
+        {(["feed", "stats"] as const).map((t) => (
+          <button key={t} onClick={() => setTab(t)} className={`sim-text h-8 rounded text-xs ${tab === t ? "sim-box" : "sim-tab-off"}`}>
+            {t === "feed" ? "LIVE COMMENTARY" : "MATCH STATS"}
+          </button>
+        ))}
+      </div>
+      {tab === "feed" ? (
+        <ul className="max-h-48 space-y-1 overflow-y-auto text-xs">
+          {match.events.map((e, i) => (
+            <li
+              key={match.events.length - i}
+              className={`sim-text font-semibold ${e.type === "goal" ? (e.disallowed ? "sim-disallowed" : "sim-gold-text") : e.type === "var" ? "sim-disallowed" : "opacity-85"}`}
+            >
+              <span className="mr-2 inline-block w-10 opacity-70">{minuteLabel(e)}</span>
+              {e.type === "yellow" ? "🟨 " : e.type === "red" ? "🟥 " : e.type === "goal" ? "⚽ " : e.type === "var" ? "📺 " : ""}
+              {e.text}
+              {e.disallowed && " (NO GOAL)"}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <table className="w-full text-xs">
+          <thead>
+            <tr className="sim-text">
+              <th className="text-left">{home.short}</th>
+              <th />
+              <th className="text-right">{away.short}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([k, a, b]) => (
+              <tr key={k} className="sim-text">
+                <td className="py-0.5 text-left">{a}</td>
+                <td className="text-center font-semibold opacity-70">{k}</td>
+                <td className="text-right">{b}</td>
+              </tr>
+            ))}
+            <tr className="sim-text">
+              <td />
+              <td className="sim-disallowed text-center">VAR disallowed: {varCount}</td>
+              <td />
+            </tr>
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
