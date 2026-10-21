@@ -1,24 +1,206 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import bg from "@/assets/bg-poly.jpg";
+import { NATIONS, type Nation } from "@/lib/nations";
+import { newMatch, penalties, tick, updateRecords, type MatchState, type Records } from "@/lib/engine";
+import { loadRecords, saveRecords, useCustomNations } from "@/lib/sim-store";
+import { MenuDialog } from "@/components/sim/MenuDialog";
+import { NationPicker, RecordLines } from "@/components/sim/NationPicker";
+import { MatchFeed, TeamColumn, clockLabel } from "@/components/sim/Scoreboard";
+import { DiceButton, NationButton, SpeedSlider, Toggle, delayFromSpeed } from "@/components/sim/Controls";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Matchday Sim — International Football Simulator" },
+      { name: "description", content: "Simulate matches between 200+ nations and custom islands, with VAR, penalties, two legs and 64-team tournaments." },
+      { property: "og:title", content: "Matchday Sim — International Football Simulator" },
+      { property: "og:description", content: "Simulate nations, VAR drama, penalties and 64-team knockout tournaments." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const randomOther = (all: Nation[], exclude: string) => {
+  const pool = all.filter((n) => n.id !== exclude);
+  return pool[Math.floor(Math.random() * pool.length)] ?? all[0];
+};
+
+type Legs = { leg: 1 | 2; first: { h: number; a: number } | null; pens: { h: number; a: number } | null };
+
+function Home() {
+  const { user, rows, reload, all } = useCustomNations();
+  const [menu, setMenu] = useState(false);
+  const [picker, setPicker] = useState<"h" | "a" | null>(null);
+  const [home, setHome] = useState<Nation>(() => NATIONS.find((n) => n.id === "ar")!);
+  const [away, setAway] = useState<Nation>(() => NATIONS.find((n) => n.id === "fr")!);
+  const [match, setMatch] = useState<MatchState | null>(null);
+  const [running, setRunning] = useState(false);
+  const [speed, setSpeed] = useState(70);
+  const [draws, setDraws] = useState(true);
+  const [twoLegs, setTwoLegs] = useState(false);
+  const [legs, setLegs] = useState<Legs>({ leg: 1, first: null, pens: null });
+  const [records, setRecords] = useState<Records>({});
+  useEffect(() => setRecords(loadRecords()), []);
+
+  const delay = delayFromSpeed(speed);
+  const live = !!match && match.phase !== "fulltime";
+  // In leg 2 the away nation hosts.
+  const mHome = legs.leg === 2 ? away : home;
+  const mAway = legs.leg === 2 ? home : away;
+
+  useEffect(() => {
+    if (!running || !match || match.phase === "fulltime") return;
+    const t = setTimeout(() => setMatch((m) => m && tick(m, mHome, mAway)), delay);
+    return () => clearTimeout(t);
+  }, [running, match, delay, mHome, mAway]);
+
+  useEffect(() => {
+    if (match?.phase !== "fulltime" || !running) return;
+    setRunning(false);
+    const hGoals = legs.leg === 2 ? match.awayScore : match.homeScore;
+    const aGoals = legs.leg === 2 ? match.homeScore : match.awayScore;
+    if (twoLegs && legs.leg === 1) {
+      setLegs({ leg: 1, first: { h: hGoals, a: aGoals }, pens: null });
+      const r = updateRecords(records, mHome, mAway, match.homeScore, match.awayScore);
+      setRecords(r);
+      saveRecords(r);
+      return;
+    }
+    const aggH = hGoals + (twoLegs && legs.first ? legs.first.h : 0);
+    const aggA = aGoals + (twoLegs && legs.first ? legs.first.a : 0);
+    let pens: { h: number; a: number } | null = null;
+    if ((!draws || twoLegs) && aggH === aggA) {
+      pens = penalties(home, away);
+      setLegs((l) => ({ ...l, pens }));
+    }
+    // Pens only decide this match's record when the match itself was level.
+    const matchPens = pens && match.homeScore === match.awayScore ? (legs.leg === 2 ? { h: pens.a, a: pens.h } : pens) : null;
+    const r = updateRecords(records, mHome, mAway, match.homeScore, match.awayScore, matchPens);
+    setRecords(r);
+    saveRecords(r);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [match?.phase]);
+
+  const start = () => {
+    if (live) {
+      setRunning((r) => !r);
+      return;
+    }
+    if (twoLegs && legs.leg === 1 && legs.first && match) setLegs({ ...legs, leg: 2 });
+    else setLegs({ leg: 1, first: null, pens: null });
+    setMatch(newMatch());
+    setRunning(true);
+  };
+  const reset = () => {
+    setMatch(null);
+    setRunning(false);
+    setLegs({ leg: 1, first: null, pens: null });
+  };
+  const choose = (side: "h" | "a", n: Nation) => {
+    reset();
+    if (side === "h") {
+      if (n.id === away.id) setAway(home);
+      setHome(n);
+    } else {
+      if (n.id === home.id) setHome(away);
+      setAway(n);
+    }
+  };
+
+  const hs = match ? match.homeScore : 0;
+  const as = match ? match.awayScore : 0;
+  let note = "";
+  if (twoLegs) {
+    const myH = legs.leg === 2 ? as : hs;
+    const myA = legs.leg === 2 ? hs : as;
+    note = legs.leg === 1 ? "1ST LEG" : `AGG ${(legs.first?.h ?? 0) + myH} - ${(legs.first?.a ?? 0) + myA}`;
+  }
+  if (legs.pens) note += `${note ? " · " : ""}PENS ${legs.pens.h} - ${legs.pens.a}`;
+  const startLabel = live ? (running ? "PAUSE" : "RESUME") : twoLegs && legs.leg === 1 && legs.first && match?.phase === "fulltime" ? "2ND LEG" : match?.phase === "fulltime" ? "REPLAY" : "START";
+
+  const selector = (n: Nation, side: "h" | "a") => (
+    <div className={`flex min-w-0 flex-1 items-center gap-1 ${side === "a" ? "flex-row-reverse" : ""}`}>
+      <DiceButton disabled={live} onClick={() => choose(side, randomOther(all, n.id))} />
+      <NationButton nation={n} disabled={live} label={`Select ${side === "h" ? "home" : "away"} nation`} onClick={() => setPicker(side)} />
+      <DiceButton gold disabled={live} onClick={() => choose(side, randomOther(all, n.id))} />
+    </div>
+  );
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="sim-root min-h-screen bg-cover bg-center bg-fixed" style={{ backgroundImage: `url(${bg})` }}>
+      <div className="mx-auto flex min-h-screen max-w-5xl flex-col gap-4 px-2 py-4 sm:gap-6 sm:py-8">
+        <div className="flex items-start justify-center gap-x-3 gap-y-2 sm:gap-x-6">
+          <Toggle label="DRAWS" checked={draws} onChange={setDraws} disabled={live} />
+          <SpeedSlider value={speed} onChange={setSpeed} />
+          <Toggle
+            label="TWO LEGS"
+            checked={twoLegs}
+            onChange={(v) => {
+              setTwoLegs(v);
+              reset();
+            }}
+            disabled={live}
+          />
+        </div>
+        <div className="flex gap-3 min-[900px]:gap-24 portrait:flex-col portrait:gap-2">
+          {selector(home, "h")}
+          {selector(away, "a")}
+        </div>
+        <div className="flex items-start gap-2 px-2 pt-2 sm:gap-8 sm:px-8 sm:pt-6">
+          <TeamColumn team={mHome} match={match} side="home" />
+          <div className="flex w-24 shrink-0 flex-col items-center sm:w-48">
+            <span className="sim-text h-8 text-2xl sm:h-12 sm:text-5xl">{clockLabel(match)}</span>
+            <span className="sim-text whitespace-nowrap text-4xl sm:text-7xl">
+              {hs} - {as}
+            </span>
+            {note && <span className="sim-text mt-1 text-center text-[10px] sm:text-base">{note}</span>}
+          </div>
+          <TeamColumn team={mAway} match={match} side="away" />
+        </div>
+        {match && <MatchFeed match={match} home={mHome} away={mAway} />}
+        <section aria-label="In-app records" className="px-2 sm:px-8">
+          <h2 className="sim-text mb-2 text-center text-xs">IN-APP RECORDS</h2>
+          <div className="grid grid-cols-2 gap-4 sm:gap-8">
+            <div className="min-w-0 text-center">
+              <RecordLines record={records[mHome.id]} />
+            </div>
+            <div className="min-w-0 text-center">
+              <RecordLines record={records[mAway.id]} />
+            </div>
+          </div>
+        </section>
+        <Link to="/tournament" className="sim-btn-gold mx-2 flex h-11 items-center justify-center text-base sm:mx-8">
+          🏆 TOURNAMENT MODE · UP TO 64 NATIONS
+        </Link>
+        <div className="mt-auto grid grid-cols-3 items-center gap-3 pb-2 portrait:grid-cols-2">
+          <button onClick={start} className="sim-btn-start sim-text h-12 text-lg sm:h-20 sm:text-3xl portrait:col-span-2">
+            {startLabel}
+          </button>
+          <button onClick={() => setMenu(true)} className="sim-box sim-text h-12 text-lg sm:h-20 sm:text-3xl">
+            MENU
+          </button>
+          <button onClick={reset} className="sim-btn-back sim-text h-12 text-lg sm:h-20 sm:text-3xl">
+            GO BACK
+          </button>
+        </div>
+      </div>
+      {picker && (
+        <NationPicker
+          all={all}
+          records={records}
+          title={picker === "h" ? "HOME NATION" : "AWAY NATION"}
+          selected={(picker === "h" ? home : away).id}
+          onClose={() => setPicker(null)}
+          onPick={(n) => {
+            choose(picker, n);
+            setPicker(null);
+          }}
+        />
+      )}
+      <MenuDialog open={menu} onClose={() => setMenu(false)} user={user} rows={rows} reload={reload} />
     </div>
   );
 }
