@@ -132,7 +132,7 @@ function Home() {
 
   return (
     <div className="sim-root min-h-screen bg-cover bg-center bg-fixed" style={{ backgroundImage: `url(${bg})` }}>
-      <div className="mx-auto flex min-h-screen max-w-5xl flex-col gap-4 px-2 py-4 sm:gap-6 sm:py-8">
+      <div className="mx-auto flex min-h-screen max-w-5xl flex-col gap-2 px-2 py-2 sm:gap-6 sm:py-8">
         <div className="flex items-start justify-center gap-x-3 gap-y-2 sm:gap-x-6">
           <Toggle label="DRAWS" checked={draws} onChange={setDraws} disabled={live} />
           <SpeedSlider value={speed} onChange={setSpeed} />
@@ -163,7 +163,7 @@ function Home() {
         </div>
         {match && <MatchFeed match={match} home={mHome} away={mAway} />}
         <section aria-label="In-app records" className="px-2 sm:px-8">
-          <h2 className="sim-text mb-2 text-center text-xs">IN-APP RECORDS</h2>
+          <h2 className="sim-text mb-1 text-center text-xs">IN-APP RECORDS</h2>
           <div className="grid grid-cols-2 gap-4 sm:gap-8">
             <div className="min-w-0 text-center">
               <RecordLines record={records[mHome.id]} />
@@ -173,8 +173,8 @@ function Home() {
             </div>
           </div>
         </section>
-        <div className="mt-auto grid grid-cols-3 items-center gap-3 pb-2 portrait:grid-cols-2">
-          <Button variant="sim" onClick={start} className="sim-btn-start sim-text h-12 text-lg sm:h-20 sm:text-3xl portrait:col-span-2">
+        <div className="sim-action-bar mt-auto grid grid-cols-3 items-center gap-2 px-2 py-2">
+          <Button variant="sim" onClick={start} className="sim-btn-start sim-text h-12 text-lg sm:h-20 sm:text-3xl">
             {startLabel}
           </Button>
           <Button variant="sim" onClick={() => setMenu(true)} className="sim-box sim-text h-12 text-lg sm:h-20 sm:text-3xl">
