@@ -1,4 +1,4 @@
-import aarhusFlag from "@/assets/aarhus-flag.png.asset.json";
+import aarhusFlag from "@/assets/aarhus-photo-flag.png.asset.json";
 // Nation data ported from the original simulator.
 export type Nation = {
   id: string;
