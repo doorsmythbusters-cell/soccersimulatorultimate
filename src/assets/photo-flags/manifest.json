@@ -1,0 +1,2675 @@
+{
+  "x-aarhus": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      87,
+      233,
+      159,
+      306
+    ]
+  },
+  "x-abkhazia": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      69,
+      339,
+      176,
+      393
+    ]
+  },
+  "x-abu-dhabi": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      69,
+      435,
+      177,
+      490
+    ]
+  },
+  "x-african-union": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      70,
+      524,
+      176,
+      595
+    ]
+  },
+  "x-aichi-prefecture": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      72,
+      620,
+      174,
+      692
+    ]
+  },
+  "x-akita-prefecture": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      72,
+      717,
+      175,
+      789
+    ]
+  },
+  "x-alabama": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      69,
+      813,
+      177,
+      886
+    ]
+  },
+  "x-alagoas": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      69,
+      919,
+      176,
+      973
+    ]
+  },
+  "x-alaska": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      73,
+      1008,
+      172,
+      1077
+    ]
+  },
+  "x-albany-new-york": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      69,
+      1103,
+      177,
+      1175
+    ]
+  },
+  "x-alberta": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      70,
+      1209,
+      176,
+      1263
+    ]
+  },
+  "x-alexandria": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      69,
+      1299,
+      177,
+      1368
+    ]
+  },
+  "x-amazonas": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      69,
+      1395,
+      176,
+      1464
+    ]
+  },
+  "x-american-red-cross": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      70,
+      1494,
+      176,
+      1558
+    ]
+  },
+  "x-anchorage-alaska": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      69,
+      1586,
+      177,
+      1659
+    ]
+  },
+  "x-antarctica": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      70,
+      1684,
+      176,
+      1755
+    ]
+  },
+  "x-aomori": {
+    "photo": "IMG_2425.png",
+    "bounds": [
+      72,
+      1781,
+      174,
+      1838
+    ]
+  },
+  "x-arizona": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      69,
+      218,
+      177,
+      289
+    ]
+  },
+  "aw": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      69,
+      315,
+      177,
+      386
+    ]
+  },
+  "x-association-of-southeast-asian-nations": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      71,
+      420,
+      175,
+      492
+    ]
+  },
+  "x-astana": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      69,
+      534,
+      176,
+      589
+    ]
+  },
+  "x-athens": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      75,
+      622,
+      170,
+      695
+    ]
+  },
+  "x-auckland": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      69,
+      727,
+      177,
+      782
+    ]
+  },
+  "x-austin-texas": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      70,
+      816,
+      176,
+      887
+    ]
+  },
+  "x-azores": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      70,
+      913,
+      176,
+      984
+    ]
+  },
+  "x-baden-wurttemberg": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      69,
+      1014,
+      177,
+      1079
+    ]
+  },
+  "x-bahia": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      70,
+      1108,
+      176,
+      1175
+    ]
+  },
+  "x-baja-california": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      70,
+      1208,
+      176,
+      1269
+    ]
+  },
+  "x-bangkok": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      70,
+      1300,
+      176,
+      1370
+    ]
+  },
+  "x-barbuda": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      72,
+      1395,
+      174,
+      1467
+    ]
+  },
+  "x-barcelona": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      69,
+      1491,
+      177,
+      1565
+    ]
+  },
+  "x-bavaria": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      70,
+      1593,
+      176,
+      1658
+    ]
+  },
+  "x-beijing": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      69,
+      1685,
+      177,
+      1758
+    ]
+  },
+  "x-belfast": {
+    "photo": "IMG_2426.png",
+    "bounds": [
+      69,
+      1785,
+      176,
+      1838
+    ]
+  },
+  "x-berlin": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      69,
+      218,
+      177,
+      282
+    ]
+  },
+  "x-bern": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      87,
+      309,
+      159,
+      382
+    ]
+  },
+  "x-bogota": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      69,
+      406,
+      177,
+      479
+    ]
+  },
+  "x-bougainville": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      70,
+      503,
+      176,
+      575
+    ]
+  },
+  "x-brandenburg": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      69,
+      603,
+      177,
+      668
+    ]
+  },
+  "x-bremen": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      69,
+      696,
+      177,
+      769
+    ]
+  },
+  "x-british-columbia": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      69,
+      796,
+      177,
+      863
+    ]
+  },
+  "x-cairo": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      70,
+      890,
+      176,
+      961
+    ]
+  },
+  "x-california": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      69,
+      987,
+      177,
+      1058
+    ]
+  },
+  "x-catalonia": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      69,
+      1083,
+      177,
+      1155
+    ]
+  },
+  "x-ceara": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      72,
+      1179,
+      175,
+      1252
+    ]
+  },
+  "x-chicago-illinois": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      70,
+      1277,
+      176,
+      1348
+    ]
+  },
+  "x-chino-hills-california": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      70,
+      1377,
+      176,
+      1441
+    ]
+  },
+  "x-chino-california": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      70,
+      1474,
+      176,
+      1538
+    ]
+  },
+  "x-chongqing": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      69,
+      1566,
+      177,
+      1639
+    ]
+  },
+  "x-christmas-island": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      70,
+      1672,
+      176,
+      1726
+    ]
+  },
+  "x-chuuk": {
+    "photo": "IMG_2427.png",
+    "bounds": [
+      70,
+      1767,
+      176,
+      1824
+    ]
+  },
+  "x-cocos-keeling-islands": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      69,
+      229,
+      176,
+      283
+    ]
+  },
+  "x-cocos-islands": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      69,
+      326,
+      176,
+      380
+    ]
+  },
+  "x-colorado": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      70,
+      414,
+      176,
+      485
+    ]
+  },
+  "x-commonwealth-of-nations": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      70,
+      628,
+      176,
+      693
+    ]
+  },
+  "x-connecticut": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      78,
+      722,
+      168,
+      793
+    ]
+  },
+  "x-cornwall": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      70,
+      822,
+      176,
+      886
+    ]
+  },
+  "x-corsica": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      70,
+      919,
+      176,
+      983
+    ]
+  },
+  "x-czechoslovakia": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      70,
+      1012,
+      177,
+      1083
+    ]
+  },
+  "x-delaware": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      70,
+      1108,
+      176,
+      1179
+    ]
+  },
+  "x-district-of-columbia": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      69,
+      1214,
+      177,
+      1267
+    ]
+  },
+  "x-distrito-federal-brazil": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      69,
+      1310,
+      176,
+      1364
+    ]
+  },
+  "x-dubai": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      70,
+      1406,
+      177,
+      1461
+    ]
+  },
+  "x-dublin": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      70,
+      1502,
+      176,
+      1559
+    ]
+  },
+  "x-dutch-east-indies": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      69,
+      1591,
+      177,
+      1663
+    ]
+  },
+  "x-east-germany": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      69,
+      1692,
+      177,
+      1757
+    ]
+  },
+  "x-ehime": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      70,
+      1785,
+      176,
+      1838
+    ]
+  },
+  "x-ehime-prefecture": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      69,
+      218,
+      177,
+      287
+    ]
+  },
+  "x-erie-pennsylvania": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      69,
+      315,
+      177,
+      381
+    ]
+  },
+  "x-espirito-santo": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      69,
+      408,
+      177,
+      481
+    ]
+  },
+  "x-european-union": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      69,
+      505,
+      177,
+      577
+    ]
+  },
+  "x-fifa": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      70,
+      602,
+      176,
+      673
+    ]
+  },
+  "x-florida": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      69,
+      698,
+      177,
+      771
+    ]
+  },
+  "x-fukui": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      75,
+      910,
+      171,
+      981
+    ]
+  },
+  "x-fukuoka": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      70,
+      1007,
+      176,
+      1077
+    ]
+  },
+  "x-fukushima": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      69,
+      1103,
+      177,
+      1175
+    ]
+  },
+  "x-gaza": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      69,
+      1200,
+      176,
+      1271
+    ]
+  },
+  "x-georgia-u-s-state": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      69,
+      1298,
+      177,
+      1367
+    ]
+  },
+  "x-german-empire": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      69,
+      1394,
+      177,
+      1465
+    ]
+  },
+  "x-gifu": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      70,
+      1492,
+      176,
+      1559
+    ]
+  },
+  "x-giza": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      70,
+      1586,
+      176,
+      1657
+    ]
+  },
+  "x-greenland": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      69,
+      1683,
+      177,
+      1755
+    ]
+  },
+  "x-gunma": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      71,
+      1780,
+      175,
+      1838
+    ]
+  },
+  "x-hainan": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      69,
+      218,
+      177,
+      280
+    ]
+  },
+  "x-hamburg": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      69,
+      304,
+      177,
+      377
+    ]
+  },
+  "x-hawaii": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      69,
+      410,
+      177,
+      465
+    ]
+  },
+  "x-hesse": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      71,
+      615,
+      175,
+      681
+    ]
+  },
+  "x-hiroshima": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      70,
+      709,
+      176,
+      780
+    ]
+  },
+  "x-hobart": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      70,
+      815,
+      176,
+      868
+    ]
+  },
+  "x-hokkaido": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      70,
+      903,
+      176,
+      973
+    ]
+  },
+  "x-honolulu-hawaii": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      69,
+      998,
+      177,
+      1071
+    ]
+  },
+  "x-houston": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      70,
+      1096,
+      176,
+      1167
+    ]
+  },
+  "x-hyogo-prefecture": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      72,
+      1193,
+      174,
+      1263
+    ]
+  },
+  "x-ibaraki-prefecture": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      70,
+      1289,
+      176,
+      1360
+    ]
+  },
+  "x-ibiza": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      69,
+      1385,
+      177,
+      1458
+    ]
+  },
+  "x-idaho": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      78,
+      1482,
+      168,
+      1553
+    ]
+  },
+  "x-illinois": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      70,
+      1583,
+      176,
+      1647
+    ]
+  },
+  "x-indiana": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      70,
+      1676,
+      176,
+      1746
+    ]
+  },
+  "x-indianapolis-indiana": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      70,
+      1776,
+      176,
+      1838
+    ]
+  },
+  "x-iowa": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      70,
+      320,
+      177,
+      392
+    ]
+  },
+  "x-ishikawa-prefecture": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      72,
+      417,
+      174,
+      488
+    ]
+  },
+  "x-isle-of-man": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      69,
+      522,
+      177,
+      577
+    ]
+  },
+  "x-isle-of-wight": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      70,
+      614,
+      176,
+      678
+    ]
+  },
+  "x-iwate": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      70,
+      707,
+      176,
+      778
+    ]
+  },
+  "x-jacksonville-florida": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      69,
+      803,
+      177,
+      875
+    ]
+  },
+  "x-jakarta": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      72,
+      900,
+      174,
+      971
+    ]
+  },
+  "x-kagoshima": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      70,
+      998,
+      176,
+      1068
+    ]
+  },
+  "x-kaliningrad-oblast": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      69,
+      1093,
+      177,
+      1165
+    ]
+  },
+  "x-kanagawa": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      71,
+      1190,
+      175,
+      1261
+    ]
+  },
+  "x-kanagawa-prefecture": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      70,
+      1287,
+      176,
+      1358
+    ]
+  },
+  "x-kansas": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      70,
+      1388,
+      176,
+      1452
+    ]
+  },
+  "x-kansas-city-missouri": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      69,
+      1480,
+      177,
+      1552
+    ]
+  },
+  "x-karakalpakstan": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      69,
+      1586,
+      177,
+      1639
+    ]
+  },
+  "x-kentucky": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      70,
+      1681,
+      176,
+      1737
+    ]
+  },
+  "x-key-west-florida": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      70,
+      1774,
+      176,
+      1838
+    ]
+  },
+  "x-kochi": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      220,
+      176,
+      292
+    ]
+  },
+  "x-kumamoto": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      317,
+      176,
+      388
+    ]
+  },
+  "x-kyiv": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      69,
+      413,
+      177,
+      485
+    ]
+  },
+  "x-kyoto": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      510,
+      176,
+      581
+    ]
+  },
+  "x-las-vegas-nevada": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      610,
+      176,
+      675
+    ]
+  },
+  "x-lisbon": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      703,
+      176,
+      774
+    ]
+  },
+  "x-liverpool": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      804,
+      176,
+      868
+    ]
+  },
+  "x-los-angeles": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      896,
+      177,
+      969
+    ]
+  },
+  "x-louisiana": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      995,
+      176,
+      1064
+    ]
+  },
+  "x-lower-saxony": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      69,
+      1091,
+      177,
+      1161
+    ]
+  },
+  "x-lviv": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      87,
+      1186,
+      158,
+      1258
+    ]
+  },
+  "x-madeira": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      1283,
+      176,
+      1355
+    ]
+  },
+  "x-madrid": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      1380,
+      176,
+      1452
+    ]
+  },
+  "x-maine": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      78,
+      1477,
+      168,
+      1547
+    ]
+  },
+  "x-manchester": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      69,
+      1577,
+      177,
+      1643
+    ]
+  },
+  "x-marshall-islands": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      1678,
+      177,
+      1734
+    ]
+  },
+  "x-massachusetts": {
+    "photo": "IMG_2432.png",
+    "bounds": [
+      70,
+      1770,
+      176,
+      1835
+    ]
+  },
+  "x-mato-grosso": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      72,
+      219,
+      174,
+      290
+    ]
+  },
+  "x-mato-grosso-do-sul": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      72,
+      316,
+      174,
+      387
+    ]
+  },
+  "x-maui": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      71,
+      413,
+      175,
+      484
+    ]
+  },
+  "x-mecklenburg-vorpommern": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      69,
+      513,
+      177,
+      578
+    ]
+  },
+  "x-melbourne": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      69,
+      614,
+      177,
+      669
+    ]
+  },
+  "x-mexico-city": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      70,
+      708,
+      176,
+      769
+    ]
+  },
+  "x-miami-florida": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      71,
+      802,
+      175,
+      868
+    ]
+  },
+  "x-michigan": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      70,
+      896,
+      176,
+      967
+    ]
+  },
+  "x-micronesia": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      70,
+      1001,
+      176,
+      1056
+    ]
+  },
+  "x-mie-prefecture": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      69,
+      1089,
+      176,
+      1161
+    ]
+  },
+  "x-minas-gerais": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      96,
+      1186,
+      150,
+      1257
+    ]
+  },
+  "x-minnesota": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      70,
+      1286,
+      176,
+      1351
+    ]
+  },
+  "x-minsk": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      70,
+      1379,
+      176,
+      1450
+    ]
+  },
+  "x-mississippi": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      69,
+      1479,
+      177,
+      1545
+    ]
+  },
+  "x-miyagi-prefecture": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      70,
+      1573,
+      176,
+      1643
+    ]
+  },
+  "x-miyazaki": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      96,
+      1677,
+      150,
+      1732
+    ]
+  },
+  "x-monaco": {
+    "photo": "IMG_2433.png",
+    "bounds": [
+      78,
+      1765,
+      168,
+      1837
+    ]
+  },
+  "x-montana": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      70,
+      218,
+      176,
+      289
+    ]
+  },
+  "x-montreal": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      69,
+      323,
+      177,
+      377
+    ]
+  },
+  "x-moscow": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      69,
+      411,
+      177,
+      483
+    ]
+  },
+  "x-munich": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      71,
+      512,
+      175,
+      577
+    ]
+  },
+  "x-nagano-prefecture": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      69,
+      604,
+      177,
+      676
+    ]
+  },
+  "x-nagasaki": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      74,
+      701,
+      172,
+      772
+    ]
+  },
+  "x-naples": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      69,
+      797,
+      177,
+      870
+    ]
+  },
+  "x-nara": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      69,
+      894,
+      177,
+      966
+    ]
+  },
+  "x-nauru": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      69,
+      1000,
+      177,
+      1053
+    ]
+  },
+  "x-nazi-germany": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      69,
+      1091,
+      177,
+      1157
+    ]
+  },
+  "x-nebraska": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      70,
+      1188,
+      176,
+      1252
+    ]
+  },
+  "x-nevada": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      70,
+      1280,
+      176,
+      1352
+    ]
+  },
+  "x-nevis": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      69,
+      1377,
+      177,
+      1449
+    ]
+  },
+  "x-new-brunswick": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      69,
+      1476,
+      177,
+      1544
+    ]
+  },
+  "x-new-hampshire": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      70,
+      1571,
+      176,
+      1642
+    ]
+  },
+  "x-new-jersey": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      70,
+      1671,
+      176,
+      1736
+    ]
+  },
+  "x-new-mexico": {
+    "photo": "IMG_2434.png",
+    "bounds": [
+      69,
+      1763,
+      177,
+      1836
+    ]
+  },
+  "x-new-south-wales": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      69,
+      218,
+      176,
+      266
+    ]
+  },
+  "x-new-york": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      70,
+      310,
+      176,
+      363
+    ]
+  },
+  "x-new-york-city": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      70,
+      400,
+      177,
+      466
+    ]
+  },
+  "x-newfoundland-and-labrador": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      70,
+      512,
+      176,
+      565
+    ]
+  },
+  "x-nice": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      69,
+      610,
+      177,
+      679
+    ]
+  },
+  "x-niigata": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      69,
+      704,
+      176,
+      776
+    ]
+  },
+  "x-niue": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      69,
+      809,
+      177,
+      865
+    ]
+  },
+  "x-norfolk-island": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      70,
+      907,
+      176,
+      960
+    ]
+  },
+  "x-north-atlantic-treaty-organization": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      76,
+      1004,
+      170,
+      1075
+    ]
+  },
+  "x-north-carolina": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      70,
+      1108,
+      177,
+      1180
+    ]
+  },
+  "x-north-dakota": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      78,
+      1206,
+      168,
+      1276
+    ]
+  },
+  "x-north-rhine-westphalia": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      69,
+      1306,
+      177,
+      1371
+    ]
+  },
+  "x-northern-cyprus": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      69,
+      1399,
+      177,
+      1470
+    ]
+  },
+  "x-northern-territory": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      70,
+      1504,
+      176,
+      1558
+    ]
+  },
+  "x-northwest-territories": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      70,
+      1601,
+      176,
+      1654
+    ]
+  },
+  "x-nova-scotia": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      69,
+      1697,
+      176,
+      1752
+    ]
+  },
+  "x-nunavut": {
+    "photo": "IMG_2435.png",
+    "bounds": [
+      69,
+      1791,
+      176,
+      1838
+    ]
+  },
+  "x-nuuk": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      70,
+      218,
+      176,
+      275
+    ]
+  },
+  "x-odesa": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      69,
+      303,
+      177,
+      375
+    ]
+  },
+  "x-ohio": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      70,
+      403,
+      176,
+      469
+    ]
+  },
+  "x-oita": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      70,
+      497,
+      176,
+      568
+    ]
+  },
+  "x-okayama": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      70,
+      596,
+      176,
+      663
+    ]
+  },
+  "x-okinawa": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      69,
+      689,
+      177,
+      762
+    ]
+  },
+  "x-oklahoma": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      70,
+      786,
+      176,
+      858
+    ]
+  },
+  "x-ontario": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      69,
+      891,
+      177,
+      946
+    ]
+  },
+  "x-ontario-california": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      69,
+      983,
+      177,
+      1048
+    ]
+  },
+  "x-oregon": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      70,
+      1076,
+      176,
+      1148
+    ]
+  },
+  "x-orlando-florida": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      70,
+      1177,
+      176,
+      1242
+    ]
+  },
+  "x-osaka": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      70,
+      1270,
+      176,
+      1341
+    ]
+  },
+  "x-oslo": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      74,
+      1366,
+      172,
+      1438
+    ]
+  },
+  "x-palau": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      69,
+      1465,
+      177,
+      1533
+    ]
+  },
+  "py": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      69,
+      1566,
+      177,
+      1626
+    ]
+  },
+  "x-parana": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      72,
+      1657,
+      174,
+      1728
+    ]
+  },
+  "x-paris": {
+    "photo": "IMG_2436.png",
+    "bounds": [
+      88,
+      1753,
+      159,
+      1825
+    ]
+  },
+  "x-pennsylvania": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      75,
+      218,
+      171,
+      282
+    ]
+  },
+  "x-perth": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      69,
+      316,
+      177,
+      371
+    ]
+  },
+  "x-piaui": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      90,
+      405,
+      156,
+      475
+    ]
+  },
+  "x-pitcairn-islands": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      69,
+      509,
+      176,
+      563
+    ]
+  },
+  "x-podgorica": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      70,
+      607,
+      176,
+      660
+    ]
+  },
+  "x-pomona-california": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      70,
+      699,
+      177,
+      761
+    ]
+  },
+  "x-prince-edward-island": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      71,
+      791,
+      175,
+      863
+    ]
+  },
+  "x-qing-dynasty": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      69,
+      887,
+      177,
+      960
+    ]
+  },
+  "x-quebec": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      70,
+      985,
+      176,
+      1056
+    ]
+  },
+  "x-queensland": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      69,
+      1089,
+      176,
+      1143
+    ]
+  },
+  "x-quito": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      70,
+      1177,
+      176,
+      1250
+    ]
+  },
+  "x-reykjavik": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      70,
+      1275,
+      176,
+      1345
+    ]
+  },
+  "x-rhineland-palatinate": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      69,
+      1372,
+      177,
+      1443
+    ]
+  },
+  "x-rhode-island": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      82,
+      1468,
+      164,
+      1539
+    ]
+  },
+  "x-roman-empire": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      83,
+      1564,
+      163,
+      1636
+    ]
+  },
+  "x-rome": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      69,
+      1660,
+      177,
+      1733
+    ]
+  },
+  "x-rondonia": {
+    "photo": "IMG_2437.png",
+    "bounds": [
+      71,
+      1757,
+      175,
+      1829
+    ]
+  },
+  "x-roraima": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      72,
+      218,
+      174,
+      284
+    ]
+  },
+  "x-ross-dependency": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      69,
+      318,
+      176,
+      372
+    ]
+  },
+  "x-saarland": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      69,
+      410,
+      177,
+      475
+    ]
+  },
+  "x-sacramento-california": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      70,
+      508,
+      177,
+      568
+    ]
+  },
+  "x-saga-prefecture": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      70,
+      600,
+      176,
+      670
+    ]
+  },
+  "x-saint-helena": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      69,
+      704,
+      176,
+      758
+    ]
+  },
+  "x-saint-kitts": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      69,
+      792,
+      177,
+      865
+    ]
+  },
+  "x-saint-petersburg": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      69,
+      889,
+      177,
+      961
+    ]
+  },
+  "x-saint-pierre-and-miquelon": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      69,
+      985,
+      176,
+      1058
+    ]
+  },
+  "x-saitama": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      70,
+      1086,
+      176,
+      1151
+    ]
+  },
+  "x-salt-lake-city-utah": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      70,
+      1183,
+      176,
+      1247
+    ]
+  },
+  "x-san-bernardino-county-california": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      69,
+      1287,
+      177,
+      1353
+    ]
+  },
+  "x-san-diego-california": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      69,
+      1393,
+      177,
+      1459
+    ]
+  },
+  "x-san-dimas-california": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      69,
+      1490,
+      177,
+      1556
+    ]
+  },
+  "x-san-francisco-california": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      69,
+      1583,
+      177,
+      1655
+    ]
+  },
+  "x-san-juan": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      75,
+      1681,
+      171,
+      1751
+    ]
+  },
+  "x-santa-catarina": {
+    "photo": "IMG_2438.png",
+    "bounds": [
+      70,
+      1776,
+      176,
+      1838
+    ]
+  },
+  "x-sardinia": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      70,
+      218,
+      176,
+      287
+    ]
+  },
+  "x-saskatchewan": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      69,
+      320,
+      177,
+      375
+    ]
+  },
+  "x-saxony": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      70,
+      412,
+      176,
+      476
+    ]
+  },
+  "x-saxony-anhalt": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      71,
+      508,
+      175,
+      573
+    ]
+  },
+  "x-schleswig-holstein": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      69,
+      605,
+      177,
+      671
+    ]
+  },
+  "x-sealand": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      69,
+      697,
+      176,
+      769
+    ]
+  },
+  "x-shiga-prefecture": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      70,
+      795,
+      176,
+      866
+    ]
+  },
+  "x-shikoku": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      88,
+      899,
+      163,
+      962
+    ]
+  },
+  "x-shimane-prefecture": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      69,
+      988,
+      177,
+      1060
+    ]
+  },
+  "x-shizuoka-prefecture": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      70,
+      1085,
+      176,
+      1156
+    ]
+  },
+  "x-siberia": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      70,
+      1185,
+      176,
+      1250
+    ]
+  },
+  "x-sicily": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      69,
+      1278,
+      177,
+      1350
+    ]
+  },
+  "x-sofia": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      71,
+      1378,
+      175,
+      1444
+    ]
+  },
+  "x-somaliland": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      69,
+      1480,
+      177,
+      1535
+    ]
+  },
+  "x-south-australia": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      69,
+      1576,
+      176,
+      1630
+    ]
+  },
+  "x-south-carolina": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      75,
+      1670,
+      144,
+      1728
+    ]
+  },
+  "x-south-dakota": {
+    "photo": "IMG_2439.png",
+    "bounds": [
+      70,
+      1764,
+      176,
+      1831
+    ]
+  },
+  "x-south-ossetia": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      69,
+      325,
+      177,
+      379
+    ]
+  },
+  "x-soviet-union": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      69,
+      421,
+      177,
+      476
+    ]
+  },
+  "x-sydney": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      69,
+      517,
+      177,
+      572
+    ]
+  },
+  "x-tasmania": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      69,
+      614,
+      176,
+      668
+    ]
+  },
+  "x-tennessee": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      69,
+      705,
+      176,
+      771
+    ]
+  },
+  "x-texas": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      70,
+      799,
+      177,
+      871
+    ]
+  },
+  "x-thuringia": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      69,
+      905,
+      177,
+      959
+    ]
+  },
+  "x-tibet": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      69,
+      993,
+      177,
+      1063
+    ]
+  },
+  "x-tobago": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      69,
+      1097,
+      177,
+      1152
+    ]
+  },
+  "x-tocantins": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      71,
+      1186,
+      176,
+      1258
+    ]
+  },
+  "x-tochigi-prefecture": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      72,
+      1282,
+      174,
+      1354
+    ]
+  },
+  "x-tokelau": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      70,
+      1388,
+      176,
+      1441
+    ]
+  },
+  "x-tokushima": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      70,
+      1476,
+      176,
+      1547
+    ]
+  },
+  "x-tokyo": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      70,
+      1572,
+      176,
+      1644
+    ]
+  },
+  "to": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      69,
+      1677,
+      177,
+      1732
+    ]
+  },
+  "x-tottori": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      70,
+      1766,
+      176,
+      1837
+    ]
+  },
+  "x-ulaanbaatar": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      70,
+      225,
+      176,
+      279
+    ]
+  },
+  "x-united-kingdom": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      69,
+      321,
+      177,
+      376
+    ]
+  },
+  "x-united-nations": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      70,
+      410,
+      176,
+      481
+    ]
+  },
+  "x-utah": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      69,
+      511,
+      177,
+      575
+    ]
+  },
+  "x-vancouver": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      70,
+      612,
+      176,
+      665
+    ]
+  },
+  "x-vatican-city": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      87,
+      699,
+      158,
+      771
+    ]
+  },
+  "x-venice": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      69,
+      804,
+      176,
+      859
+    ]
+  },
+  "x-vermont": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      70,
+      897,
+      176,
+      961
+    ]
+  },
+  "x-virginia": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      70,
+      990,
+      176,
+      1060
+    ]
+  },
+  "x-wakayama": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      70,
+      1086,
+      176,
+      1157
+    ]
+  },
+  "x-washington": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      70,
+      1185,
+      176,
+      1252
+    ]
+  },
+  "x-west-virginia": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      70,
+      1287,
+      176,
+      1343
+    ]
+  },
+  "x-western-australia": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      69,
+      1384,
+      176,
+      1438
+    ]
+  },
+  "x-western-sahara": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      69,
+      1482,
+      176,
+      1535
+    ]
+  },
+  "x-winnipeg": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      70,
+      1575,
+      177,
+      1637
+    ]
+  },
+  "x-wisconsin": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      70,
+      1666,
+      176,
+      1738
+    ]
+  },
+  "x-wyoming": {
+    "photo": "IMG_2441.png",
+    "bounds": [
+      71,
+      1762,
+      175,
+      1835
+    ]
+  },
+  "x-xinjiang": {
+    "photo": "IMG_2442-2.png",
+    "bounds": [
+      69,
+      1057,
+      176,
+      1128
+    ]
+  },
+  "x-yamagata-prefecture": {
+    "photo": "IMG_2442-2.png",
+    "bounds": [
+      70,
+      1154,
+      176,
+      1225
+    ]
+  },
+  "x-yamaguchi": {
+    "photo": "IMG_2442-2.png",
+    "bounds": [
+      70,
+      1250,
+      176,
+      1321
+    ]
+  },
+  "x-yamanashi": {
+    "photo": "IMG_2442-2.png",
+    "bounds": [
+      70,
+      1347,
+      176,
+      1418
+    ]
+  },
+  "x-yugoslavia": {
+    "photo": "IMG_2442-2.png",
+    "bounds": [
+      69,
+      1452,
+      177,
+      1507
+    ]
+  },
+  "x-yukon": {
+    "photo": "IMG_2442-2.png",
+    "bounds": [
+      70,
+      1548,
+      176,
+      1603
+    ]
+  },
+  "x-zagreb": {
+    "photo": "IMG_2442-2.png",
+    "bounds": [
+      70,
+      1645,
+      176,
+      1700
+    ]
+  },
+  "x-zurich": {
+    "photo": "IMG_2442-2.png",
+    "bounds": [
+      88,
+      1734,
+      158,
+      1805
+    ]
+  },
+  "x-commonwealth-of-independent-states": {
+    "photo": "IMG_2428.png",
+    "bounds": [
+      69,
+      528,
+      176,
+      582
+    ]
+  },
+  "x-french-southern-and-antarctic-lands": {
+    "photo": "IMG_2429.png",
+    "bounds": [
+      70,
+      804,
+      176,
+      875
+    ]
+  },
+  "x-heard-island-and-mcdonald-islands": {
+    "photo": "IMG_2430.png",
+    "bounds": [
+      69,
+      515,
+      176,
+      569
+    ]
+  },
+  "x-international-olympic-committee": {
+    "photo": "IMG_2431.png",
+    "bounds": [
+      70,
+      218,
+      176,
+      286
+    ]
+  },
+  "x-south-georgia-and-the-south-sandwich-islands": {
+    "photo": "IMG_2440.png",
+    "bounds": [
+      69,
+      219,
+      176,
+      273
+    ]
+  }
+}

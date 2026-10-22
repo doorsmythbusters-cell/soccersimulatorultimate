@@ -9,6 +9,9 @@ import { MenuDialog } from "@/components/sim/MenuDialog";
 import { NationPicker, RecordLines } from "@/components/sim/NationPicker";
 import { MatchFeed, TeamColumn, clockLabel } from "@/components/sim/Scoreboard";
 import { DiceButton, NationButton, SpeedSlider, Toggle, delayFromSpeed } from "@/components/sim/Controls";
+import { useMatchExtras } from "@/components/sim/useMatchExtras";
+import { RivalryDialog } from "@/components/sim/RivalryDialog";
+import { balancedOpponent } from "@/lib/match-history";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,8 +38,8 @@ function Home() {
   const { user, rows, reload, all } = useCustomNations();
   const [menu, setMenu] = useState(false);
   const [picker, setPicker] = useState<"h" | "a" | null>(null);
-  const [home, setHome] = useState<Nation>(() => NATIONS.find((n) => n.id === "ar")!);
-  const [away, setAway] = useState<Nation>(() => NATIONS.find((n) => n.id === "fr")!);
+  const [home, setHome] = useState<Nation>(() => { const n = NATIONS.find((n) => n.id === "ar"); if (!n) throw new Error("Argentina missing"); return n; });
+  const [away, setAway] = useState<Nation>(() => { const n = NATIONS.find((n) => n.id === "fr"); if (!n) throw new Error("France missing"); return n; });
   const [match, setMatch] = useState<MatchState | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(70);
@@ -44,6 +47,8 @@ function Home() {
   const [twoLegs, setTwoLegs] = useState(false);
   const [legs, setLegs] = useState<Legs>({ leg: 1, first: null, pens: null });
   const [records, setRecords] = useState<Records>({});
+  const [centre, setCentre] = useState(false);
+  const extras = useMatchExtras(match, running);
   useEffect(() => setRecords(loadRecords()), []);
 
   const delay = delayFromSpeed(speed);
@@ -68,6 +73,7 @@ function Home() {
       const r = updateRecords(records, mHome, mAway, match.homeScore, match.awayScore);
       setRecords(r);
       saveRecords(r);
+      extras.archive(mHome, mAway, match, null);
       return;
     }
     const aggH = hGoals + (twoLegs && legs.first ? legs.first.h : 0);
@@ -82,6 +88,7 @@ function Home() {
     const r = updateRecords(records, mHome, mAway, match.homeScore, match.awayScore, matchPens);
     setRecords(r);
     saveRecords(r);
+    extras.archive(mHome, mAway, match, matchPens);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [match?.phase]);
 
@@ -93,6 +100,7 @@ function Home() {
     if (twoLegs && legs.leg === 1 && legs.first && match) setLegs({ ...legs, leg: 2 });
     else setLegs({ leg: 1, first: null, pens: null });
     setMatch(newMatch());
+    extras.begin();
     setRunning(true);
   };
   const reset = () => {
@@ -110,6 +118,13 @@ function Home() {
       setAway(n);
     }
   };
+  const rematch = (h: Nation, a: Nation) => {
+    reset(); setHome(h); setAway(a);
+  };
+  const randomChoose = (side: "h" | "a", n: Nation) => {
+    const next = randomOther(all, n.id);
+    if (next) choose(side, next);
+  };
 
   const hs = match ? match.homeScore : 0;
   const as = match ? match.awayScore : 0;
@@ -124,9 +139,9 @@ function Home() {
 
   const selector = (n: Nation, side: "h" | "a") => (
     <div className={`flex min-w-0 flex-1 items-center gap-1 ${side === "a" ? "flex-row-reverse" : ""}`}>
-      <DiceButton disabled={live} onClick={() => choose(side, randomOther(all, n.id)!)} />
+      <DiceButton disabled={live} onClick={() => randomChoose(side, n)} />
       <NationButton nation={n} disabled={live} label={`Select ${side === "h" ? "home" : "away"} nation`} onClick={() => setPicker(side)} />
-      <DiceButton gold disabled={live} onClick={() => choose(side, randomOther(all, n.id)!)} />
+      <DiceButton gold disabled={live} onClick={() => randomChoose(side, n)} />
     </div>
   );
 
@@ -198,7 +213,12 @@ function Home() {
           }}
         />
       )}
-      <MenuDialog open={menu} onClose={() => setMenu(false)} user={user} rows={rows} reload={reload} />
+      <MenuDialog open={menu} onClose={() => setMenu(false)} user={user} rows={rows} reload={reload}
+        sound={extras.sound} onSound={extras.toggleSound} live={live}
+        onMatchCentre={() => { setMenu(false); setCentre(true); }}
+        onSwap={() => { rematch(away, home); setMenu(false); }}
+        onBalanced={() => { const n = balancedOpponent(all, home, away.id); if (n) choose("a", n); setMenu(false); }} />
+      <RivalryDialog open={centre} onClose={() => setCentre(false)} history={extras.history} home={home} away={away} all={all} live={live} onRematch={rematch} />
     </div>
   );
 }

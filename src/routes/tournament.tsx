@@ -19,6 +19,7 @@ import {
 import { loadRecords, saveRecords, useCustomNations } from "@/lib/sim-store";
 import { NationPicker } from "@/components/sim/NationPicker";
 import { LiveMatch } from "@/components/sim/LiveMatch";
+import { appendHistory, parseHistory, HISTORY_KEY as MATCH_HISTORY_KEY } from "@/lib/match-history";
 
 export const Route = createFileRoute("/tournament")({
   head: () => ({
@@ -96,7 +97,16 @@ function TournamentPage() {
   };
 
   const apply = (base: Tournament, m: TMatch, res: TResult, rec: Records) => {
-    const home = base.teams[m.homeId!]!, away = base.teams[m.awayId!]!;
+    const home = m.homeId ? base.teams[m.homeId] : undefined, away = m.awayId ? base.teams[m.awayId] : undefined;
+    if (!home || !away) return { t: base, rec };
+    // Live matches archive in their overlay; instant results archive here.
+    if (!watching) {
+      try {
+        const team = (n: Nation) => ({ id: n.id, name: n.name, short: n.short });
+        const entry = { id: crypto.randomUUID(), at: Date.now(), home: team(home), away: team(away), ...res };
+        localStorage.setItem(MATCH_HISTORY_KEY, JSON.stringify(appendHistory(parseHistory(localStorage.getItem(MATCH_HISTORY_KEY)), entry)));
+      } catch { /* optional local history */ }
+    }
     const r = updateRecords(rec, home, away, res.hs, res.as, res.pens);
     return { t: recordResult(base, m.id, res), rec: r };
   };

@@ -23,10 +23,10 @@ describe("records count penalty results", () => {
 });
 
 describe("disallowed goals", () => {
-  it("use a more common 20% chance", () => {
-    expect(DISALLOW_CHANCE).toBe(0.20);
+  it("use the reduced 14% chance", () => {
+    expect(DISALLOW_CHANCE).toBe(0.14);
   });
-  it.each([0.199, 0.20])("applies the VAR boundary at %s and reverses only reviewed goals", (chance) => {
+  it.each([0.139, 0.14])("applies the VAR boundary at %s and reverses only reviewed goals", (chance) => {
     const initial = newMatch();
     let call = 0;
     const random = vi.spyOn(Math, "random").mockImplementation(() => call++ === 10 ? chance : 0.1);
@@ -35,11 +35,11 @@ describe("disallowed goals", () => {
       const goal = scored.events.find((e) => e.type === "goal");
       expect(goal).toBeDefined();
       expect(scored.homeScore + scored.awayScore).toBe(1);
-      expect(goal?.varTicks !== undefined).toBe(chance < 0.20);
+      expect(goal?.varTicks !== undefined).toBe(chance < 0.14);
       random.mockReturnValue(0.9);
       const resolved = tick(tick(scored, fr, ar), fr, ar);
-      expect(resolved.homeScore + resolved.awayScore).toBe(chance < 0.20 ? 0 : 1);
-      expect(resolved.events.some((e) => e.disallowed)).toBe(chance < 0.20);
+      expect(resolved.homeScore + resolved.awayScore).toBe(chance < 0.14 ? 0 : 1);
+      expect(resolved.events.some((e) => e.disallowed)).toBe(chance < 0.14);
     } finally {
       random.mockRestore();
     }
@@ -68,5 +68,13 @@ describe("tournament", () => {
     let m;
     while ((m = nextPlayable(t))) t = recordResult(t, m.id, { hs: 1, as: 1, pens: { h: 5, a: 4 }, disallowed: 0 });
     expect(champion(t)).not.toBeNull();
+  });
+});
+
+describe("screenshot flags", () => {
+  it("covers all 297 nations from the original photos", async () => {
+    const { PHOTO_FLAGS } = await import("@/lib/nations");
+    expect(Object.keys(PHOTO_FLAGS)).toHaveLength(297);
+    expect(PHOTO_FLAGS["x-aarhus"]).toMatch(/^\/__l5e\/assets-v1\//);
   });
 });
