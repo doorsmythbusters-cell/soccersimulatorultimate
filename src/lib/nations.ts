@@ -271,7 +271,10 @@ const photoFlagFiles = import.meta.glob<{ url: string }>("../assets/photo-flags/
 export const PHOTO_FLAGS: Record<string, string> = Object.fromEntries(
   Object.entries(photoFlagFiles).map(([path, asset]) => [path.split("/").pop()!.replace(".webp.asset.json", ""), asset.url]),
 );
-const withPhotoFlag = (n: Nation): Nation => PHOTO_FLAGS[n.id] ? { ...n, flagUrl: PHOTO_FLAGS[n.id] } : n;
+const withPhotoFlag = (n: Nation): Nation => {
+  const flagUrl = PHOTO_FLAGS[n.id];
+  return flagUrl ? { ...n, flagUrl } : n;
+};
 export const NATIONS: Nation[] = sortByName([
     M(`al`, `Albania`, `ALB`, 75, 71, 71),
     M(`ad`, `Andorra`, `AND`, 43, 44, 43),
