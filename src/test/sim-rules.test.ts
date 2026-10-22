@@ -70,3 +70,11 @@ describe("tournament", () => {
     expect(champion(t)).not.toBeNull();
   });
 });
+
+describe("screenshot flags", () => {
+  it("covers all 297 nations from the original photos", async () => {
+    const { PHOTO_FLAGS } = await import("@/lib/nations");
+    expect(Object.keys(PHOTO_FLAGS)).toHaveLength(297);
+    expect(PHOTO_FLAGS["x-aarhus"]).toMatch(/^\/__l5e\/assets-v1\//);
+  });
+});

@@ -1,4 +1,3 @@
-import aarhusFlag from "@/assets/aarhus-photo-flag.png.asset.json";
 // Nation data ported from the original simulator.
 export type Nation = {
   id: string;
@@ -267,6 +266,12 @@ const X = (id: string, name: string, short: string, rating: number, flagUrl: str
   id, flag: id, flagUrl, name, short, color: ``, rankingPoints: pointsFromRating(rating),
   attack: rating, defense: rating, form: rating,
 });
+// Exact flags cropped from the user's original nation-picker screenshots.
+const photoFlagFiles = import.meta.glob<{ url: string }>("../assets/photo-flags/*.webp.asset.json", { eager: true, import: "default" });
+export const PHOTO_FLAGS: Record<string, string> = Object.fromEntries(
+  Object.entries(photoFlagFiles).map(([path, asset]) => [path.split("/").pop()!.replace(".webp.asset.json", ""), asset.url]),
+);
+const withPhotoFlag = (n: Nation): Nation => PHOTO_FLAGS[n.id] ? { ...n, flagUrl: PHOTO_FLAGS[n.id] } : n;
 export const NATIONS: Nation[] = sortByName([
     M(`al`, `Albania`, `ALB`, 75, 71, 71),
     M(`ad`, `Andorra`, `AND`, 43, 44, 43),
@@ -546,7 +551,7 @@ export const NATIONS: Nation[] = sortByName([
       42,
       `https://commons.wikimedia.org/wiki/Special:FilePath/Proposed%20flag%20of%20R%C3%A9union%20%28VAR%29.svg?width=320`,
     ),
-    X("x-aarhus", "Aarhus", "AAR", 40, aarhusFlag.url),
+    X("x-aarhus", "Aarhus", "AAR", 40, ""),
     X("x-abkhazia", "Abkhazia", "ABK", 40, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20the%20Republic%20of%20Abkhazia.svg?width=320"),
     X("x-abu-dhabi", "Abu Dhabi", "ABD", 40, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_the_United_Arab_Emirates.svg?width=320"),
     X("x-african-union", "African Union", "AFU", 72, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_the_African_Union.svg?width=320"),
@@ -840,6 +845,6 @@ export const NATIONS: Nation[] = sortByName([
     X("x-yukon", "Yukon", "YUK", 40, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Yukon.svg?width=320"),
     X("x-zagreb", "Zagreb", "ZAG", 40, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Zagreb.svg?width=320"),
     X("x-zurich", "Zurich", "ZUR", 40, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Canton%20of%20Z%C3%BCrich.svg?width=320"),
-  ]);
+  ].map(withPhotoFlag));
 export const flagSrc = (e: Pick<Nation, "flag" | "flagUrl">) =>
   e.flagUrl ?? `https://flagcdn.com/w320/${e.flag}.png`;
