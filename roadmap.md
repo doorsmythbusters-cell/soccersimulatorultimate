@@ -1,4 +1,6 @@
 # Roadmap
+- [ ] Replace imported-nation flags with exact screenshot crops
+- [ ] Lower disallowed-goal chance to 14% and test the boundary
 - [x] Remake original simulator
 - [x] Tournament mode (up to 64)
 - [x] AI custom flags incl. unofficial / AI-designed
