@@ -5,6 +5,7 @@ import { newMatch, penalties, quickSim, tick, type MatchState } from "@/lib/engi
 import type { TResult } from "@/lib/tournament";
 import { MatchFeed, TeamColumn, clockLabel } from "./Scoreboard";
 import { SpeedSlider, delayFromSpeed } from "./Controls";
+import { useMatchExtras } from "./useMatchExtras";
 
 /** Full-screen live knockout match used by tournament mode. */
 export function LiveMatch({ home, away, title, onDone, onClose }: { home: Nation; away: Nation; title: string; onDone: (r: TResult) => void; onClose: () => void }) {
@@ -13,6 +14,8 @@ export function LiveMatch({ home, away, title, onDone, onClose }: { home: Nation
   const [speed, setSpeed] = useState(70);
   const [pens, setPens] = useState<{ h: number; a: number } | null>(null);
   const done = match.phase === "fulltime";
+  const extras = useMatchExtras(match, running);
+  useEffect(() => { extras.begin(); }, []);
 
   useEffect(() => {
     if (!running || done) return;
@@ -24,8 +27,11 @@ export function LiveMatch({ home, away, title, onDone, onClose }: { home: Nation
     if (done && match.homeScore === match.awayScore && !pens) setPens(penalties(home, away));
   }, [done, match.homeScore, match.awayScore, pens, home, away]);
 
-  const finish = () =>
-    onDone({ hs: match.homeScore, as: match.awayScore, pens: match.homeScore === match.awayScore ? pens : null, disallowed: match.events.filter((e) => e.disallowed).length });
+  const finish = () => {
+    const matchPens = match.homeScore === match.awayScore ? pens : null;
+    extras.archive(home, away, match, matchPens);
+    onDone({ hs: match.homeScore, as: match.awayScore, pens: matchPens, disallowed: match.events.filter((e) => e.disallowed).length });
+  };
 
   const skip = () => {
     const m = quickSim(home, away);

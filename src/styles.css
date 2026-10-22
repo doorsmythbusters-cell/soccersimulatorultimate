@@ -183,6 +183,10 @@
 .sim-favorite { color: var(--sim-gold); }
 .sim-gold-text { color: var(--sim-gold); }
 .sim-disallowed { color: var(--sim-disallowed); }
+.sim-history-row + .sim-history-row { border-top: 1px solid var(--sim-purple); }
+.sim-form { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; font-weight: 800; }
+.sim-form-win { background: var(--sim-start); color: var(--sim-record-win); }
+.sim-form-loss { background: var(--sim-disallowed); color: var(--sim-paper); }
 .sim-nation-row + .sim-nation-row { border-top: 1px solid var(--sim-purple); }
 .sim-winner { color: var(--sim-gold); }
 .sim-loser { opacity: 0.5; }

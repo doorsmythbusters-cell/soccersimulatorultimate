@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { addCustomNation } from "@/lib/nations.functions";
 import type { CustomRow } from "@/lib/sim-store";
+import { ArrowLeftRight, Scale, History, Volume2, VolumeX } from "lucide-react";
+import { playSound, unlockAudio } from "@/lib/sim-audio";
 
 export function MenuDialog({
   open,
@@ -14,12 +16,15 @@ export function MenuDialog({
   user,
   rows,
   reload,
+  sound, onSound, live, onMatchCentre, onSwap, onBalanced,
 }: {
   open: boolean;
   onClose: () => void;
   user: User | null;
   rows: CustomRow[];
   reload: () => void;
+  sound: boolean; onSound: () => void; live: boolean;
+  onMatchCentre: () => void; onSwap: () => void; onBalanced: () => void;
 }) {
   const [tab, setTab] = useState<"account" | "nations">("account");
   const [mode, setMode] = useState<"in" | "up">("in");
@@ -76,9 +81,15 @@ export function MenuDialog({
             ✕
           </Button>
         </div>
-        <Link to="/tournament" onClick={onClose} className="sim-btn-gold flex h-11 items-center justify-center text-base">
+        <Link to="/tournament" onClick={() => { unlockAudio(); playSound("click"); onClose(); }} className="sim-btn-gold flex h-11 items-center justify-center text-base">
           🏆 TOURNAMENT MODE
         </Link>
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="sim" onClick={onMatchCentre} className="sim-box sim-text flex h-11 items-center justify-center gap-2 text-xs"><History size={16} /> MATCH CENTRE</Button>
+          <Button variant="sim" onClick={onSound} aria-pressed={sound} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs">{sound ? <Volume2 size={16}/> : <VolumeX size={16}/>} SOUND {sound ? "ON" : "OFF"}</Button>
+          <Button variant="sim" disabled={live} onClick={onSwap} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><ArrowLeftRight size={16}/> SWAP SIDES</Button>
+          <Button variant="sim" disabled={live} onClick={onBalanced} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Scale size={16}/> BALANCED RIVAL</Button>
+        </div>
         <div className="grid grid-cols-2 gap-2">
           {(["account", "nations"] as const).map((t) => (
             <Button variant="sim"
