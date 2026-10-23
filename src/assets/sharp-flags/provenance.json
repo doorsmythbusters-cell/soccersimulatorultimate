@@ -1,0 +1,378 @@
+{
+  "x-saxony": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/saxony.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-saxony"
+  },
+  "x-micronesia": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/fm.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-micronesia"
+  },
+  "x-alaska": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/alaska.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-alaska"
+  },
+  "x-bavaria": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/bavaria.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-bavaria"
+  },
+  "x-saxony-anhalt": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/saxony-anhalt.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-saxony-anhalt"
+  },
+  "x-alberta": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ca/alberta.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-alberta"
+  },
+  "x-monaco": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/mc.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-monaco"
+  },
+  "x-palau": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/pw.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-palau"
+  },
+  "x-norfolk-island": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/nf.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-norfolk-island"
+  },
+  "x-oklahoma": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/oklahoma.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-oklahoma"
+  },
+  "x-north-rhine-westphalia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/north_rhine-westphalia.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-north-rhine-westphalia"
+  },
+  "x-maine": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/maine.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-maine"
+  },
+  "py": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/py.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#py"
+  },
+  "x-indiana": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/indiana.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-indiana"
+  },
+  "x-nebraska": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/nebraska.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-nebraska"
+  },
+  "x-kentucky": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/kentucky.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-kentucky"
+  },
+  "x-south-dakota": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/south_dakota.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-south-dakota"
+  },
+  "x-new-hampshire": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/new_hampshire.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-new-hampshire"
+  },
+  "x-mato-grosso-do-sul": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/br/mato_grosso_do_sul.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-mato-grosso-do-sul"
+  },
+  "x-california": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/california.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-california"
+  },
+  "x-western-sahara": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/eh.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-western-sahara"
+  },
+  "x-wisconsin": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/wisconsin.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-wisconsin"
+  },
+  "x-brandenburg": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/brandenburg.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-brandenburg"
+  },
+  "to": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/to.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#to"
+  },
+  "x-alabama": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/alabama.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-alabama"
+  },
+  "x-louisiana": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/louisiana.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-louisiana"
+  },
+  "x-yukon": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ca/yukon.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-yukon"
+  },
+  "x-thuringia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/thuringia.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-thuringia"
+  },
+  "x-texas": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/texas.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-texas"
+  },
+  "x-illinois": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/illinois.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-illinois"
+  },
+  "aw": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/aw.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#aw"
+  },
+  "x-south-georgia-and-the-south-sandwich-islands": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/gs.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-south-georgia-and-the-south-sandwich-islands"
+  },
+  "x-rhineland-palatinate": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/rhineland-palatinate.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-rhineland-palatinate"
+  },
+  "x-idaho": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/idaho.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-idaho"
+  },
+  "x-michigan": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/michigan.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-michigan"
+  },
+  "x-new-mexico": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/new_mexico.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-new-mexico"
+  },
+  "x-saarland": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/saarland.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-saarland"
+  },
+  "x-united-kingdom": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/gb.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-united-kingdom"
+  },
+  "x-catalonia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/es/catalonia.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-catalonia"
+  },
+  "x-tokelau": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/tk.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-tokelau"
+  },
+  "x-tennessee": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/tennessee.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-tennessee"
+  },
+  "x-greenland": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/gl.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-greenland"
+  },
+  "x-colorado": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/colorado.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-colorado"
+  },
+  "x-north-carolina": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/north_carolina.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-north-carolina"
+  },
+  "x-berlin": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/berlin.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-berlin"
+  },
+  "x-saskatchewan": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ca/saskatchewan.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-saskatchewan"
+  },
+  "x-connecticut": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/connecticut.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-connecticut"
+  },
+  "x-nova-scotia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ca/nova_scotia.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-nova-scotia"
+  },
+  "x-isle-of-man": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/im.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-isle-of-man"
+  },
+  "x-northern-cyprus": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/country-4x3/northerncyprus.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-northern-cyprus"
+  },
+  "x-massachusetts": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/massachusetts.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-massachusetts"
+  },
+  "x-arizona": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/arizona.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-arizona"
+  },
+  "x-marshall-islands": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/mh.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-marshall-islands"
+  },
+  "x-niue": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/nu.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-niue"
+  },
+  "x-new-brunswick": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ca/new_brunswick.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-new-brunswick"
+  },
+  "x-vatican-city": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/va.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-vatican-city"
+  },
+  "x-bremen": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/bremen.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-bremen"
+  },
+  "x-schleswig-holstein": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/schleswig-holstein.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-schleswig-holstein"
+  },
+  "x-prince-edward-island": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ca/prince_edward_island.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-prince-edward-island"
+  },
+  "x-western-australia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/au/western_australia.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-western-australia"
+  },
+  "x-florida": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/florida.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-florida"
+  },
+  "x-south-ossetia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/country-4x3/southossetia.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-south-ossetia"
+  },
+  "x-wyoming": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/wyoming.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-wyoming"
+  },
+  "x-nevada": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/nevada.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-nevada"
+  },
+  "x-ontario": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ca/ontario.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-ontario"
+  },
+  "x-delaware": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/delaware.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-delaware"
+  },
+  "x-baden-wurttemberg": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/baden-w%C3%BCrttemberg.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-baden-wurttemberg"
+  },
+  "x-hawaii": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/hawaii.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-hawaii"
+  },
+  "x-lower-saxony": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/lower_saxony.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-lower-saxony"
+  },
+  "x-new-york": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/new_york.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-new-york"
+  },
+  "x-nauru": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/nr.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-nauru"
+  },
+  "x-tasmania": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/au/tasmania.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-tasmania"
+  },
+  "x-northern-territory": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/au/northern_territory.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-northern-territory"
+  },
+  "x-nunavut": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ca/nunavut.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-nunavut"
+  },
+  "x-queensland": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/au/queensland.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-queensland"
+  },
+  "x-virginia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/virginia.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-virginia"
+  },
+  "x-montana": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/montana.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-montana"
+  },
+  "x-vermont": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/vermont.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-vermont"
+  },
+  "x-washington": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/washington.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-washington"
+  },
+  "x-south-australia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/au/south_australia.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-south-australia"
+  },
+  "x-iowa": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/iowa.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-iowa"
+  },
+  "x-pennsylvania": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/pennsylvania.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-pennsylvania"
+  },
+  "x-rhode-island": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/rhode_island.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-rhode-island"
+  },
+  "x-district-of-columbia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/district_of_columbia.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-district-of-columbia"
+  },
+  "x-oregon": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/oregon.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-oregon"
+  },
+  "x-christmas-island": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/cx.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-christmas-island"
+  },
+  "x-northwest-territories": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ca/northwest_territories.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-northwest-territories"
+  },
+  "x-newfoundland-and-labrador": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ca/newfoundland_and_labrador.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-newfoundland-and-labrador"
+  },
+  "x-new-south-wales": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/au/new_south_wales.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-new-south-wales"
+  },
+  "x-british-columbia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ca/british_columbia.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-british-columbia"
+  },
+  "x-west-virginia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/west_virginia.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-west-virginia"
+  },
+  "x-kansas": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/kansas.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-kansas"
+  },
+  "x-south-carolina": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/south_carolina.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-south-carolina"
+  },
+  "x-heard-island-and-mcdonald-islands": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/hm.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-heard-island-and-mcdonald-islands"
+  }
+}
