@@ -269,10 +269,15 @@ const X = (id: string, name: string, short: string, rating: number, flagUrl: str
 // Exact flags cropped from the user's original nation-picker screenshots.
 const photoFlagFiles = import.meta.glob<{ url: string }>("../assets/photo-flags/*.webp.asset.json", { eager: true, import: "default" });
 export const PHOTO_FLAGS: Record<string, string> = Object.fromEntries(
-  Object.entries(photoFlagFiles).map(([path, asset]) => [path.split("/").pop()!.replace(".webp.asset.json", ""), asset.url]),
+  Object.entries(photoFlagFiles).map(([path, asset]) => [(path.split("/").pop() ?? "").replace(".webp.asset.json", ""), asset.url]),
+);
+// Only originals visually checked against the screenshot design are included.
+const sharpFlagFiles = import.meta.glob<{ url: string }>("../assets/sharp-flags/*.svg.asset.json", { eager: true, import: "default" });
+export const SHARP_FLAGS: Record<string, string> = Object.fromEntries(
+  Object.entries(sharpFlagFiles).map(([path, asset]) => [(path.split("/").pop() ?? "").replace(".svg.asset.json", ""), asset.url]),
 );
 const withPhotoFlag = (n: Nation): Nation => {
-  const flagUrl = PHOTO_FLAGS[n.id];
+  const flagUrl = SHARP_FLAGS[n.id] ?? PHOTO_FLAGS[n.id];
   return flagUrl ? { ...n, flagUrl } : n;
 };
 export const NATIONS: Nation[] = sortByName([

@@ -12,7 +12,7 @@
 ## Matchday Sim
 - Button clicks and live goal chimes share the browser-only lazy Web Audio module and one persisted sound preference, so audio stays consistent across simulator views.
 - Match history persists locally through the shared extras hook, preserving per-leg scores and shootout orientation for rivalry and rematches.
-- Imported flags use screenshot-crop assets with a source coordinate manifest; prefer these exact pixels over external flag guesses.
+- Imported flags prefer CDN-hosted SVG originals recorded in the sharp-flag provenance manifest only after visual verification against the screenshot coordinate manifest; unmatched designs retain photo assets to prevent guessed replacements.
 - Match engine, records and VAR logic live in pure modules under `src/lib/` (engine.ts, tournament.ts) so they stay unit-testable in `src/test/sim-rules.test.ts`.
 - Custom-nation AI (flag lookup + AI-designed fallback flag) runs only server-side in `src/lib/nation-ai.server.ts`, called via `nations.functions.ts`; generated flags are stored as data URLs because public storage buckets are blocked.
 - Simulator controls use the shared Button's sim variant and global sim tokens for consistent tactile feedback without altering match logic; respect reduced-motion preferences.
