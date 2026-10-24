@@ -10,6 +10,21 @@ describe("exact flag designs", () => {
     expect(flagSrc(alabama)).not.toBe(PHOTO_FLAGS[alabama.id]);
   });
 
+  it.each([
+    "x-aichi-prefecture", "x-akita-prefecture", "x-ehime-prefecture", "x-hokkaido",
+    "x-hyogo-prefecture", "x-ibaraki-prefecture", "x-ishikawa-prefecture",
+    "x-kanagawa-prefecture", "x-mie-prefecture", "x-miyagi-prefecture",
+    "x-nagano-prefecture", "x-saga-prefecture", "x-shiga-prefecture",
+    "x-shimane-prefecture", "x-shizuoka-prefecture", "x-tochigi-prefecture",
+    "x-yamagata-prefecture",
+  ])("uses the newly photo-verified sharp original for %s", (id) => {
+    const nation = NATIONS.find((entry) => entry.id === id);
+    if (!nation) throw new Error(`Missing nation: ${id}`);
+    expect(SHARP_FLAGS[id]).toMatch(new RegExp(`/${id}\\.svg$`));
+    expect(flagSrc(nation)).toBe(SHARP_FLAGS[id]);
+    expect(flagSrc(nation)).not.toBe(PHOTO_FLAGS[id]);
+  });
+
   it.each(["x-aarhus", "x-european-union", "x-minnesota", "x-nara", "x-new-jersey"])(
     "retains the exact photo for %s instead of a different design",
     (id) => {
