@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Improve flag sharpness with verified matching originals while preserving every screenshot design
+- [ ] Continue flag-quality repair: add more visually verified originals and check actual in-game rendering; preserve unmatched photo designs
 - [ ] Replace imported-nation flags with exact screenshot crops
 - [ ] Lower disallowed-goal chance to 14% and test the boundary
 - [x] Remake original simulator
