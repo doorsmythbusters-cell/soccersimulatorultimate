@@ -374,5 +374,73 @@
   "x-heard-island-and-mcdonald-islands": {
     "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/hm.svg",
     "verifiedAgainst": "../photo-flags/manifest.json#x-heard-island-and-mcdonald-islands"
+  },
+  "x-aichi-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/aichi.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-aichi-prefecture"
+  },
+  "x-akita-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/akita.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-akita-prefecture"
+  },
+  "x-ehime-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/ehime.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-ehime-prefecture"
+  },
+  "x-hokkaido": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/hokkaido.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-hokkaido"
+  },
+  "x-hyogo-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/hyogo.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-hyogo-prefecture"
+  },
+  "x-ibaraki-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/ibaraki.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-ibaraki-prefecture"
+  },
+  "x-ishikawa-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/ishikawa.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-ishikawa-prefecture"
+  },
+  "x-kanagawa-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/kanagawa.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-kanagawa-prefecture"
+  },
+  "x-mie-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/mie.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-mie-prefecture"
+  },
+  "x-miyagi-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/miyagi.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-miyagi-prefecture"
+  },
+  "x-nagano-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/nagano.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-nagano-prefecture"
+  },
+  "x-saga-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/saga.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-saga-prefecture"
+  },
+  "x-shiga-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/shiga.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-shiga-prefecture"
+  },
+  "x-shimane-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/shimane.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-shimane-prefecture"
+  },
+  "x-shizuoka-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/shizuoka.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-shizuoka-prefecture"
+  },
+  "x-tochigi-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/tochigi.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-tochigi-prefecture"
+  },
+  "x-yamagata-prefecture": {
+    "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/yamagata.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-yamagata-prefecture"
   }
 }
