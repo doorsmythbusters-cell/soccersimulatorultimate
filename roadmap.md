@@ -1,7 +1,8 @@
 # Roadmap
-- [ ] Continue flag-quality repair: add more visually verified originals and check actual in-game rendering; preserve unmatched photo designs
-- [ ] Replace imported-nation flags with exact screenshot crops
-- [ ] Lower disallowed-goal chance to 14% and test the boundary
+- [x] Add 17 more photo-verified sharp originals (111 total); verify Akita/Hokkaido selection and match rendering on desktop and phone
+- [ ] Improve remaining 186 photo-only flags — blocked on locating higher-resolution files matching the exact screenshot designs; preserve originals rather than invent details
+- [x] Replace imported-nation flags with exact screenshot crops
+- [x] Lower disallowed-goal chance to 14% and test the boundary
 - [x] Remake original simulator
 - [x] Tournament mode (up to 64)
 - [x] AI custom flags incl. unofficial / AI-designed
@@ -15,7 +16,7 @@
 - [x] Keep only the latest 3 commentary lines so REPLAY is reachable without scrolling
 - [x] Add stronger tactile UI feedback while preserving background and compact replay access
 - [x] Increase disallowed-goal frequency and verify score reversals
-- [ ] Add saved match history, head-to-head rivalry and streaks
-- [ ] Add swap sides, balanced opponent, history rematches and result export
-- [ ] Add optional match sounds and stronger goal/VAR feedback
-- [ ] Verify new features and compact phone replay access
+- [x] Add saved match history, head-to-head rivalry and streaks (history rule tests pass)
+- [x] Add swap sides, balanced opponent, history rematches and result export
+- [x] Add optional match sounds and stronger goal/VAR feedback
+- [ ] Verify remaining menu flows and audible playback — not covered by the flag-quality check
