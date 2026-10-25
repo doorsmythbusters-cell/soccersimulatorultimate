@@ -1,6 +1,6 @@
 # Roadmap
 - [x] Add 17 more photo-verified sharp originals (111 total); verify Akita/Hokkaido selection and match rendering on desktop and phone
-- [ ] Improve remaining 186 photo-only flags — blocked on locating higher-resolution files matching the exact screenshot designs; preserve originals rather than invent details
+- [ ] Improve remaining photo-only flags — continue comparing higher-resolution originals against the exact screenshot designs; preserve photos when candidates differ
 - [x] Replace imported-nation flags with exact screenshot crops
 - [x] Lower disallowed-goal chance to 14% and test the boundary
 - [x] Remake original simulator

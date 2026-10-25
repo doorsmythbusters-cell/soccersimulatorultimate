@@ -17,6 +17,8 @@ describe("exact flag designs", () => {
     "x-nagano-prefecture", "x-saga-prefecture", "x-shiga-prefecture",
     "x-shimane-prefecture", "x-shizuoka-prefecture", "x-tochigi-prefecture",
     "x-yamagata-prefecture",
+    "x-abkhazia", "x-antarctica", "x-czechoslovakia", "x-hamburg", "x-hesse",
+    "x-moscow", "x-north-dakota", "x-ohio", "x-saint-petersburg", "x-united-nations",
   ])("uses the newly photo-verified sharp original for %s", (id) => {
     const nation = NATIONS.find((entry) => entry.id === id);
     if (!nation) throw new Error(`Missing nation: ${id}`);
