@@ -482,5 +482,29 @@
   "x-united-nations": {
     "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/country-4x3/unitednations.svg",
     "verifiedAgainst": "../photo-flags/manifest.json#x-united-nations"
+  },
+  "x-barcelona": {
+    "source": "https://raw.githubusercontent.com/niemela/flags/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/ES-CT-barcelona.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-barcelona"
+  },
+  "x-chicago-illinois": {
+    "source": "https://raw.githubusercontent.com/niemela/flags/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/US-IL-chicago.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-chicago-illinois"
+  },
+  "x-sealand": {
+    "source": "https://raw.githubusercontent.com/niemela/flags/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/sealand.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-sealand"
+  },
+  "x-soviet-union": {
+    "source": "https://raw.githubusercontent.com/niemela/flags/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/SUHH_1991.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-soviet-union"
+  },
+  "x-tibet": {
+    "source": "https://raw.githubusercontent.com/niemela/flags/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/tibet.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-tibet"
+  },
+  "x-zurich": {
+    "source": "https://raw.githubusercontent.com/niemela/flags/4fdac218c62f3b0b46611cfe09d85ad42c7476a0/data/CH-ZH.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-zurich"
   }
 }
