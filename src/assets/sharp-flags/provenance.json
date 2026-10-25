@@ -442,5 +442,45 @@
   "x-yamagata-prefecture": {
     "source": "https://raw.githubusercontent.com/iequivocality/japan-prefectures-react/main/src/assets/yamagata.svg",
     "verifiedAgainst": "../photo-flags/manifest.json#x-yamagata-prefecture"
+  },
+  "x-abkhazia": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/country-4x3/ab.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-abkhazia"
+  },
+  "x-antarctica": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Proposed_flag_of_Antarctica_%28Graham_Bartram%29.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-antarctica"
+  },
+  "x-czechoslovakia": {
+    "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/cz.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-czechoslovakia"
+  },
+  "x-hamburg": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/hamburg.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-hamburg"
+  },
+  "x-hesse": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/de/hessen.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-hesse"
+  },
+  "x-moscow": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ru/city/moscow.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-moscow"
+  },
+  "x-north-dakota": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/north_dakota.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-north-dakota"
+  },
+  "x-ohio": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/us/ohio.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-ohio"
+  },
+  "x-saint-petersburg": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/ru/city/saint_petersburg.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-saint-petersburg"
+  },
+  "x-united-nations": {
+    "source": "https://raw.githubusercontent.com/stevenrskelton/flag-icon/master/svg/country-4x3/unitednations.svg",
+    "verifiedAgainst": "../photo-flags/manifest.json#x-united-nations"
   }
 }
