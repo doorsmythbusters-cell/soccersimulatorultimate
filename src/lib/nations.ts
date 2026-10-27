@@ -856,6 +856,6 @@ export const NATIONS: Nation[] = sortByName([
     X("x-yukon", "Yukon", "YUK", 40, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Yukon.svg?width=320"),
     X("x-zagreb", "Zagreb", "ZAG", 40, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Zagreb.svg?width=320"),
     X("x-zurich", "Zurich", "ZUR", 40, "https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Canton%20of%20Z%C3%BCrich.svg?width=320"),
-  ].map(withPhotoFlag));
+  ].map(withSharpFlag).filter(hasUsableFlag));
 export const flagSrc = (e: Pick<Nation, "flag" | "flagUrl">) =>
   e.flagUrl ?? `https://flagcdn.com/w320/${e.flag}.png`;
