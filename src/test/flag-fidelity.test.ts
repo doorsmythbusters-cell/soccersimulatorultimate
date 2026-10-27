@@ -29,13 +29,17 @@ describe("exact flag designs", () => {
   });
 
   it.each(["x-aarhus", "x-european-union", "x-minnesota", "x-nara", "x-new-jersey"])(
-    "retains the exact photo for %s instead of a different design",
+    "leaves %s out of the built-in roster until a sharp original is verified",
     (id) => {
-      const nation = NATIONS.find((entry) => entry.id === id);
-      if (!nation) throw new Error(`Missing nation: ${id}`);
+      expect(NATIONS.find((entry) => entry.id === id)).toBeUndefined();
       expect(SHARP_FLAGS[id]).toBeUndefined();
       expect(PHOTO_FLAGS[id]).toMatch(/^\/__l5e\/assets-v1\//);
-      expect(flagSrc(nation)).toBe(PHOTO_FLAGS[id]);
     },
   );
+
+  it("never serves a low-quality photo crop for a built-in nation", () => {
+    for (const nation of NATIONS) {
+      expect(flagSrc(nation)).not.toBe(PHOTO_FLAGS[nation.id]);
+    }
+  });
 });
