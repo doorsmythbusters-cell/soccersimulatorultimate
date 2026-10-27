@@ -1,7 +1,7 @@
 # Roadmap
 - [x] Add 17 more photo-verified sharp originals (111 total); verify Akita/Hokkaido selection and match rendering on desktop and phone
 - [x] Add 16 further photo-verified originals (127 total), rejecting mismatched candidates; verify each in-game on desktop and phone
-- [ ] Improve remaining 170 photo-only flags — matching originals not yet located; compared candidates with different designs are rejected, and exact photos stay in place
+- [x] Drop the 170 photo-only nations from the built-in roster (user re-adds via menu with a sharp flag); kept 124 verified sharp originals; verified in-picker that Aarhus is gone and Akita serves its SVG
 - [x] Replace imported-nation flags with exact screenshot crops
 - [x] Lower disallowed-goal chance to 14% and test the boundary
 - [x] Remake original simulator
