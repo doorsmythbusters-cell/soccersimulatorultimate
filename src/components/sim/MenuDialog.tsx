@@ -63,7 +63,7 @@ export function MenuDialog({
     for (let i = 0; i < names.length; i++) {
       setProgress(names.length > 1 ? `${i + 1}/${names.length}: ${names[i]}` : "");
       try {
-        await add({ data: { name: names[i], flagUrl: flags[i] || undefined } });
+        await add({ data: { name: names[i]!, flagUrl: flags[i] || undefined } });
         reload();
       } catch (e) {
         failed.push(`${names[i]} — ${e instanceof Error ? e.message : "Failed"}`);
