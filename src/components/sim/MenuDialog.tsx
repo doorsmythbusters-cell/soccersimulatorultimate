@@ -158,7 +158,7 @@ export function MenuDialog({
               <div className="flex gap-2">
                 <input
                   className={`${input} text-sm`}
-                  placeholder="Own flag image link (optional)"
+                  placeholder="Own flag links, comma-separated (optional)"
                   value={flagUrl}
                   onChange={(e) => setFlagUrl(e.target.value)}
                 />
