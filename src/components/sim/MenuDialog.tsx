@@ -32,6 +32,7 @@ export function MenuDialog({
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
   const [name, setName] = useState("");
   const [flagUrl, setFlagUrl] = useState("");
   const add = useServerFn(addCustomNation);
@@ -53,18 +54,26 @@ export function MenuDialog({
     if (r.error) setMsg(String(r.error.message ?? r.error));
   };
   const addNation = async () => {
-    if (!name.trim()) return;
+    const names = name.split(",").map((s) => s.trim()).filter(Boolean);
+    if (!names.length) return;
+    const flags = flagUrl.split(",").map((s) => s.trim()).filter(Boolean);
     setBusy(true);
     setMsg("");
-    try {
-      await add({ data: { name, flagUrl: flagUrl || undefined } });
-      setName("");
-      setFlagUrl("");
-      reload();
-    } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Failed");
+    const failed: string[] = [];
+    for (let i = 0; i < names.length; i++) {
+      setProgress(names.length > 1 ? `${i + 1}/${names.length}: ${names[i]}` : "");
+      try {
+        await add({ data: { name: names[i], flagUrl: flags[i] || undefined } });
+        reload();
+      } catch (e) {
+        failed.push(`${names[i]} — ${e instanceof Error ? e.message : "Failed"}`);
+      }
     }
+    setProgress("");
     setBusy(false);
+    setName("");
+    setFlagUrl("");
+    if (failed.length) setMsg(failed.join(" · "));
   };
   const del = async (id: string) => {
     await supabase.from("custom_nations").delete().eq("id", id);
@@ -137,6 +146,7 @@ export function MenuDialog({
             <div className="flex flex-col gap-3">
               <p className="sim-text text-xs opacity-80">
                 Type any nation, island or micronation — AI finds its flag, including unofficial ones. If none exists, it designs one.
+                Separate several with commas to add them all in one go.
               </p>
               <input
                 className={input}
@@ -156,7 +166,7 @@ export function MenuDialog({
                   {busy ? "…" : "ADD"}
                 </Button>
               </div>
-              {busy && <p className="sim-text text-xs opacity-70">Finding the flag… this can take up to a minute.</p>}
+              {busy && <p className="sim-text text-xs opacity-70">{progress ? `Finding the flag for ${progress} — one at a time.` : "Finding the flag… this can take up to a minute."}</p>}
               {[...rows]
                 .sort((a, b) => a.name.localeCompare(b.name))
                 .map((r) => (
