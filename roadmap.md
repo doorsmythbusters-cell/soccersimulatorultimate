@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Fill mobile screens without white edges in single-match and tournament views; preserve the polygon background
 - [x] Add 17 more photo-verified sharp originals (111 total); verify Akita/Hokkaido selection and match rendering on desktop and phone
 - [x] Add 16 further photo-verified originals (127 total), rejecting mismatched candidates; verify each in-game on desktop and phone
 - [x] Drop the 170 photo-only nations from the built-in roster (user re-adds via menu with a sharp flag); kept 124 verified sharp originals; verified in-picker that Aarhus is gone and Akita serves its SVG

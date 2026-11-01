@@ -146,8 +146,9 @@ function Home() {
   );
 
   return (
-    <div className="sim-root min-h-screen bg-cover bg-center bg-fixed" style={{ backgroundImage: `url(${bg})` }}>
-      <div className="mx-auto flex min-h-screen max-w-5xl flex-col gap-2 px-2 py-2 sm:gap-6 sm:py-8">
+    <div className="sim-root sim-shell">
+      <div aria-hidden="true" className="sim-bg-layer" style={{ backgroundImage: `url(${bg})` }} />
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-2 px-2 py-2 sm:gap-6 sm:py-8">
         <div className="flex items-start justify-center gap-x-3 gap-y-2 sm:gap-x-6">
           <Toggle label="DRAWS" checked={draws} onChange={setDraws} disabled={live} />
           <SpeedSlider value={speed} onChange={setSpeed} />

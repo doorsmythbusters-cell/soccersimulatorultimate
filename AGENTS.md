@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Matchday Sim
+- Simulator pages share a dynamic-viewport shell, safe-area spacing and a fixed polygon background layer so mobile browser edges never expose the default page background.
 - Button clicks and live goal chimes share the browser-only lazy Web Audio module and one persisted sound preference, so audio stays consistent across simulator views.
 - Match history persists locally through the shared extras hook, preserving per-leg scores and shootout orientation for rivalry and rematches.
 - Imported flags prefer CDN-hosted SVG originals recorded in the sharp-flag provenance manifest only after visual verification against the screenshot coordinate manifest; unmatched designs retain photo assets to prevent guessed replacements.

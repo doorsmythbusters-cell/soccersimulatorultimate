@@ -162,7 +162,34 @@
   --sim-control-glow: 0 0 0 3px color-mix(in oklch, var(--sim-gold) 25%, transparent);
   --sim-flag-shadow: 0 4px 12px color-mix(in oklch, var(--sim-ink) 35%, transparent);
 }
+html, body {
+  min-height: 100%;
+  background-color: var(--sim-panel);
+  color-scheme: dark;
+  overscroll-behavior-y: none;
+}
 .sim-root { color: var(--sim-paper); font-family: "Open Sans", system-ui, sans-serif; }
+.sim-shell {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+.sim-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--sim-panel);
+}
 .sim-text { color: var(--sim-paper); letter-spacing: 0; font-weight: 800; }
 .sim-box { background: var(--sim-purple); border-radius: 12px; }
 .sim-select { background: var(--sim-purple); border-radius: 12px; outline: none; }
