@@ -156,8 +156,9 @@ function TournamentPage() {
   const champ = t ? champion(t) : null;
 
   return (
-    <div className="sim-root min-h-screen bg-cover bg-center bg-fixed" style={{ backgroundImage: `url(${bg})` }}>
-      <div className="mx-auto flex min-h-screen max-w-5xl flex-col gap-4 px-2 py-4 sm:py-8">
+    <div className="sim-root sim-shell">
+      <div aria-hidden="true" className="sim-bg-layer" style={{ backgroundImage: `url(${bg})` }} />
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-2 py-4 sm:py-8">
         <div className="flex items-center justify-between gap-2">
           <Link to="/" className="sim-btn-back sim-text flex h-10 items-center rounded px-3 text-sm">
             ← SINGLE MATCH
