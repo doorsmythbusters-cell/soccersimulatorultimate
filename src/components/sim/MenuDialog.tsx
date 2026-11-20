@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { addCustomNation } from "@/lib/nations.functions";
 import type { CustomRow } from "@/lib/sim-store";
-import { ArrowLeftRight, Scale, History, Zap, Shuffle, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeftRight, Scale, History, Zap, Shuffle, Timer, Trophy, Volume2, VolumeX } from "lucide-react";
 import { playSound, unlockAudio } from "@/lib/sim-audio";
 
 export function MenuDialog({
@@ -16,7 +16,7 @@ export function MenuDialog({
   user,
   rows,
   reload,
-  sound, onSound, live, onMatchCentre, onSwap, onBalanced, onInstant, onSurprise,
+  sound, onSound, live, onMatchCentre, onSwap, onBalanced, onInstant, onSurprise, extraTime, onExtraTime,
 }: {
   open: boolean;
   onClose: () => void;
@@ -24,7 +24,7 @@ export function MenuDialog({
   rows: CustomRow[];
   reload: () => void;
   sound: boolean; onSound: () => void; live: boolean;
-  onMatchCentre: () => void; onSwap: () => void; onBalanced: () => void; onInstant: () => void; onSurprise: () => void;
+  onMatchCentre: () => void; onSwap: () => void; onBalanced: () => void; onInstant: () => void; onSurprise: () => void; extraTime: boolean; onExtraTime: () => void;
 }) {
   const [tab, setTab] = useState<"account" | "nations">("account");
   const [mode, setMode] = useState<"in" | "up">("in");
@@ -100,6 +100,8 @@ export function MenuDialog({
           <Button variant="sim" disabled={live} onClick={onBalanced} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Scale size={16}/> BALANCED RIVAL</Button>
           <Button variant="sim" disabled={live} onClick={onInstant} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Zap size={16}/> INSTANT RESULT</Button>
           <Button variant="sim" disabled={live} onClick={onSurprise} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Shuffle size={16}/> SURPRISE MATCH</Button>
+          <Button variant="sim" disabled={live} onClick={onExtraTime} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Timer size={16}/> EXTRA TIME: {extraTime ? "ON" : "OFF"}</Button>
+          <Link to="/league" onClick={() => { unlockAudio(); playSound("click"); onClose(); }} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 rounded text-xs"><Trophy size={16}/> LEAGUE & GROUPS</Link>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {(["account", "nations"] as const).map((t) => (

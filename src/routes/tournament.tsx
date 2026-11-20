@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import bg from "@/assets/bg-poly.jpg";
 import { flagSrc, type Nation } from "@/lib/nations";
-import { penalties, quickSim, strength, updateRecords, type Records } from "@/lib/engine";
+import { applyExtraTime, penalties, quickSim, strength, updateRecords, type Records } from "@/lib/engine";
 import {
   MAX_TEAMS,
   champion,
@@ -15,6 +15,7 @@ import {
   type TMatch,
   type TResult,
   type Tournament,
+  TOURNAMENT_SAVE_KEY,
 } from "@/lib/tournament";
 import { loadRecords, saveRecords, useCustomNations } from "@/lib/sim-store";
 import { NationPicker } from "@/components/sim/NationPicker";
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/tournament")({
   component: TournamentPage,
 });
 
-const SAVE_KEY = "matchday-tournament-v1";
+const SAVE_KEY = TOURNAMENT_SAVE_KEY;
 const HISTORY_KEY = "matchday-champions-v1";
 type Champ = { name: string; flag: string; tournament: string; teams: number; at: number };
 
@@ -128,7 +129,8 @@ function TournamentPage() {
   };
   const simResult = (base: Tournament, m: TMatch): TResult => {
     const h = base.teams[m.homeId!]!, a = base.teams[m.awayId!]!;
-    const s = quickSim(h, a);
+    let s = quickSim(h, a);
+    if (s.homeScore === s.awayScore) s = applyExtraTime(s, h, a);
     return { hs: s.homeScore, as: s.awayScore, pens: s.homeScore === s.awayScore ? penalties(h, a) : null, disallowed: s.events.filter((e) => e.disallowed).length };
   };
   const simMatch = (m: TMatch) => {

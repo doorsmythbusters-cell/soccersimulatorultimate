@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import bg from "@/assets/bg-poly.jpg";
 import { NATIONS, type Nation } from "@/lib/nations";
-import { quickSim, newMatch, penalties, tick, updateRecords, type MatchState, type Records } from "@/lib/engine";
+import { applyExtraTime, quickSim, newMatch, penalties, tick, updateRecords, type MatchState, type Records } from "@/lib/engine";
 import { loadRecords, saveRecords, useCustomNations } from "@/lib/sim-store";
 import { MenuDialog } from "@/components/sim/MenuDialog";
 import { NationPicker, RecordLines } from "@/components/sim/NationPicker";
@@ -45,6 +45,7 @@ function Home() {
   const [speed, setSpeed] = useState(70);
   const [draws, setDraws] = useState(true);
   const [twoLegs, setTwoLegs] = useState(false);
+  const [extraTime, setExtraTime] = useState(true);
   const [legs, setLegs] = useState<Legs>({ leg: 1, first: null, pens: null });
   const [records, setRecords] = useState<Records>({});
   const [centre, setCentre] = useState(false);
@@ -65,6 +66,10 @@ function Home() {
 
   useEffect(() => {
     if (match?.phase !== "fulltime" || !running) return;
+    if (extraTime && !match.aet && match.homeScore === match.awayScore) {
+      const knockout = twoLegs ? legs.leg === 2 && (legs.first?.h ?? 0) + match.awayScore === (legs.first?.a ?? 0) + match.homeScore : !draws;
+      if (knockout) { setMatch(applyExtraTime(match, mHome, mAway)); return; }
+    }
     setRunning(false);
     const hGoals = legs.leg === 2 ? match.awayScore : match.homeScore;
     const aGoals = legs.leg === 2 ? match.homeScore : match.awayScore;
@@ -142,6 +147,7 @@ function Home() {
     const myA = legs.leg === 2 ? hs : as;
     note = legs.leg === 1 ? "1ST LEG" : `AGG ${(legs.first?.h ?? 0) + myH} - ${(legs.first?.a ?? 0) + myA}`;
   }
+  if (match?.aet) note += `${note ? " · " : ""}AET`;
   if (legs.pens) note += `${note ? " · " : ""}PENS ${legs.pens.h} - ${legs.pens.a}`;
   const startLabel = live ? (running ? "PAUSE" : "RESUME") : twoLegs && legs.leg === 1 && legs.first && match?.phase === "fulltime" ? "2ND LEG" : match?.phase === "fulltime" ? "REPLAY" : "START";
 
@@ -224,6 +230,7 @@ function Home() {
       )}
       <MenuDialog open={menu} onClose={() => setMenu(false)} user={user} rows={rows} reload={reload}
         sound={extras.sound} onSound={extras.toggleSound} live={live}
+        extraTime={extraTime} onExtraTime={() => setExtraTime((v) => !v)}
         onMatchCentre={() => { setMenu(false); setCentre(true); }}
         onSwap={() => { rematch(away, home); setMenu(false); }}
         onInstant={() => { setMenu(false); instant(); }}

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import type { Nation } from "@/lib/nations";
-import { newMatch, penalties, quickSim, tick, type MatchState } from "@/lib/engine";
+import { applyExtraTime, newMatch, penalties, quickSim, tick, type MatchState } from "@/lib/engine";
 import type { TResult } from "@/lib/tournament";
 import { MatchFeed, TeamColumn, clockLabel } from "./Scoreboard";
 import { SpeedSlider, delayFromSpeed } from "./Controls";
@@ -24,8 +24,10 @@ export function LiveMatch({ home, away, title, onDone, onClose }: { home: Nation
   }, [running, done, match, speed, home, away]);
 
   useEffect(() => {
-    if (done && match.homeScore === match.awayScore && !pens) setPens(penalties(home, away));
-  }, [done, match.homeScore, match.awayScore, pens, home, away]);
+    if (!done || match.homeScore !== match.awayScore || pens) return;
+    if (!match.aet) setMatch(applyExtraTime(match, home, away));
+    else setPens(penalties(home, away));
+  }, [done, match, pens, home, away]);
 
   const finish = () => {
     const matchPens = match.homeScore === match.awayScore ? pens : null;

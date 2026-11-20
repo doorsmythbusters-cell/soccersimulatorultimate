@@ -2,6 +2,7 @@ import type { Nation } from "./nations";
 import { strength } from "./engine";
 
 export const MAX_TEAMS = 64;
+export const TOURNAMENT_SAVE_KEY = "matchday-tournament-v1";
 
 export type TResult = { hs: number; as: number; pens: { h: number; a: number } | null; disallowed: number };
 export type TMatch = { id: string; homeId: string | null; awayId: string | null; result?: TResult; winnerId?: string | null };
@@ -31,11 +32,11 @@ export function roundName(teamsInRound: number) {
   return `ROUND OF ${teamsInRound}`;
 }
 
-export function createTournament(nations: Nation[], seeding: "ranked" | "random", name = "World Cup"): Tournament {
+export function createTournament(nations: Nation[], seeding: "ranked" | "random" | "fixed", name = "World Cup"): Tournament {
   if (nations.length < 2) throw new Error("Pick at least 2 nations.");
   if (nations.length > MAX_TEAMS) throw new Error(`Pick at most ${MAX_TEAMS} nations.`);
   const seeded =
-    seeding === "ranked" ? [...nations].sort((a, b) => strength(b) - strength(a)) : [...nations].sort(() => Math.random() - 0.5);
+    seeding === "fixed" ? [...nations] : seeding === "ranked" ? [...nations].sort((a, b) => strength(b) - strength(a)) : [...nations].sort(() => Math.random() - 0.5);
   const size = nextPow2(seeded.length);
   const order = seedOrder(size);
   const slot = (seed: number) => seeded[seed - 1]?.id ?? null; // null = bye

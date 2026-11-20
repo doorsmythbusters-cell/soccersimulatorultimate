@@ -48,6 +48,8 @@ export type MatchState = {
   added1: number;
   added2: number;
   extra: number;
+  /** extra time was played (after a level 90 minutes) */
+  aet?: boolean;
 };
 
 /** Chance that a scored goal is later chalked off by VAR. */
@@ -259,6 +261,24 @@ export function penalties(a: Nation, b: Nation) {
     if (Math.random() < p(b)) w++;
   }
   return { h, a: w };
+}
+
+/** Play 30 minutes of extra time after a level match; goals add to the score. */
+export function applyExtraTime(state: MatchState, home: Nation, away: Nation): MatchState {
+  let et = newMatch();
+  et.added1 = 0;
+  while (et.phase === "first" && et.minute < 30) et = tick(et, home, away);
+  resolveVar(et, home, away, true);
+  const s: MatchState = structuredClone(state);
+  s.homeScore += et.homeScore;
+  s.awayScore += et.awayScore;
+  s.aet = true;
+  for (const e of [...et.events].reverse()) {
+    if (e.type === "kickoff") continue;
+    s.events.unshift({ ...e, minute: 90 + e.minute, extra: 0 });
+  }
+  s.events.unshift({ minute: 120, type: "fulltime", text: `After extra time: ${home.name} ${s.homeScore} - ${s.awayScore} ${away.name}` });
+  return s;
 }
 
 /** Play a whole match instantly. */
