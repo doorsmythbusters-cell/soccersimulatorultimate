@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import bg from "@/assets/bg-poly.jpg";
 import { NATIONS, type Nation } from "@/lib/nations";
-import { newMatch, penalties, tick, updateRecords, type MatchState, type Records } from "@/lib/engine";
+import { quickSim, newMatch, penalties, tick, updateRecords, type MatchState, type Records } from "@/lib/engine";
 import { loadRecords, saveRecords, useCustomNations } from "@/lib/sim-store";
 import { MenuDialog } from "@/components/sim/MenuDialog";
 import { NationPicker, RecordLines } from "@/components/sim/NationPicker";
@@ -90,7 +90,7 @@ function Home() {
     saveRecords(r);
     extras.archive(mHome, mAway, match, matchPens);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [match?.phase]);
+  }, [match, running]);
 
   const start = () => {
     if (live) {
@@ -101,6 +101,14 @@ function Home() {
     else setLegs({ leg: 1, first: null, pens: null });
     setMatch(newMatch());
     extras.begin();
+    setRunning(true);
+  };
+  const instant = () => {
+    const second = !!(twoLegs && legs.leg === 1 && legs.first && match);
+    if (second) setLegs({ ...legs, leg: 2 });
+    else setLegs({ leg: 1, first: null, pens: null });
+    extras.begin();
+    setMatch(second ? quickSim(away, home) : quickSim(home, away));
     setRunning(true);
   };
   const reset = () => {
@@ -218,6 +226,8 @@ function Home() {
         sound={extras.sound} onSound={extras.toggleSound} live={live}
         onMatchCentre={() => { setMenu(false); setCentre(true); }}
         onSwap={() => { rematch(away, home); setMenu(false); }}
+        onInstant={() => { setMenu(false); instant(); }}
+        onSurprise={() => { const h = randomOther(all, ''); if (h) { const a = randomOther(all, h.id); if (a) rematch(h, a); } setMenu(false); }}
         onBalanced={() => { const n = balancedOpponent(all, home, away.id); if (n) choose("a", n); setMenu(false); }} />
       <RivalryDialog open={centre} onClose={() => setCentre(false)} history={extras.history} home={home} away={away} all={all} live={live} onRematch={rematch} />
     </div>
