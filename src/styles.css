@@ -268,3 +268,6 @@ html, body {
   .sim-root *, .sim-overlay * { animation: none !important; transition: none !important; }
   .sim-control:not(:disabled):hover, .sim-control:not(:disabled):active, .sim-root a:hover, .sim-root a:active { transform: none; }
 }
+
+/* Rounded flags everywhere */
+.sim-root img, .sim-shell img { border-radius: 6px; }
