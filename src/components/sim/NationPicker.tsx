@@ -116,7 +116,7 @@ export function NationPicker(props: Props) {
                   className="flex min-w-0 flex-1 items-start gap-3 px-2 text-left disabled:opacity-40"
                   aria-label={`Choose ${n.name}`}
                 >
-                  <img src={flagSrc(n)} alt="" loading="lazy" className="mt-1 h-6 w-9 shrink-0 object-contain" />
+                  <img src={flagSrc(n)} alt="" loading="lazy" className="mt-1 h-6 w-9 shrink-0 object-cover" />
                   <span className="min-w-0 flex-1">
                     <span className="sim-text block text-sm leading-tight [overflow-wrap:anywhere]">
                       {props.multi && (sel ? "✓ " : "")}

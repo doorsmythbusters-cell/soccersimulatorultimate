@@ -24,7 +24,7 @@ export function GoalTimes({ match, team }: { match: MatchState; team: Nation }) 
 export function TeamColumn({ team, match, side }: { team: Nation; match: MatchState | null; side: string }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
-      <img key={team.id} src={flagSrc(team)} alt={`${team.name} flag`} className="sim-team-flag aspect-[3/2] w-full max-w-[230px] object-contain" />
+      <img key={team.id} src={flagSrc(team)} alt={`${team.name} flag`} className="sim-team-flag aspect-[3/2] rounded-xl w-full max-w-[230px] object-cover" />
       <span className="sim-text w-full min-w-0 text-center text-base leading-tight [overflow-wrap:anywhere] sm:text-3xl">
         {team.name.toUpperCase()}
       </span>

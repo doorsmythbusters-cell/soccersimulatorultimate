@@ -205,7 +205,7 @@ function TournamentPage() {
               <div className="flex max-h-64 flex-wrap gap-1.5 overflow-y-auto">
                 {selected.map((n) => (
                   <Button variant="sim" key={n.id} onClick={() => toggle(n)} className="sim-tab-off sim-text flex items-center gap-1.5 rounded px-2 py-1 text-[11px]" title="Remove">
-                    <img src={flagSrc(n)} alt="" className="h-3.5 w-5 object-contain" />
+                    <img src={flagSrc(n)} alt="" className="h-3.5 w-5 object-cover" />
                     {n.short} ✕
                   </Button>
                 ))}
@@ -223,7 +223,7 @@ function TournamentPage() {
                 <h2 className="sim-text mb-1 text-xs opacity-80">HALL OF CHAMPIONS</h2>
                 {history.map((h, i) => (
                   <div key={i} className="sim-text flex items-center gap-2 py-0.5 text-xs">
-                    <img src={h.flag} alt="" className="h-4 w-6 object-contain" />
+                    <img src={h.flag} alt="" className="h-4 w-6 object-cover" />
                     {h.name.toUpperCase()} <span className="opacity-60">· {h.tournament} ({h.teams} teams)</span>
                   </div>
                 ))}
@@ -237,7 +237,7 @@ function TournamentPage() {
             {champ && (
               <div className="sim-panel sim-pop flex flex-col items-center gap-2 p-4 text-center">
                 <span className="sim-text sim-gold-text text-sm">{t.name.toUpperCase()} CHAMPIONS</span>
-                <img src={flagSrc(champ)} alt={`${champ.name} flag`} className="aspect-[3/2] w-40 object-contain drop-shadow-lg" />
+                <img src={flagSrc(champ)} alt={`${champ.name} flag`} className="aspect-[3/2] w-40 object-cover drop-shadow-lg" />
                 <span className="sim-text sim-gold-text text-3xl">🏆 {champ.name.toUpperCase()}</span>
               </div>
             )}
@@ -302,7 +302,7 @@ function MatchRow({ m, t, onWatch, onSim }: { m: TMatch; t: Tournament; onWatch:
     const lost = m.winnerId !== undefined && id && id !== m.winnerId;
     return (
       <div className={`flex min-w-0 items-center gap-2 ${won ? "sim-winner" : ""} ${lost ? "sim-loser" : ""}`}>
-        {n ? <img src={flagSrc(n)} alt="" className="h-5 w-7 shrink-0 object-contain" /> : <span className="h-5 w-7 shrink-0" />}
+        {n ? <img src={flagSrc(n)} alt="" className="h-5 w-7 shrink-0 object-cover" /> : <span className="h-5 w-7 shrink-0" />}
         <span className="sim-text min-w-0 flex-1 truncate text-sm" style={won ? { color: "var(--sim-gold)" } : undefined}>
           {n ? n.name.toUpperCase() : m.winnerId !== undefined || isFirstRoundBye(m) ? "BYE" : "TBD"}
         </span>
