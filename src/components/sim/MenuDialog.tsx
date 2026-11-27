@@ -175,7 +175,7 @@ export function MenuDialog({
                 .sort((a, b) => a.name.localeCompare(b.name))
                 .map((r) => (
                   <div key={r.id} className="flex items-center gap-3">
-                    <img src={r.flag_url} alt={`${r.name} flag`} className="h-8 w-12 object-contain" />
+                    <img src={r.flag_url} alt={`${r.name} flag`} className="h-8 w-12 object-cover" />
                     <span className="sim-text min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]">{r.name.toUpperCase()}</span>
                     <Button variant="sim" onClick={() => del(r.id)} className="sim-text text-sm opacity-80" aria-label={`Delete ${r.name}`}>
                       ✕

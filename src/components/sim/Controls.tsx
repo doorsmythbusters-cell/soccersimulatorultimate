@@ -70,7 +70,7 @@ export function NationButton({ nation, onClick, disabled, label }: { nation: Nat
       onClick={onClick}
       className="sim-select sim-text relative flex min-h-16 min-w-0 flex-1 items-center gap-2 py-2 pl-2 pr-6 text-xs disabled:opacity-60 sm:min-h-20 sm:text-base"
     >
-      <img src={flagSrc(nation)} alt="" className="h-5 w-7 shrink-0 object-contain sm:h-7 sm:w-10" />
+      <img src={flagSrc(nation)} alt="" className="h-5 w-7 shrink-0 object-cover sm:h-7 sm:w-10" />
       <span className="min-w-0 flex-1 text-left leading-tight [overflow-wrap:anywhere]">{nation.name.toUpperCase()}</span>
       <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs">▼</span>
     </Button>
