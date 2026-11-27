@@ -273,6 +273,8 @@ html, body {
 .sim-root img, .sim-shell img { border-radius: 6px; }
 
 /* Flags keep their full design; the image box shrinks to the flag so rounded corners show without cropping. */
-.sim-root img, .sim-shell img, .sim-overlay img { object-fit: contain !important; height: auto !important; align-self: center; }
+/* Every flag fills its rectangle (whole design, no crop) so the rounded corners sit on the flag edge. */
+.sim-root img, .sim-shell img, .sim-overlay img { object-fit: fill !important; border-radius: 6px; }
+.sim-overlay img { border-radius: 6px; }
 /* Non-rectangular flags keep their true outline: no rounding or square shadow box. */
-img[src*="/np.png"], img[src*="x-ohio"], img[src*="Flag_of_Ohio"], img[src*="Flag_of_Nepal"] { border-radius: 0 !important; }
+img[src*="/np.png"], img[src*="x-ohio"], img[src*="Flag_of_Ohio"], img[src*="Flag_of_Nepal"] { border-radius: 0 !important; object-fit: contain !important; }
