@@ -22,3 +22,4 @@
 - [x] Add swap sides, balanced opponent, history rematches and result export
 - [x] Add optional match sounds and stronger goal/VAR feedback
 - [ ] Verify remaining menu flows and audible playback — not covered by the flag-quality check
+- [x] Show whole flags (no crop); don't round non-rectangular flags (Nepal, Ohio)
