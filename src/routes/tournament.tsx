@@ -1,7 +1,8 @@
+import { Flag } from "@/components/sim/Flag";
 import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import bg from "@/assets/bg-poly.jpg";
+import { GlassDock } from "@/components/sim/GlassDock";
 import { flagSrc, type Nation } from "@/lib/nations";
 import { applyExtraTime, penalties, quickSim, strength, updateRecords, type Records } from "@/lib/engine";
 import {
@@ -159,7 +160,7 @@ function TournamentPage() {
 
   return (
     <div className="sim-root sim-shell">
-      <div aria-hidden="true" className="sim-bg-layer" style={{ backgroundImage: `url(${bg})` }} />
+      <div aria-hidden="true" className="sim-bg-layer" />
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-2 py-4 sm:py-8">
         <div className="flex items-center justify-between gap-2">
           <Link to="/" className="sim-btn-back sim-text flex h-10 items-center rounded px-3 text-sm">
@@ -169,7 +170,7 @@ function TournamentPage() {
         </div>
 
         {!t && (
-          <div className="sim-panel flex flex-col gap-3 p-3 sm:p-5">
+          <div className="sim-setup flex flex-col gap-3 p-3 sm:p-5">
             <input value={name} onChange={(e) => setName(e.target.value)} className="sim-select sim-text h-11 px-3 text-base" aria-label="Tournament name" />
             <div className="flex items-center justify-between">
               <span className="sim-text text-sm">
@@ -205,7 +206,7 @@ function TournamentPage() {
               <div className="flex max-h-64 flex-wrap gap-1.5 overflow-y-auto">
                 {selected.map((n) => (
                   <Button variant="sim" key={n.id} onClick={() => toggle(n)} className="sim-tab-off sim-text flex items-center gap-1.5 rounded px-2 py-1 text-[11px]" title="Remove">
-                    <img src={flagSrc(n)} alt="" className="h-3.5 w-5 object-cover" />
+                    <Flag src={flagSrc(n)} alt="" className="h-3.5 w-5 " />
                     {n.short} ✕
                   </Button>
                 ))}
@@ -223,7 +224,7 @@ function TournamentPage() {
                 <h2 className="sim-text mb-1 text-xs opacity-80">HALL OF CHAMPIONS</h2>
                 {history.map((h, i) => (
                   <div key={i} className="sim-text flex items-center gap-2 py-0.5 text-xs">
-                    <img src={h.flag} alt="" className="h-4 w-6 object-cover" />
+                    <Flag src={h.flag} alt="" className="h-4 w-6 " />
                     {h.name.toUpperCase()} <span className="opacity-60">· {h.tournament} ({h.teams} teams)</span>
                   </div>
                 ))}
@@ -237,7 +238,7 @@ function TournamentPage() {
             {champ && (
               <div className="sim-panel sim-pop flex flex-col items-center gap-2 p-4 text-center">
                 <span className="sim-text sim-gold-text text-sm">{t.name.toUpperCase()} CHAMPIONS</span>
-                <img src={flagSrc(champ)} alt={`${champ.name} flag`} className="aspect-[3/2] w-40 object-cover drop-shadow-lg" />
+                <Flag src={flagSrc(champ)} alt={`${champ.name} flag`} className="aspect-[3/2] w-40  drop-shadow-lg" />
                 <span className="sim-text sim-gold-text text-3xl">🏆 {champ.name.toUpperCase()}</span>
               </div>
             )}
@@ -248,7 +249,7 @@ function TournamentPage() {
                 </Button>
               ))}
             </div>
-            <div className="sim-panel-soft flex flex-col gap-2 p-2 sm:p-3">
+            <div className="flex flex-col gap-2 p-2 sm:p-3">
               {(t.rounds[view] ?? []).map((m) => (
                 <MatchRow key={m.id} m={m} t={t} onWatch={() => setWatching(m)} onSim={() => simMatch(m)} />
               ))}
@@ -275,6 +276,7 @@ function TournamentPage() {
         )}
       </div>
 
+      <GlassDock />
       {picking && (
         <NationPicker multi all={all} records={records} title="PICK NATIONS" selectedIds={selected.map((s) => s.id)} max={MAX_TEAMS} onToggle={toggle} onClose={() => setPicking(false)} />
       )}
@@ -302,7 +304,7 @@ function MatchRow({ m, t, onWatch, onSim }: { m: TMatch; t: Tournament; onWatch:
     const lost = m.winnerId !== undefined && id && id !== m.winnerId;
     return (
       <div className={`flex min-w-0 items-center gap-2 ${won ? "sim-winner" : ""} ${lost ? "sim-loser" : ""}`}>
-        {n ? <img src={flagSrc(n)} alt="" className="h-5 w-7 shrink-0 object-cover" /> : <span className="h-5 w-7 shrink-0" />}
+        {n ? <Flag src={flagSrc(n)} alt="" className="h-5 w-7 shrink-0 " /> : <span className="h-5 w-7 shrink-0" />}
         <span className="sim-text min-w-0 flex-1 truncate text-sm" style={won ? { color: "var(--sim-gold)" } : undefined}>
           {n ? n.name.toUpperCase() : m.winnerId !== undefined || isFirstRoundBye(m) ? "BYE" : "TBD"}
         </span>

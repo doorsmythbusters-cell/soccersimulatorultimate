@@ -1,7 +1,8 @@
+import { Flag } from "@/components/sim/Flag";
 import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import bg from "@/assets/bg-poly.jpg";
+import { GlassDock } from "@/components/sim/GlassDock";
 import { flagSrc, type Nation } from "@/lib/nations";
 import { quickSim, strength, updateRecords, type Records } from "@/lib/engine";
 import { createLeague, LEAGUE_KEY, MAX_LEAGUE, nextDay, qualifiers, standings, type League } from "@/lib/league";
@@ -79,7 +80,7 @@ function LeaguePage() {
 
   return (
     <div className="sim-root sim-shell">
-      <div aria-hidden="true" className="sim-bg-layer" style={{ backgroundImage: `url(${bg})` }} />
+      <div aria-hidden="true" className="sim-bg-layer" />
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-2 py-4 sm:py-8">
         <div className="flex items-center justify-between gap-2">
           <Link to="/" className="sim-btn-back sim-text flex h-10 items-center rounded px-3 text-sm">← SINGLE MATCH</Link>
@@ -87,7 +88,7 @@ function LeaguePage() {
         </div>
 
         {!l && (
-          <div className="sim-panel flex flex-col gap-3 p-3 sm:p-5">
+          <div className="sim-setup flex flex-col gap-3 p-3 sm:p-5">
             <div className="grid grid-cols-2 gap-2">
               {(["groups", "league"] as const).map((m) => (
                 <Button variant="sim" key={m} onClick={() => { setMode(m); setName(m === "groups" ? "World Cup" : "League"); }} className={`sim-text h-11 rounded text-sm ${mode === m ? "sim-box" : "sim-tab-off"}`}>
@@ -128,7 +129,7 @@ function LeaguePage() {
               const c = l.teams[standings(l.groups[0]!.ids, l.groups[0]!.fixtures)[0]!.id]!;
               return (
                 <div className="sim-panel sim-reveal flex flex-col items-center gap-2 p-4">
-                  <img src={flagSrc(c)} alt="" className="h-16 w-24 rounded object-cover" />
+                  <Flag src={flagSrc(c)} alt="" className="h-16 w-24 rounded " />
                   <span className="sim-text text-2xl">🏆 {c.name.toUpperCase()} ARE CHAMPIONS</span>
                 </div>
               );
@@ -149,7 +150,7 @@ function LeaguePage() {
                           return (
                             <tr key={r.id} className={`sim-text ${q ? "" : "opacity-75"}`}>
                               <td>{i + 1}</td>
-                              <td className="flex items-center gap-1 py-0.5"><img src={flagSrc(n)} alt="" className="h-3.5 w-5 shrink-0 rounded-sm object-cover" /><span className="truncate">{n.short}</span>{q && <span className="sim-record-win">●</span>}</td>
+                              <td className="flex items-center gap-1 py-0.5"><Flag src={flagSrc(n)} alt="" className="h-3.5 w-5 shrink-0 rounded-sm " /><span className="truncate">{n.short}</span>{q && <span className="sim-record-win">●</span>}</td>
                               <td className="text-center">{r.p}</td><td className="text-center">{r.w}</td><td className="text-center">{r.d}</td><td className="text-center">{r.l}</td>
                               <td className="text-center">{r.gf - r.ga > 0 ? "+" : ""}{r.gf - r.ga}</td><td className="text-center">{r.pts}</td>
                             </tr>
@@ -169,6 +170,7 @@ function LeaguePage() {
           </>
         )}
       </div>
+      <GlassDock />
       {picking && (
         <NationPicker all={all} records={records} title="PICK NATIONS" multi selectedIds={selected.map((s) => s.id)} max={max} onClose={() => setPicking(false)}
           onToggle={(n) => setSelected((s) => (s.some((x) => x.id === n.id) ? s.filter((x) => x.id !== n.id) : s.length >= max ? s : [...s, n]))} />

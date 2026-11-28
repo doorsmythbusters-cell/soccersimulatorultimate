@@ -19,19 +19,31 @@ export function unlockAudio() {
 export function playSound(kind: "click" | "goal") {
   if (!enabled || !context) return;
   const ctx = context;
-  const notes = kind === "goal" ? [784, 1047] : [620];
-  for (const [i, frequency] of notes.entries()) {
-    const oscillator = ctx.createOscillator(), gain = ctx.createGain();
-    const t = ctx.currentTime + i * .075;
+  const tone = (frequency: number, offset: number, duration: number, level: number, overtone = false) => {
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const time = ctx.currentTime + offset;
     oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(frequency, t);
-    if (kind === "click") oscillator.frequency.exponentialRampToValueAtTime(420, t + .045);
-    const duration = kind === "goal" ? .5 : .065;
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(kind === "goal" ? .045 : .025, t + .006);
-    gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
-    oscillator.connect(gain); gain.connect(ctx.destination);
-    oscillator.start(t); oscillator.stop(t + duration);
+    oscillator.frequency.setValueAtTime(frequency, time);
+    if (kind === "click") oscillator.frequency.exponentialRampToValueAtTime(frequency * .65, time + duration);
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(level, time + (overtone ? .003 : .006));
+    gain.gain.exponentialRampToValueAtTime(.0001, time + duration);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start(time);
+    oscillator.stop(time + duration + .015);
     oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+  };
+  if (kind === "click") {
+    // A short low body plus a delicate glass tap, rather than an electronic beep.
+    tone(280, 0, .055, .045);
+    tone(1680, 0, .028, .009, true);
+    return;
+  }
+  // An original rising major triad with soft bell overtones and a lingering tail.
+  for (const [index, frequency] of [659.25, 830.61, 987.77].entries()) {
+    tone(frequency, index * .085, .85, .036);
+    tone(frequency * 2, index * .085, .38, .008, true);
   }
 }

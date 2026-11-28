@@ -1,3 +1,4 @@
+import { Flag } from "@/components/sim/Flag";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
@@ -63,7 +64,10 @@ export function MenuDialog({
     for (let i = 0; i < names.length; i++) {
       setProgress(names.length > 1 ? `${i + 1}/${names.length}: ${names[i]}` : "");
       try {
-        await add({ data: { name: names[i]!, flagUrl: flags[i] || undefined } });
+        const nationName = names[i];
+        if (!nationName) continue;
+        const ownFlag = flags[i];
+        await add({ data: { name: nationName, ...(ownFlag ? { flagUrl: ownFlag } : {}) } });
         reload();
       } catch (e) {
         failed.push(`${names[i]} — ${e instanceof Error ? e.message : "Failed"}`);
@@ -83,7 +87,7 @@ export function MenuDialog({
 
   return (
     <div className="sim-overlay fixed inset-0 z-50 flex items-center justify-center p-3" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Menu" className="sim-panel sim-root flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto p-4" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="Menu" className="sim-menu-sheet sim-panel sim-root flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto p-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <span className="sim-text text-2xl">MENU</span>
           <Button variant="sim" onClick={onClose} className="sim-box sim-text h-9 w-9 text-lg" aria-label="Close">
@@ -149,8 +153,7 @@ export function MenuDialog({
           (user ? (
             <div className="flex flex-col gap-3">
               <p className="sim-text text-xs opacity-80">
-                Type any nation, island or micronation — AI finds its flag, including unofficial ones. If none exists, it designs one.
-                Separate several with commas to add them all in one go.
+                My nations
               </p>
               <input
                 className={input}
@@ -175,7 +178,7 @@ export function MenuDialog({
                 .sort((a, b) => a.name.localeCompare(b.name))
                 .map((r) => (
                   <div key={r.id} className="flex items-center gap-3">
-                    <img src={r.flag_url} alt={`${r.name} flag`} className="h-8 w-12 object-cover" />
+                    <Flag src={r.flag_url} alt={`${r.name} flag`} className="h-8 w-12 " />
                     <span className="sim-text min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]">{r.name.toUpperCase()}</span>
                     <Button variant="sim" onClick={() => del(r.id)} className="sim-text text-sm opacity-80" aria-label={`Delete ${r.name}`}>
                       ✕

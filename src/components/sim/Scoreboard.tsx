@@ -1,3 +1,4 @@
+import { Flag } from "@/components/sim/Flag";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { flagSrc, type Nation } from "@/lib/nations";
@@ -24,7 +25,7 @@ export function GoalTimes({ match, team }: { match: MatchState; team: Nation }) 
 export function TeamColumn({ team, match, side }: { team: Nation; match: MatchState | null; side: string }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
-      <img key={team.id} src={flagSrc(team)} alt={`${team.name} flag`} className="sim-team-flag aspect-[3/2] rounded-xl w-full max-w-[230px] object-cover" />
+      <Flag key={team.id} src={flagSrc(team)} alt={`${team.name} flag`} className="sim-team-flag aspect-[3/2] rounded-xl w-full max-w-[230px] " />
       <span className="sim-text w-full min-w-0 text-center text-base leading-tight [overflow-wrap:anywhere] sm:text-3xl">
         {team.name.toUpperCase()}
       </span>
@@ -97,7 +98,7 @@ export function MatchFeed({ match, home, away }: { match: MatchState; home: Nati
   ];
   const varCount = match.events.filter((e) => e.disallowed).length;
   return (
-    <section className="sim-panel-soft mx-2 p-2 sm:mx-8 sm:p-3">
+    <section className="sim-match-details sim-panel-soft mx-2 p-2 sm:mx-8 sm:p-3">
       <div className="mb-1.5 grid grid-cols-2 gap-2">
         {(["feed", "stats"] as const).map((t) => (
           <Button variant="sim" key={t} onClick={() => setTab(t)} className={`sim-text h-8 rounded text-xs ${tab === t ? "sim-box" : "sim-tab-off"}`}>

@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import bg from "@/assets/bg-poly.jpg";
+import { GlassDock } from "@/components/sim/GlassDock";
+import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { NATIONS, type Nation } from "@/lib/nations";
 import { applyExtraTime, quickSim, newMatch, penalties, tick, updateRecords, type MatchState, type Records } from "@/lib/engine";
 import { loadRecords, saveRecords, useCustomNations } from "@/lib/sim-store";
@@ -37,6 +38,7 @@ type Legs = { leg: 1 | 2; first: { h: number; a: number } | null; pens: { h: num
 function Home() {
   const { user, rows, reload, all } = useCustomNations();
   const [menu, setMenu] = useState(false);
+  const location = useLocation();
   const [picker, setPicker] = useState<"h" | "a" | null>(null);
   const [home, setHome] = useState<Nation>(() => { const n = NATIONS.find((n) => n.id === "ar"); if (!n) throw new Error("Argentina missing"); return n; });
   const [away, setAway] = useState<Nation>(() => { const n = NATIONS.find((n) => n.id === "fr"); if (!n) throw new Error("France missing"); return n; });
@@ -47,6 +49,10 @@ function Home() {
   const [twoLegs, setTwoLegs] = useState(false);
   const [extraTime, setExtraTime] = useState(true);
   const [legs, setLegs] = useState<Legs>({ leg: 1, first: null, pens: null });
+  useEffect(() => {
+    if (location.hash === "menu") setMenu(true);
+    if (location.hash === "search") setPicker("h");
+  }, [location.hash]);
   const [records, setRecords] = useState<Records>({});
   const [centre, setCentre] = useState(false);
   const extras = useMatchExtras(match, running);
@@ -161,8 +167,9 @@ function Home() {
 
   return (
     <div className="sim-root sim-shell">
-      <div aria-hidden="true" className="sim-bg-layer" style={{ backgroundImage: `url(${bg})` }} />
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-2 px-2 py-2 sm:gap-6 sm:py-8">
+      <div aria-hidden="true" className="sim-bg-layer" />
+      <div className="sim-home mx-auto flex w-full max-w-5xl flex-1 flex-col gap-3 px-4 py-4 sm:gap-6 sm:px-8 sm:py-8">
+        <header className="sim-page-header"><div><h1>Matchday Sim</h1><p>International football</p></div><span className="sim-status" data-live={running}>{running ? "Live" : match ? "Full time" : "Matchday"}</span></header>
         <div className="flex items-start justify-center gap-x-3 gap-y-2 sm:gap-x-6">
           <Toggle label="DRAWS" checked={draws} onChange={setDraws} disabled={live} />
           <SpeedSlider value={speed} onChange={setSpeed} />
@@ -180,12 +187,12 @@ function Home() {
           {selector(home, "h")}
           {selector(away, "a")}
         </div>
-        <div className="flex items-start gap-2 px-2 pt-2 sm:gap-8 sm:px-8 sm:pt-6">
+        <div className="sim-scoreboard flex items-start gap-2 px-2 pt-2 sm:gap-8 sm:px-8 sm:pt-6">
           <TeamColumn team={mHome} match={match} side="home" />
           <div className="flex w-24 shrink-0 flex-col items-center sm:w-48">
             <span className="sim-text h-8 text-2xl sm:h-12 sm:text-5xl">{clockLabel(match)}</span>
             <span key={`${hs}-${as}`} className={`sim-text whitespace-nowrap text-4xl sm:text-7xl ${match ? "sim-score" : ""}`} aria-live="polite" aria-label={`Score ${hs} to ${as}`}>
-              {hs} - {as}
+              {hs} <span className="sim-score-divider">–</span> {as}
             </span>
             {note && <span className="sim-text mt-1 text-center text-[10px] sm:text-base">{note}</span>}
           </div>
@@ -203,18 +210,17 @@ function Home() {
             </div>
           </div>
         </section>
-        <div className="sim-action-bar mt-auto grid grid-cols-3 items-center gap-2 px-2 py-2">
-          <Button variant="sim" onClick={start} className="sim-btn-start sim-text h-12 text-lg sm:h-20 sm:text-3xl">
-            {startLabel}
+        <div className="sim-action-bar mt-auto flex items-center gap-3 py-2">
+          <Button variant="sim" onClick={start} className="sim-btn-start sim-text flex h-12 flex-1 items-center justify-center gap-2 text-base sm:h-14">
+            {running && live ? <Pause size={18} /> : <Play size={18} />}{startLabel}
           </Button>
-          <Button variant="sim" onClick={() => setMenu(true)} className="sim-box sim-text h-12 text-lg sm:h-20 sm:text-3xl">
-            MENU
+          <Button variant="sim" onClick={extras.toggleSound} className="sim-box flex h-12 w-12 shrink-0 items-center justify-center" aria-label={extras.sound ? "Mute sound" : "Enable sound"} title={extras.sound ? "Mute sound" : "Enable sound"}>
+            {extras.sound ? <Volume2 size={20} /> : <VolumeX size={20} />}
           </Button>
-          <Button variant="sim" onClick={reset} className="sim-btn-back sim-text h-12 text-lg sm:h-20 sm:text-3xl">
-            GO BACK
-          </Button>
+          <Button variant="sim" onClick={reset} className="sim-box flex h-12 w-12 shrink-0 items-center justify-center" aria-label="Reset match" title="Reset match"><RotateCcw size={20}/></Button>
         </div>
       </div>
+      <GlassDock onMenu={() => setMenu(true)} onSearch={() => setPicker("h")} />
       {picker && (
         <NationPicker
           all={all}

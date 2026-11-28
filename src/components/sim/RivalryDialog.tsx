@@ -1,3 +1,4 @@
+import { Flag } from "@/components/sim/Flag";
 import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Download, RotateCcw, X } from "lucide-react";
@@ -34,9 +35,9 @@ export function RivalryDialog({ open, onClose, history, home, away, all, onRemat
         </div>
         {tab === "rivalry" && <section aria-label="Head to head" className="py-2">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">
-            <div className="min-w-0"><img src={flagSrc(home)} alt="" className="mx-auto mb-2 h-12 w-16 object-cover"/><p className="sim-text text-xs [overflow-wrap:anywhere]">{home.name}</p><p className="sim-gold-text text-3xl font-extrabold">{r.homeWins}</p></div>
+            <div className="min-w-0"><Flag src={flagSrc(home)} alt="" className="mx-auto mb-2 h-12 w-16 "/><p className="sim-text text-xs [overflow-wrap:anywhere]">{home.name}</p><p className="sim-gold-text text-3xl font-extrabold">{r.homeWins}</p></div>
             <div className="sim-text text-xs"><p>{r.matches.length} MATCHES</p><p className="mt-2 opacity-70">{r.draws} DRAWS</p></div>
-            <div className="min-w-0"><img src={flagSrc(away)} alt="" className="mx-auto mb-2 h-12 w-16 object-cover"/><p className="sim-text text-xs [overflow-wrap:anywhere]">{away.name}</p><p className="sim-gold-text text-3xl font-extrabold">{r.awayWins}</p></div>
+            <div className="min-w-0"><Flag src={flagSrc(away)} alt="" className="mx-auto mb-2 h-12 w-16 "/><p className="sim-text text-xs [overflow-wrap:anywhere]">{away.name}</p><p className="sim-gold-text text-3xl font-extrabold">{r.awayWins}</p></div>
           </div>
           <p className="sim-text mt-2 text-center text-xs">GOALS {r.homeGoals} – {r.awayGoals}</p>
           {r.streak > 0 && <p className="sim-gold-text mt-2 text-center text-xs font-bold">🔥 {r.leader === home.id ? home.name : away.name} · {r.streak} WIN STREAK</p>}

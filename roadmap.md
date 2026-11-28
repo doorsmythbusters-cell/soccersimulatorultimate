@@ -1,4 +1,7 @@
 # Roadmap
+- [ ] Prioritize refined click/goal sounds and verify playback and mute
+- [ ] Replace stretched flags with proportion-preserving rounded images across all views
+- [ ] Rework every screen in white/green Liquid Glass, native Apple typography and reference-style dock; verify mobile/desktop flows
 - [x] Fill mobile screens without white edges in single-match and tournament views; preserved the polygon background and checked phone/desktop sizes
 - [x] Add 17 more photo-verified sharp originals (111 total); verify Akita/Hokkaido selection and match rendering on desktop and phone
 - [x] Add 16 further photo-verified originals (127 total), rejecting mismatched candidates; verify each in-game on desktop and phone
