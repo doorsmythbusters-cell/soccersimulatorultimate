@@ -4,7 +4,8 @@ import { useState } from "react";
 export function Flag({ src, alt = "", className = "", loading }: {
   src: string; alt?: string; className?: string; loading?: "lazy" | "eager";
 }) {
-  const [ratio, setRatio] = useState(1.5);
+  const [dimensions, setDimensions] = useState({ src, ratio: 1.5 });
+  const ratio = dimensions.src === src ? dimensions.ratio : 1.5;
   const irregular = /\/np\.png|x-ohio|Flag_of_Ohio|Flag_of_Nepal/.test(src);
   return (
     <span className={`sim-flag ${className}`} data-irregular={irregular}>
@@ -12,7 +13,7 @@ export function Flag({ src, alt = "", className = "", loading }: {
         style={{ "--flag-ratio": ratio } as React.CSSProperties}
         onLoad={(event) => {
           const image = event.currentTarget;
-          if (image.naturalWidth > 0 && image.naturalHeight > 0) setRatio(image.naturalWidth / image.naturalHeight);
+          if (image.naturalWidth > 0 && image.naturalHeight > 0) setDimensions({ src, ratio: image.naturalWidth / image.naturalHeight });
         }} />
     </span>
   );

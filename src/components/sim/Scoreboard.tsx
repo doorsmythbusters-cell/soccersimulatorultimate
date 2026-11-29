@@ -27,7 +27,7 @@ export function TeamColumn({ team, match, side }: { team: Nation; match: MatchSt
     <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
       <Flag key={team.id} src={flagSrc(team)} alt={`${team.name} flag`} className="sim-team-flag aspect-[3/2] rounded-xl w-full max-w-[230px] " />
       <span className="sim-text w-full min-w-0 text-center text-base leading-tight [overflow-wrap:anywhere] sm:text-3xl">
-        {team.name.toUpperCase()}
+        {team.name}
       </span>
       {match && (
         <span aria-label={`${team.name} goal times`} className="sim-text w-full text-center text-xs leading-relaxed [overflow-wrap:anywhere] sm:text-base">
@@ -102,7 +102,7 @@ export function MatchFeed({ match, home, away }: { match: MatchState; home: Nati
       <div className="mb-1.5 grid grid-cols-2 gap-2">
         {(["feed", "stats"] as const).map((t) => (
           <Button variant="sim" key={t} onClick={() => setTab(t)} className={`sim-text h-8 rounded text-xs ${tab === t ? "sim-box" : "sim-tab-off"}`}>
-            {t === "feed" ? "LIVE COMMENTARY" : "MATCH STATS"}
+            {t === "feed" ? "Commentary" : "Statistics"}
           </Button>
         ))}
       </div>

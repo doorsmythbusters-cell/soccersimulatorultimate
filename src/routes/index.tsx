@@ -161,7 +161,6 @@ function Home() {
     <div className={`flex min-w-0 flex-1 items-center gap-1 ${side === "a" ? "flex-row-reverse" : ""}`}>
       <DiceButton disabled={live} onClick={() => randomChoose(side, n)} />
       <NationButton nation={n} disabled={live} label={`Select ${side === "h" ? "home" : "away"} nation`} onClick={() => setPicker(side)} />
-      <DiceButton gold disabled={live} onClick={() => randomChoose(side, n)} />
     </div>
   );
 
@@ -171,10 +170,10 @@ function Home() {
       <div className="sim-home mx-auto flex w-full max-w-5xl flex-1 flex-col gap-3 px-4 py-4 sm:gap-6 sm:px-8 sm:py-8">
         <header className="sim-page-header"><div><h1>Matchday Sim</h1><p>International football</p></div><span className="sim-status" data-live={running}>{running ? "Live" : match ? "Full time" : "Matchday"}</span></header>
         <div className="flex items-start justify-center gap-x-3 gap-y-2 sm:gap-x-6">
-          <Toggle label="DRAWS" checked={draws} onChange={setDraws} disabled={live} />
+          <Toggle label="Draws" checked={draws} onChange={setDraws} disabled={live} />
           <SpeedSlider value={speed} onChange={setSpeed} />
           <Toggle
-            label="TWO LEGS"
+            label="Two legs"
             checked={twoLegs}
             onChange={(v) => {
               setTwoLegs(v);
@@ -200,7 +199,7 @@ function Home() {
         </div>
         {match && <MatchFeed match={match} home={mHome} away={mAway} />}
         <section aria-label="In-app records" className="px-2 sm:px-8">
-          <h2 className="sim-text mb-1 text-center text-xs">IN-APP RECORDS</h2>
+          <h2 className="sim-text mb-2 text-center text-xs">Match records</h2>
           <div className="grid grid-cols-2 gap-4 sm:gap-8">
             <div className="min-w-0 text-center">
               <RecordLines record={records[mHome.id]} />
@@ -212,7 +211,7 @@ function Home() {
         </section>
         <div className="sim-action-bar mt-auto flex items-center gap-3 py-2">
           <Button variant="sim" onClick={start} className="sim-btn-start sim-text flex h-12 flex-1 items-center justify-center gap-2 text-base sm:h-14">
-            {running && live ? <Pause size={18} /> : <Play size={18} />}{startLabel}
+            {running && live ? <Pause size={18} /> : <Play size={18} />}{startLabel === "2ND LEG" ? "Second leg" : startLabel.charAt(0) + startLabel.slice(1).toLowerCase()}
           </Button>
           <Button variant="sim" onClick={extras.toggleSound} className="sim-box flex h-12 w-12 shrink-0 items-center justify-center" aria-label={extras.sound ? "Mute sound" : "Enable sound"} title={extras.sound ? "Mute sound" : "Enable sound"}>
             {extras.sound ? <Volume2 size={20} /> : <VolumeX size={20} />}

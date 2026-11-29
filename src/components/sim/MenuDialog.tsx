@@ -89,23 +89,23 @@ export function MenuDialog({
     <div className="sim-overlay fixed inset-0 z-50 flex items-center justify-center p-3" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label="Menu" className="sim-menu-sheet sim-panel sim-root flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto p-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <span className="sim-text text-2xl">MENU</span>
+          <span className="sim-text text-2xl">Menu</span>
           <Button variant="sim" onClick={onClose} className="sim-box sim-text h-9 w-9 text-lg" aria-label="Close">
             ✕
           </Button>
         </div>
         <Link to="/tournament" onClick={() => { unlockAudio(); playSound("click"); onClose(); }} className="sim-btn-gold flex h-11 items-center justify-center text-base">
-          🏆 TOURNAMENT MODE
+          🏆 Tournament
         </Link>
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="sim" onClick={onMatchCentre} className="sim-box sim-text flex h-11 items-center justify-center gap-2 text-xs"><History size={16} /> MATCH CENTRE</Button>
-          <Button variant="sim" onClick={onSound} aria-pressed={sound} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs">{sound ? <Volume2 size={16}/> : <VolumeX size={16}/>} SOUND {sound ? "ON" : "OFF"}</Button>
-          <Button variant="sim" disabled={live} onClick={onSwap} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><ArrowLeftRight size={16}/> SWAP SIDES</Button>
-          <Button variant="sim" disabled={live} onClick={onBalanced} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Scale size={16}/> BALANCED RIVAL</Button>
-          <Button variant="sim" disabled={live} onClick={onInstant} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Zap size={16}/> INSTANT RESULT</Button>
-          <Button variant="sim" disabled={live} onClick={onSurprise} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Shuffle size={16}/> SURPRISE MATCH</Button>
-          <Button variant="sim" disabled={live} onClick={onExtraTime} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Timer size={16}/> EXTRA TIME: {extraTime ? "ON" : "OFF"}</Button>
-          <Link to="/league" onClick={() => { unlockAudio(); playSound("click"); onClose(); }} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 rounded text-xs"><Trophy size={16}/> LEAGUE & GROUPS</Link>
+          <Button variant="sim" onClick={onMatchCentre} className="sim-box sim-text flex h-11 items-center justify-center gap-2 text-xs"><History size={16} /> Match centre</Button>
+          <Button variant="sim" onClick={onSound} aria-pressed={sound} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs">{sound ? <Volume2 size={16}/> : <VolumeX size={16}/>} Sound {sound ? "ON" : "OFF"}</Button>
+          <Button variant="sim" disabled={live} onClick={onSwap} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><ArrowLeftRight size={16}/> Swap sides</Button>
+          <Button variant="sim" disabled={live} onClick={onBalanced} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Scale size={16}/> Balanced rival</Button>
+          <Button variant="sim" disabled={live} onClick={onInstant} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Zap size={16}/> Instant result</Button>
+          <Button variant="sim" disabled={live} onClick={onSurprise} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Shuffle size={16}/> Surprise match</Button>
+          <Button variant="sim" disabled={live} onClick={onExtraTime} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Timer size={16}/> Extra time: {extraTime ? "ON" : "OFF"}</Button>
+          <Link to="/league" onClick={() => { unlockAudio(); playSound("click"); onClose(); }} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 rounded text-xs"><Trophy size={16}/> League & groups</Link>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {(["account", "nations"] as const).map((t) => (
@@ -117,7 +117,7 @@ export function MenuDialog({
               }}
               className={`sim-text h-10 rounded ${tab === t ? "sim-box" : "sim-tab-off"}`}
             >
-              {t === "account" ? "ACCOUNT" : "MY NATIONS"}
+              {t === "account" ? "Account" : "My nations"}
             </Button>
           ))}
         </div>
@@ -130,7 +130,7 @@ export function MenuDialog({
                 {rows.length} custom nation{rows.length === 1 ? "" : "s"}
               </p>
               <Button variant="sim" onClick={() => supabase.auth.signOut()} className="sim-btn-back sim-text h-11 rounded">
-                SIGN OUT
+                Sign out
               </Button>
             </div>
           ) : (
@@ -138,10 +138,10 @@ export function MenuDialog({
               <input className={input} placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               <input className={input} placeholder="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
               <Button variant="sim" disabled={busy} onClick={auth} className="sim-btn-start sim-text h-11">
-                {mode === "in" ? "SIGN IN" : "CREATE ACCOUNT"}
+                {mode === "in" ? "Sign in" : "Create account"}
               </Button>
               <Button variant="sim" onClick={google} className="sim-btn-back sim-text h-11 rounded">
-                CONTINUE WITH GOOGLE
+                Continue with Google
               </Button>
               <Button variant="sim" onClick={() => setMode(mode === "in" ? "up" : "in")} className="sim-text text-sm underline">
                 {mode === "in" ? "No account? Create one" : "Have an account? Sign in"}
@@ -179,7 +179,7 @@ export function MenuDialog({
                 .map((r) => (
                   <div key={r.id} className="flex items-center gap-3">
                     <Flag src={r.flag_url} alt={`${r.name} flag`} className="h-8 w-12 " />
-                    <span className="sim-text min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]">{r.name.toUpperCase()}</span>
+                    <span className="sim-text min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]">{r.name}</span>
                     <Button variant="sim" onClick={() => del(r.id)} className="sim-text text-sm opacity-80" aria-label={`Delete ${r.name}`}>
                       ✕
                     </Button>

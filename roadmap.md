@@ -1,7 +1,7 @@
 # Roadmap
-- [ ] Prioritize refined click/goal sounds and verify playback and mute
-- [ ] Replace stretched flags with proportion-preserving rounded images across all views
-- [ ] Rework every screen in white/green Liquid Glass, native Apple typography and reference-style dock; verify mobile/desktop flows
+- [ ] Confirm subjective click/goal sound quality — requires listening feedback; existing audio unchanged in this visual update
+- [x] Fix intrinsic flag dimensions and visible rounding; refine Apple-style controls and verify phone/desktop views
+- [x] Rework screens in white/green Liquid Glass with native Apple typography and dock; checked phone/desktop navigation, menu, selection and instant replay
 - [x] Fill mobile screens without white edges in single-match and tournament views; preserved the polygon background and checked phone/desktop sizes
 - [x] Add 17 more photo-verified sharp originals (111 total); verify Akita/Hokkaido selection and match rendering on desktop and phone
 - [x] Add 16 further photo-verified originals (127 total), rejecting mismatched candidates; verify each in-game on desktop and phone
@@ -24,5 +24,5 @@
 - [x] Add saved match history, head-to-head rivalry and streaks (history rule tests pass)
 - [x] Add swap sides, balanced opponent, history rematches and result export
 - [x] Add optional match sounds and stronger goal/VAR feedback
-- [ ] Verify remaining menu flows and audible playback — not covered by the flag-quality check
+- [ ] Confirm audible playback quality — requires listening feedback; menu navigation and instant-result replay verified
 - [x] Show whole flags (no crop); don't round non-rectangular flags (Nepal, Ohio)

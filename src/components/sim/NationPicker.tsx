@@ -121,7 +121,7 @@ export function NationPicker(props: Props) {
                   <span className="min-w-0 flex-1">
                     <span className="sim-text block text-sm leading-tight [overflow-wrap:anywhere]">
                       {props.multi && (sel ? "✓ " : "")}
-                      {n.name.toUpperCase()}
+                      {n.name}
                       {n.custom && <span className="ml-2 text-[10px] opacity-70">CUSTOM</span>}
                     </span>
                     <span className="sim-text mt-1 block text-[10px] opacity-70">
