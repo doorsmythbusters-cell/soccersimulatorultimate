@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Add glide-to-select dock and richer Liquid Glass finish; verify touch, mouse, cancellation and keyboard
 - [ ] Confirm subjective click/goal sound quality — requires listening feedback; existing audio unchanged in this visual update
 - [x] Fix intrinsic flag dimensions and visible rounding; refine Apple-style controls and verify phone/desktop views
 - [x] Rework screens in white/green Liquid Glass with native Apple typography and dock; checked phone/desktop navigation, menu, selection and instant replay

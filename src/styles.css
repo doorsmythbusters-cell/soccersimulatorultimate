@@ -185,6 +185,10 @@
   --sim-flag-shadow: 0 3px 8px color-mix(in oklch, var(--sim-ink) 10%, transparent);
   --sim-primary-glass: linear-gradient(160deg, oklch(64% 0.17 150), var(--sim-start));
   --sim-overlay: color-mix(in oklch, var(--sim-ink) 16%, transparent);
+  --sim-dock-glass: linear-gradient(155deg, color-mix(in oklch, var(--sim-paper) 82%, transparent), color-mix(in oklch, var(--sim-paper) 42%, transparent) 55%, color-mix(in oklch, var(--sim-paper) 68%, transparent));
+  --sim-dock-lens: linear-gradient(150deg, color-mix(in oklch, var(--sim-paper) 85%, transparent), color-mix(in oklch, var(--sim-back) 62%, transparent) 60%, color-mix(in oklch, var(--sim-paper) 72%, transparent));
+  --sim-dock-shadow: inset 0 1px 1px var(--sim-paper), inset 0 -1px 2px var(--sim-line), 0 12px 32px color-mix(in oklch, var(--sim-ink) 12%, transparent);
+  --sim-lens-shadow: inset 0 1px 2px var(--sim-paper), inset 0 -1px 2px color-mix(in oklch, var(--sim-start) 12%, transparent), 0 3px 12px color-mix(in oklch, var(--sim-ink) 8%, transparent);
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
 }
 html, body { min-height: 100%; background: var(--background); color: var(--foreground); color-scheme: light; overscroll-behavior-y: none; font-family: var(--font-sans); }
@@ -248,12 +252,18 @@ input.sim-select { background: var(--sim-glass); border-color: var(--sim-line); 
 .sim-feed-event.sim-gold-text { background: var(--accent); }
 .sim-dice svg { animation: sim-dice-roll 350ms ease; }
 .sim-dock-wrap { position: fixed; z-index: 40; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: min(calc(100% - 24px), 620px); display: flex; align-items: center; gap: 10px; }
-.sim-dock, .sim-dock-search { background: var(--sim-glass); border: 1px solid var(--sim-glass-edge); box-shadow: inset 0 1px 2px var(--sim-paper), inset 0 -1px 2px var(--sim-line), var(--sim-shadow); backdrop-filter: blur(30px) saturate(180%); }
-.sim-dock { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 5px; border-radius: 999px; min-width: 0; }
+.sim-dock, .sim-dock-search { background: var(--sim-dock-glass); border: 1px solid var(--sim-glass-edge); box-shadow: var(--sim-dock-shadow); backdrop-filter: blur(26px) saturate(185%); }
+.sim-dock { position: relative; isolation: isolate; flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 5px; border-radius: 999px; min-width: 0; touch-action: none; user-select: none; }
+.sim-dock-lens { position: absolute; z-index: -1; inset: 5px auto 5px 5px; width: calc((100% - 10px) / 4); border-radius: 999px; border: 1px solid var(--sim-glass-edge); background: var(--sim-dock-lens); box-shadow: var(--sim-lens-shadow); backdrop-filter: blur(8px) saturate(160%); transform: translateX(calc(var(--dock-position) * 100%)); transition: transform 380ms cubic-bezier(.22, 1, .36, 1), scale 220ms ease; pointer-events: none; }
+.sim-dock[data-gliding="true"] .sim-dock-lens { scale: 1.06 1.04; transition: transform 60ms linear, scale 220ms ease; }
+.sim-dock .sim-dock-item { touch-action: none; transition: color 160ms ease; }
+.sim-dock .sim-dock-item:hover, .sim-dock .sim-dock-item:active { transform: none; filter: none; box-shadow: none; }
+.sim-dock-item svg { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
+.sim-dock[data-gliding="true"] .sim-dock-item[data-active="true"] svg { transform: translateY(-2px) scale(1.12); }
 .sim-dock-wrap::before { content: ""; position: absolute; inset: -16px -12px; z-index: -1; pointer-events: none; background: linear-gradient(transparent, var(--background)); }
 .sim-dock-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; height: 60px; border-radius: 999px; color: var(--muted-foreground); font-size: 10px; font-weight: 650; text-decoration: none; }
 .sim-dock-item svg { width: 22px; height: 22px; stroke-width: 1.8; }
-.sim-dock-item[data-active="true"] { background: var(--sim-glass-green); color: var(--sim-start); box-shadow: inset 0 1px 3px var(--sim-glass-edge); }
+.sim-dock-item[data-active="true"] { color: var(--sim-start); }
 .sim-dock-search { display: grid; place-items: center; width: 60px; height: 60px; flex-shrink: 0; border-radius: 50%; color: var(--sim-start); }
 .sim-dock-search svg { width: 25px; height: 25px; stroke-width: 2; }
 .sim-menu-sheet { border-radius: 32px; }
