@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { NATIONS, sortByName, type Nation } from "./nations";
 import { parseRecords, RECORDS_KEY, type Records } from "./engine";
+import { uniqueNations } from "./nation-roster";
 
 export type CustomRow = {
   id: string;
@@ -45,7 +46,7 @@ export function useCustomNations() {
     if (user) reload();
     else setRows([]);
   }, [user]);
-  const all = sortByName([...NATIONS, ...rows.map(rowToNation)]);
+  const all = sortByName(uniqueNations([...NATIONS, ...rows.map(rowToNation)]));
   return { user, rows, reload, all };
 }
 
