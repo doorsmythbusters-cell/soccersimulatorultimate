@@ -1,6 +1,6 @@
 import { Flag } from "@/components/sim/Flag";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -10,6 +10,9 @@ import { addCustomNation } from "@/lib/nations.functions";
 import type { CustomRow } from "@/lib/sim-store";
 import { ArrowLeftRight, Scale, History, Zap, Shuffle, Timer, Trophy, Volume2, VolumeX } from "lucide-react";
 import { playSound, unlockAudio } from "@/lib/sim-audio";
+import { SubdivisionImport } from "./SubdivisionImport";
+import { NATIONS } from "@/lib/nations";
+import { uniqueImportNames } from "@/lib/subdivisions";
 
 export function MenuDialog({
   open,
@@ -36,6 +39,8 @@ export function MenuDialog({
   const [progress, setProgress] = useState("");
   const [name, setName] = useState("");
   const [flagUrl, setFlagUrl] = useState("");
+  const stopImport = useRef(false);
+  const importing = useRef(false);
   const add = useServerFn(addCustomNation);
   if (!open) return null;
 
@@ -54,30 +59,38 @@ export function MenuDialog({
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (r.error) setMsg(String(r.error.message ?? r.error));
   };
-  const addNation = async () => {
-    const names = name.split(",").map((s) => s.trim()).filter(Boolean);
+  const addNation = async (requestedNames?: readonly string[]) => {
+    if (importing.current) return;
+    const names = uniqueImportNames(requestedNames ?? name.split(","));
     if (!names.length) return;
-    const flags = flagUrl.split(",").map((s) => s.trim()).filter(Boolean);
+    const flags = requestedNames ? [] : flagUrl.split(",").map((s) => s.trim());
+    importing.current = true;
+    stopImport.current = false;
     setBusy(true);
     setMsg("");
-    const failed: string[] = [];
+    let completed = 0;
     for (let i = 0; i < names.length; i++) {
-      setProgress(names.length > 1 ? `${i + 1}/${names.length}: ${names[i]}` : "");
+      if (stopImport.current) break;
+      setProgress(`${i + 1}/${names.length}: ${names[i]}`);
       try {
         const nationName = names[i];
         if (!nationName) continue;
         const ownFlag = flags[i];
         await add({ data: { name: nationName, ...(ownFlag ? { flagUrl: ownFlag } : {}) } });
         reload();
+        completed++;
       } catch (e) {
-        failed.push(`${names[i]} — ${e instanceof Error ? e.message : "Failed"}`);
+        setMsg(`${names[i]} — ${e instanceof Error ? e.message : "Failed"}. Import paused; remaining names are kept below.`);
+        break;
       }
     }
     setProgress("");
     setBusy(false);
-    setName("");
-    setFlagUrl("");
-    if (failed.length) setMsg(failed.join(" · "));
+    importing.current = false;
+    setName(names.slice(completed).join(", "));
+    setFlagUrl(flags.slice(completed).join(", "));
+    if (completed === names.length) setMsg(`Added ${completed} nation${completed === 1 ? "" : "s"}.`);
+    else if (stopImport.current) setMsg(`Stopped after ${completed} additions. ${names.length - completed} names remain below.`);
   };
   const del = async (id: string) => {
     await supabase.from("custom_nations").delete().eq("id", id);
@@ -152,24 +165,28 @@ export function MenuDialog({
         {tab === "nations" &&
           (user ? (
             <div className="flex flex-col gap-3">
+              <SubdivisionImport existing={[...NATIONS.map((nation) => nation.name), ...rows.map((row) => row.name)]} busy={busy} onImport={(names) => { void addNation(names); }} onStop={() => { stopImport.current = true; }} />
               <p className="sim-text text-xs opacity-80">
                 My nations
               </p>
-              <input
+              <textarea
+                aria-label="Nation names"
+                disabled={busy}
                 className={input}
                 placeholder="e.g. Little Saint James, Sealand"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && addNation()}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void addNation(); } }}
               />
               <div className="flex gap-2">
                 <input
                   className={`${input} text-sm`}
+                  disabled={busy}
                   placeholder="Own flag links, comma-separated (optional)"
                   value={flagUrl}
                   onChange={(e) => setFlagUrl(e.target.value)}
                 />
-                <Button variant="sim" disabled={busy} onClick={addNation} className="sim-btn-start sim-text h-11 shrink-0 px-4">
+                <Button variant="sim" disabled={busy || !name.trim()} onClick={() => { void addNation(); }} className="sim-btn-start sim-text h-11 shrink-0 px-4">
                   {busy ? "…" : "ADD"}
                 </Button>
               </div>
@@ -180,7 +197,7 @@ export function MenuDialog({
                   <div key={r.id} className="flex items-center gap-3">
                     <Flag src={r.flag_url} alt={`${r.name} flag`} className="h-8 w-12 " />
                     <span className="sim-text min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]">{r.name}</span>
-                    <Button variant="sim" onClick={() => del(r.id)} className="sim-text text-sm opacity-80" aria-label={`Delete ${r.name}`}>
+                    <Button variant="sim" disabled={busy} onClick={() => del(r.id)} className="sim-text text-sm opacity-80" aria-label={`Delete ${r.name}`}>
                       ✕
                     </Button>
                   </div>

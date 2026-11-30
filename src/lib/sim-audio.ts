@@ -25,9 +25,9 @@ export function playSound(kind: "click" | "goal") {
     const time = ctx.currentTime + offset;
     oscillator.type = "sine";
     oscillator.frequency.setValueAtTime(frequency, time);
-    if (kind === "click") oscillator.frequency.exponentialRampToValueAtTime(frequency * .65, time + duration);
+    if (kind === "click") oscillator.frequency.exponentialRampToValueAtTime(frequency * .56, time + duration);
     gain.gain.setValueAtTime(0, time);
-    gain.gain.linearRampToValueAtTime(level, time + (overtone ? .003 : .006));
+    gain.gain.linearRampToValueAtTime(level, time + (overtone ? .002 : kind === "click" ? .004 : .012));
     gain.gain.exponentialRampToValueAtTime(.0001, time + duration);
     oscillator.connect(gain);
     gain.connect(ctx.destination);
@@ -36,14 +36,14 @@ export function playSound(kind: "click" | "goal") {
     oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
   };
   if (kind === "click") {
-    // A short low body plus a delicate glass tap, rather than an electronic beep.
-    tone(280, 0, .055, .045);
-    tone(1680, 0, .028, .009, true);
+    // Quiet, rounded tactile pop with a tiny glass overtone; no harsh beep.
+    tone(420, 0, .034, .028);
+    tone(1260, 0, .014, .003, true);
     return;
   }
-  // An original rising major triad with soft bell overtones and a lingering tail.
-  for (const [index, frequency] of [659.25, 830.61, 987.77].entries()) {
-    tone(frequency, index * .085, .85, .036);
-    tone(frequency * 2, index * .085, .38, .008, true);
+  // Original, restrained C-major completion chime with a softer attack and decay.
+  for (const [index, frequency] of [783.99, 1046.5, 1318.51].entries()) {
+    tone(frequency, index * .105, .6 + index * .175, .027 - index * .0035);
+    tone(frequency * 2, index * .105, .24, .0025, true);
   }
 }

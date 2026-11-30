@@ -21,3 +21,4 @@
 - All simulator pages use the shared GlassDock for consistent navigation; homepage hash actions open menu/search when arriving from another mode.
 - Dock pointer gestures preview a shared fractional-position glass lens and navigate only on release; normal links retain keyboard activation, and cancellation restores the current view.
 - Combined nation rosters use the pure uniqueNations helper to collapse normalized name or ID duplicates, preferring the first built-in entry without deleting saved rows or historical IDs.
+- Continent import choices use a bundled ISO 3166-2 catalog (pycountry, country grouping from mledoze/countries); Antarctica uses explicitly labeled claim/unclaimed sectors because it has no ISO administrative subdivisions. Imports reuse authenticated nation creation sequentially and pause on errors to avoid repeated AI charges.
