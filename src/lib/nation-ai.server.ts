@@ -49,8 +49,7 @@ function relevantTo(title: string, names: string[]) {
 async function commonsSearch(q: string, names: string[]): Promise<string | null> {
   const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=10&srsearch=${encodeURIComponent(q)}`;
   const r = await fetch(u, { headers: { "User-Agent": "MatchdaySim/1.0" } });
-  if (!r.ok) return null;
-  const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) => /flag/i.test(t) && !/map|locator|cartograph/i.test(t) && /\.(svg|png|jpe?g)$/i.test(t) && relevantTo(t, names));
+    const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) => /flag/i.test(t) && !/map|locator|cartograph/i.test(t) && /\.(svg|png|jpe?g)$/i.test(t) && relevantTo(t, names));
   const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) => /flag/i.test(t) && /\.(svg|png|jpe?g)$/i.test(t) && relevantTo(t, names));
   for (const h of hits.slice(0, 3)) {
     const url = await commonsUrl(h);
