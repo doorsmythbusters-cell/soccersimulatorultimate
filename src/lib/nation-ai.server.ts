@@ -12,14 +12,13 @@ const schema = z.object({
   searchTerms: z.array(z.string()),
 });
 
-// World Football Elo data
 const ELO_URL = "https://www.eloratings.net/World.tsv";
 const TEAMS_URL = "https://www.eloratings.net/en.teams.tsv";
 
 let eloCache: Promise<Map<string, number>> | null = null;
 
 function normalizeName(value: string): string {
-  let name = value
+  const name = value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -42,13 +41,11 @@ function normalizeName(value: string): string {
     "dr congo": "congo dr",
     "drc": "congo dr",
     "democratic republic of the congo": "congo dr",
-    "curacao": "curacao",
     "bosnia and herzegovina": "bosnia herzegovina",
     "uae": "united arab emirates",
-    "u a e": "united arab emirates",
-    "vietnam": "vietnam",
-    "syria": "syria",
-    "laos": "laos",
+    "adelie land": "adelie land",
+    "terre adelie": "adelie land",
+    "adélie land": "adelie land",
   };
 
   return aliases[name] ?? name;
@@ -57,22 +54,12 @@ function normalizeName(value: string): string {
 async function loadEloRatings(): Promise<Map<string, number>> {
   try {
     const [ratingsResponse, teamsResponse] = await Promise.all([
-      fetch(ELO_URL, {
-        headers: {
-          "User-Agent": "SoccerSimulatorUltimate/1.0",
-          Accept: "text/tab-separated-values,text/plain",
-        },
-      }),
-      fetch(TEAMS_URL, {
-        headers: {
-          "User-Agent": "SoccerSimulatorUltimate/1.0",
-          Accept: "text/tab-separated-values,text/plain",
-        },
-      }),
+      fetch(ELO_URL),
+      fetch(TEAMS_URL),
     ]);
 
     if (!ratingsResponse.ok || !teamsResponse.ok) {
-      throw new Error("Could not download football Elo data.");
+      throw new Error("Could not download Elo data.");
     }
 
     const [ratingsText, teamsText] = await Promise.all([
@@ -80,7 +67,6 @@ async function loadEloRatings(): Promise<Map<string, number>> {
       teamsResponse.text(),
     ]);
 
-    // Convert country codes into full country names.
     const teamNames = new Map<string, string>();
 
     for (const line of teamsText.split(/\r?\n/)) {
@@ -106,9 +92,6 @@ async function loadEloRatings(): Promise<Map<string, number>> {
 
     const ratings = new Map<string, number>();
 
-    // World.tsv:
-    // Column 2 = team code
-    // Column 3 = Elo rating
     for (const line of ratingsText.split(/\r?\n/)) {
       const fields = line.split("\t");
 
@@ -121,14 +104,14 @@ async function loadEloRatings(): Promise<Map<string, number>> {
 
       const countryName = teamNames.get(code);
 
-      if (!countryName) continue;
-
-      ratings.set(normalizeName(countryName), elo);
+      if (countryName) {
+        ratings.set(normalizeName(countryName), elo);
+      }
     }
 
     return ratings;
   } catch (error) {
-    console.error("Elo ratings unavailable:", error);
+    console.error("Elo data unavailable:", error);
     return new Map();
   }
 }
@@ -140,7 +123,6 @@ async function getEloRatings(): Promise<Map<string, number>> {
 
   const ratings = await eloCache;
 
-  // Retry on the next request if the download failed.
   if (ratings.size === 0) {
     eloCache = null;
   }
@@ -167,8 +149,6 @@ async function generateStats(name: string) {
   const ratings = await getEloRatings();
   const elo = ratings.get(normalized);
 
-  // Small deterministic fallback for custom nations
-  // or teams not included in the Elo database.
   if (elo === undefined) {
     const hash = hashName(normalized);
     const base = 55 + (hash % 7);
@@ -180,53 +160,49 @@ async function generateStats(name: string) {
     };
   }
 
-  // Convert Elo into a 0-100 strength estimate.
   const strength = clamp(
     25 + ((elo - 1000) / 1200) * 72
   );
 
   const hash = hashName(normalized);
 
-  // Attack and defense remain close to overall strength.
-  // Small differences prevent every team having identical stats.
-  const attackDifference = (hash % 5) - 2;
-  const defenseDifference = (Math.floor(hash / 7) % 5) - 2;
-
   return {
-    attack: clamp(strength + attackDifference),
-    defense: clamp(strength + defenseDifference),
+    attack: clamp(strength + ((hash % 5) - 2)),
+    defense: clamp(
+      strength + (((Math.floor(hash / 7)) % 5) - 2)
+    ),
     form: 70,
   };
 }
 
-async function commonsUrl(title: string): Promise<string | null> {
-  const t = title.replace(/^File:/i, "").trim();
-  if (!t) return null;
-
-  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=320&redirects=1&titles=${encodeURIComponent("File:" + t)}`;
-
-  const r = await fetch(u, {
-    headers: { "User-Agent": "MatchdaySim/1.0" },
-  });
-
-  if (!r.ok) return null;
-
-  const j = await r.json() as {
-    query?: {
-      pages?: Record<string, {
-        missing?: string;
-        imageinfo?: { thumburl?: string; url?: string }[];
-      }>;
-    };
-  };
-
-  const page = Object.values(j.query?.pages ?? {})[0];
-
-  if (!page || "missing" in page) return null;
-
-  return page.imageinfo?.[0]?.thumburl ??
-    page.imageinfo?.[0]?.url ?? null;
-}
+// Additional names for places with alternate or historical flags.
+const FLAG_ALIASES: Record<string, string[]> = {
+  "adelie land": [
+    "Terre Adélie",
+    "Adelie Land",
+    "French Antarctic Territory",
+  ],
+  "antarctica": [
+    "Antarctic flag",
+    "Flag of Antarctica",
+  ],
+  "british antarctic territory": [
+    "British Antarctic Territory",
+    "BAT flag",
+  ],
+  "greenland": [
+    "Kalaallit Nunaat",
+    "Greenland flag",
+  ],
+  "hong kong": [
+    "Hong Kong regional flag",
+    "Hong Kong colonial flag",
+  ],
+  "tibet": [
+    "Tibetan flag",
+    "Flag of Tibet",
+  ],
+};
 
 const GENERIC = new Set([
   "the", "of", "and", "island", "islands",
@@ -253,33 +229,116 @@ function relevantTo(title: string, names: string[]) {
   });
 }
 
+async function commonsUrl(title: string): Promise<string | null> {
+  const t = title.replace(/^File:/i, "").trim();
+  if (!t) return null;
+
+  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=320&redirects=1&titles=${encodeURIComponent("File:" + t)}`;
+
+  try {
+    const r = await fetch(u, {
+      headers: { "User-Agent": "MatchdaySim/1.0" },
+    });
+
+    if (!r.ok) return null;
+
+    const j = await r.json() as {
+      query?: {
+        pages?: Record<string, {
+          missing?: string;
+          imageinfo?: { thumburl?: string; url?: string }[];
+        }>;
+      };
+    };
+
+    const page = Object.values(j.query?.pages ?? {})[0];
+
+    if (!page || "missing" in page) return null;
+
+    return page.imageinfo?.[0]?.thumburl ??
+      page.imageinfo?.[0]?.url ?? null;
+  } catch {
+    return null;
+  }
+}
+
 async function commonsSearch(
   q: string,
   names: string[]
 ): Promise<string | null> {
-  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=10&srsearch=${encodeURIComponent(q)}`;
+  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=20&srsearch=${encodeURIComponent(q)}`;
 
-  const r = await fetch(u, {
-    headers: { "User-Agent": "MatchdaySim/1.0" },
-  });
+  try {
+    const r = await fetch(u, {
+      headers: { "User-Agent": "MatchdaySim/1.0" },
+    });
 
-  if (!r.ok) return null;
+    if (!r.ok) return null;
 
-  const j = await r.json() as {
-    query?: { search?: { title: string }[] };
-  };
+    const j = await r.json() as {
+      query?: { search?: { title: string }[] };
+    };
 
-  const hits = (j.query?.search ?? [])
-    .map((h) => h.title)
-    .filter((t) =>
-      /flag/i.test(t) &&
-      !/map|locator|cartograph/i.test(t) &&
-      /\.(svg|png|jpe?g)$/i.test(t) &&
-      relevantTo(t, names)
-    );
+    const hits = (j.query?.search ?? [])
+      .map((h) => h.title)
+      .filter((t) =>
+        /flag|banner|ensign/i.test(t) &&
+        !/map|locator|cartograph/i.test(t) &&
+        /\.(svg|png|jpe?g)$/i.test(t) &&
+        relevantTo(t, names)
+      );
 
-  for (const h of hits.slice(0, 3)) {
-    const url = await commonsUrl(h);
+    for (const h of hits.slice(0, 8)) {
+      const url = await commonsUrl(h);
+      if (url) return url;
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function findFlag(
+  name: string,
+  ownFlagUrl?: string
+): Promise<string | null> {
+  if (ownFlagUrl) return ownFlagUrl;
+
+  const normalized = normalizeName(name);
+  const aliases = FLAG_ALIASES[normalized] ?? [];
+
+  const names = [name, ...aliases];
+
+  // Try exact common filenames first.
+  const exactFiles = [
+    `Flag of ${name}.svg`,
+    `Flag of ${name}.png`,
+    `Flag of ${name}.jpg`,
+    ...aliases.map((alias) => `Flag of ${alias}.svg`),
+    ...aliases.map((alias) => `Flag of ${alias}.png`),
+  ];
+
+  for (const file of exactFiles) {
+    const url = await commonsUrl(file);
+    if (url) return url;
+  }
+
+  // Search for standard, historical, alternate and regional flags.
+  const searchTerms = [
+    `${name} flag`,
+    `Flag of ${name}`,
+    `${name} historical flag`,
+    `${name} former flag`,
+    `${name} alternate flag`,
+    `${name} regional flag`,
+    `${name} territorial flag`,
+    ...aliases.map((alias) => `${alias} flag`),
+    ...aliases.map((alias) => `Flag of ${alias}`),
+  ];
+
+  for (const term of searchTerms) {
+    const url = await commonsSearch(term, names);
     if (url) return url;
   }
 
@@ -300,7 +359,6 @@ export async function identifyNation(
     throw new Error("Place name is too long.");
   }
 
-  // Generate ratings using public Elo data.
   const stats = await generateStats(clean);
 
   const info: z.infer<typeof schema> = {
@@ -319,33 +377,13 @@ export async function identifyNation(
     ],
   };
 
-  const names = [info.name, clean];
-  let flag: string | null = ownFlagUrl ?? null;
+  const flag = await findFlag(clean, ownFlagUrl);
 
-  if (!flag) {
-    for (const f of info.flagFiles) {
-      if (!relevantTo(f, names)) continue;
-
-      flag = await commonsUrl(f);
-      if (flag) break;
-    }
-  }
-
-  if (!flag) {
-    for (const q of info.searchTerms) {
-      flag = await commonsSearch(q, names);
-      if (flag) break;
-    }
-  }
-
-  if (!flag) {
-    throw new Error(`Couldn't find a flag for ${info.name}.`);
-  }
-
+  // A missing flag must not cancel nation creation.
   return {
     name: info.name.slice(0, 60),
     short: info.short,
-    flag_url: flag,
+    flag_url: flag ?? "",
     attack: clamp(info.attack),
     defense: clamp(info.defense),
     form: clamp(info.form),
