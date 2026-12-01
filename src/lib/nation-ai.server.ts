@@ -17,39 +17,78 @@ const TEAMS_URL = "https://www.eloratings.net/en.teams.tsv";
 
 let eloCache: Promise<Map<string, number>> | null = null;
 
-function normalizeName(value: string): string {
-  const name = value
-    .normalize("NFD")
+// Known alternative names and flag sources.
+// These are search hints, not automatic claims of sovereignty.
+const FLAG_ALIASES: Record<string, string[]> = {
+  "adelie land": [
+    "Terre Adelie",
+    "French Southern and Antarctic Lands",
+    "TAAF",
+  ],
+  "chilean antarctic territory": [
+    "Territorio Chileno Antartico",
+    "Magallanes y la Antartica Chilena",
+    "Chile",
+  ],
+  "argentine antarctic territory": [
+    "Argentine Antarctica",
+    "Antartida Argentina",
+    "Tierra del Fuego Argentina",
+    "Argentina",
+  ],
+  "marie byrd land": [
+    "Marie Byrd Land",
+    "Antarctica",
+  ],
+  "australian antarctic territory": [
+    "Australian Antarctic Territory",
+    "Australia",
+  ],
+  "british antarctic territory": [
+    "British Antarctic Territory",
+    "British Antarctic flag",
+    "United Kingdom",
+  ],
+  "ross dependency": [
+    "Ross Dependency",
+    "New Zealand",
+  ],
+  "queen maud land": [
+    "Dronning Maud Land",
+    "Norway",
+  ],
+  "antarctica": [
+    "Antarctic flag",
+    "Flag of Antarctica",
+  ],
+};
+
+const normalizeName = (value: string): string =>
+  value.normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/&/g, "and")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
-  const aliases: Record<string, string> = {
-    "usa": "united states",
-    "us": "united states",
-    "america": "united states",
-    "iran": "ir iran",
-    "south korea": "korea republic",
-    "republic of korea": "korea republic",
-    "north korea": "korea dpr",
-    "ivory coast": "cote d ivoire",
-    "czechia": "czech republic",
-    "turkiye": "turkey",
-    "cape verde": "cabo verde",
-    "dr congo": "congo dr",
-    "drc": "congo dr",
-    "democratic republic of the congo": "congo dr",
-    "bosnia and herzegovina": "bosnia herzegovina",
-    "uae": "united arab emirates",
-    "adelie land": "adelie land",
-    "terre adelie": "adelie land",
-    "adélie land": "adelie land",
-  };
-
-  return aliases[name] ?? name;
-}
+const ALIASES: Record<string, string> = {
+  "usa": "united states",
+  "us": "united states",
+  "america": "united states",
+  "iran": "ir iran",
+  "south korea": "korea republic",
+  "republic of korea": "korea republic",
+  "north korea": "korea dpr",
+  "ivory coast": "cote d ivoire",
+  "czechia": "czech republic",
+  "turkiye": "turkey",
+  "cape verde": "cabo verde",
+  "dr congo": "congo dr",
+  "drc": "congo dr",
+  "democratic republic of the congo": "congo dr",
+  "bosnia and herzegovina": "bosnia herzegovina",
+  "uae": "united arab emirates",
+};
 
 async function loadEloRatings(): Promise<Map<string, number>> {
   try {
@@ -71,18 +110,12 @@ async function loadEloRatings(): Promise<Map<string, number>> {
 
     for (const line of teamsText.split(/\r?\n/)) {
       const fields = line.split("\t").map((v) => v.trim());
-
-      const codeIndex = fields.findIndex((v) =>
-        /^[A-Z]{2}$/.test(v)
-      );
+      const codeIndex = fields.findIndex((v) => /^[A-Z]{2}$/.test(v));
 
       if (codeIndex === -1) continue;
 
       const countryName = fields.find(
-        (v, i) =>
-          i !== codeIndex &&
-          /[a-z]/i.test(v) &&
-          !/^[A-Z]{2}$/.test(v)
+        (v, i) => i !== codeIndex && /[a-z]/i.test(v)
       );
 
       if (countryName) {
@@ -94,17 +127,13 @@ async function loadEloRatings(): Promise<Map<string, number>> {
 
     for (const line of ratingsText.split(/\r?\n/)) {
       const fields = line.split("\t");
-
       if (fields.length < 4) continue;
 
       const code = fields[2]?.trim();
       const elo = Number(fields[3]);
-
-      if (!code || !Number.isFinite(elo)) continue;
-
       const countryName = teamNames.get(code);
 
-      if (countryName) {
+      if (countryName && Number.isFinite(elo)) {
         ratings.set(normalizeName(countryName), elo);
       }
     }
@@ -117,132 +146,92 @@ async function loadEloRatings(): Promise<Map<string, number>> {
 }
 
 async function getEloRatings(): Promise<Map<string, number>> {
-  if (!eloCache) {
-    eloCache = loadEloRatings();
-  }
+  if (!eloCache) eloCache = loadEloRatings();
 
   const ratings = await eloCache;
 
-  if (ratings.size === 0) {
-    eloCache = null;
-  }
+  if (ratings.size === 0) eloCache = null;
 
   return ratings;
-}
-
-function hashName(name: string): number {
-  let hash = 0;
-
-  for (const char of name) {
-    hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  }
-
-  return hash;
 }
 
 function clamp(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
+function hashName(name: string): number {
+  let hash = 0;
+  for (const char of name) {
+    hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  }
+  return hash;
+}
+
 async function generateStats(name: string) {
   const normalized = normalizeName(name);
-  const ratings = await getEloRatings();
-  const elo = ratings.get(normalized);
+  const elo = (await getEloRatings()).get(
+    ALIASES[normalized] ?? normalized
+  );
 
   if (elo === undefined) {
     const hash = hashName(normalized);
     const base = 55 + (hash % 7);
 
     return {
-      attack: clamp(base + ((hash % 5) - 2)),
-      defense: clamp(base + (((Math.floor(hash / 7)) % 5) - 2)),
+      attack: clamp(base + (hash % 5) - 2),
+      defense: clamp(base + (Math.floor(hash / 7) % 5) - 2),
       form: 70,
     };
   }
 
-  const strength = clamp(
-    25 + ((elo - 1000) / 1200) * 72
-  );
-
+  const strength = clamp(25 + ((elo - 1000) / 1200) * 72);
   const hash = hashName(normalized);
 
   return {
-    attack: clamp(strength + ((hash % 5) - 2)),
-    defense: clamp(
-      strength + (((Math.floor(hash / 7)) % 5) - 2)
-    ),
+    attack: clamp(strength + (hash % 5) - 2),
+    defense: clamp(strength + (Math.floor(hash / 7) % 5) - 2),
     form: 70,
   };
 }
-
-// Additional names for places with alternate or historical flags.
-const FLAG_ALIASES: Record<string, string[]> = {
-  "adelie land": [
-    "Terre Adélie",
-    "Adelie Land",
-    "French Antarctic Territory",
-  ],
-  "antarctica": [
-    "Antarctic flag",
-    "Flag of Antarctica",
-  ],
-  "british antarctic territory": [
-    "British Antarctic Territory",
-    "BAT flag",
-  ],
-  "greenland": [
-    "Kalaallit Nunaat",
-    "Greenland flag",
-  ],
-  "hong kong": [
-    "Hong Kong regional flag",
-    "Hong Kong colonial flag",
-  ],
-  "tibet": [
-    "Tibetan flag",
-    "Flag of Tibet",
-  ],
-};
 
 const GENERIC = new Set([
   "the", "of", "and", "island", "islands",
   "flag", "republic", "svg", "png",
 ]);
 
-const tokens = (x: string) =>
-  x.normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\bst\b\.?/g, "saint")
-    .split(/[^a-z]+/)
+function tokens(value: string): string[] {
+  return normalizeName(value)
+    .split(" ")
     .filter((t) => t.length >= 3 && !GENERIC.has(t));
+}
 
-function relevantTo(title: string, names: string[]) {
-  const tt = new Set(tokens(title));
+// Require a meaningful name match.
+// Avoid matching a territory to an unrelated country's flag.
+function relevantTo(title: string, names: string[]): boolean {
+  const titleTokens = new Set(tokens(title));
 
-  return names.some((n) => {
-    const nt = tokens(n);
+  return names.some((name) => {
+    const nameTokens = tokens(name);
+    if (nameTokens.length === 0) return false;
 
-    return nt.length > 0 &&
-      nt.filter((t) => tt.has(t)).length >=
-        Math.ceil(nt.length * 0.6);
+    const matches = nameTokens.filter((t) => titleTokens.has(t)).length;
+
+    return matches >= Math.ceil(nameTokens.length * 0.6);
   });
 }
 
 async function commonsUrl(title: string): Promise<string | null> {
-  const t = title.replace(/^File:/i, "").trim();
-  if (!t) return null;
+  const clean = title.replace(/^File:/i, "").trim();
+  if (!clean) return null;
 
-  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=320&redirects=1&titles=${encodeURIComponent("File:" + t)}`;
+  const url =
+    `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=320&redirects=1&titles=${encodeURIComponent("File:" + clean)}`;
 
   try {
-    const r = await fetch(u, {
-      headers: { "User-Agent": "MatchdaySim/1.0" },
-    });
+    const response = await fetch(url);
+    if (!response.ok) return null;
 
-    if (!r.ok) return null;
-
-    const j = await r.json() as {
+    const data = await response.json() as {
       query?: {
         pages?: Record<string, {
           missing?: string;
@@ -251,7 +240,7 @@ async function commonsUrl(title: string): Promise<string | null> {
       };
     };
 
-    const page = Object.values(j.query?.pages ?? {})[0];
+    const page = Object.values(data.query?.pages ?? {})[0];
 
     if (!page || "missing" in page) return null;
 
@@ -263,34 +252,32 @@ async function commonsUrl(title: string): Promise<string | null> {
 }
 
 async function commonsSearch(
-  q: string,
+  query: string,
   names: string[]
 ): Promise<string | null> {
-  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=20&srsearch=${encodeURIComponent(q)}`;
+  const url =
+    `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=20&srsearch=${encodeURIComponent(query)}`;
 
   try {
-    const r = await fetch(u, {
-      headers: { "User-Agent": "MatchdaySim/1.0" },
-    });
+    const response = await fetch(url);
+    if (!response.ok) return null;
 
-    if (!r.ok) return null;
-
-    const j = await r.json() as {
+    const data = await response.json() as {
       query?: { search?: { title: string }[] };
     };
 
-    const hits = (j.query?.search ?? [])
-      .map((h) => h.title)
-      .filter((t) =>
-        /flag|banner|ensign/i.test(t) &&
-        !/map|locator|cartograph/i.test(t) &&
-        /\.(svg|png|jpe?g)$/i.test(t) &&
-        relevantTo(t, names)
+    const results = (data.query?.search ?? [])
+      .map((item) => item.title)
+      .filter((title) =>
+        /flag|banner|ensign/i.test(title) &&
+        !/map|locator|cartograph/i.test(title) &&
+        /\.(svg|png|jpe?g)$/i.test(title) &&
+        relevantTo(title, names)
       );
 
-    for (const h of hits.slice(0, 8)) {
-      const url = await commonsUrl(h);
-      if (url) return url;
+    for (const result of results.slice(0, 8)) {
+      const image = await commonsUrl(result);
+      if (image) return image;
     }
 
     return null;
@@ -308,38 +295,36 @@ async function findFlag(
   const normalized = normalizeName(name);
   const aliases = FLAG_ALIASES[normalized] ?? [];
 
-  const names = [name, ...aliases];
+  // Exact-name searches first.
+  const exactNames = [name, ...aliases];
 
-  // Try exact common filenames first.
-  const exactFiles = [
-    `Flag of ${name}.svg`,
-    `Flag of ${name}.png`,
-    `Flag of ${name}.jpg`,
-    ...aliases.map((alias) => `Flag of ${alias}.svg`),
-    ...aliases.map((alias) => `Flag of ${alias}.png`),
-  ];
+  for (const candidate of exactNames) {
+    for (const extension of ["svg", "png", "jpg"]) {
+      const image = await commonsUrl(
+        `Flag of ${candidate}.${extension}`
+      );
 
-  for (const file of exactFiles) {
-    const url = await commonsUrl(file);
-    if (url) return url;
+      if (image) return image;
+    }
   }
 
-  // Search for standard, historical, alternate and regional flags.
-  const searchTerms = [
-    `${name} flag`,
-    `Flag of ${name}`,
-    `${name} historical flag`,
-    `${name} former flag`,
-    `${name} alternate flag`,
-    `${name} regional flag`,
-    `${name} territorial flag`,
-    ...aliases.map((alias) => `${alias} flag`),
-    ...aliases.map((alias) => `Flag of ${alias}`),
-  ];
+  // Broader searches, with strict matching for each candidate.
+  for (const candidate of exactNames) {
+    const candidateNames = [candidate];
 
-  for (const term of searchTerms) {
-    const url = await commonsSearch(term, names);
-    if (url) return url;
+    const searches = [
+      `${candidate} flag`,
+      `Flag of ${candidate}`,
+      `${candidate} historical flag`,
+      `${candidate} regional flag`,
+      `${candidate} alternate flag`,
+      `${candidate} territorial flag`,
+    ];
+
+    for (const query of searches) {
+      const image = await commonsSearch(query, candidateNames);
+      if (image) return image;
+    }
   }
 
   return null;
@@ -367,19 +352,13 @@ export async function identifyNation(
       clean.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "NAT",
     iso2: null,
     ...stats,
-    flagFiles: [
-      `Flag of ${clean}.svg`,
-      `Flag of ${clean}.png`,
-    ],
-    searchTerms: [
-      `${clean} flag`,
-      `Flag of ${clean}`,
-    ],
+    flagFiles: [`Flag of ${clean}.svg`, `Flag of ${clean}.png`],
+    searchTerms: [`${clean} flag`, `Flag of ${clean}`],
   };
 
   const flag = await findFlag(clean, ownFlagUrl);
 
-  // A missing flag must not cancel nation creation.
+  // Never cancel creation because a flag is unavailable.
   return {
     name: info.name.slice(0, 60),
     short: info.short,
