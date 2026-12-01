@@ -93,7 +93,7 @@ export async function identifyNation(input: string, ownFlagUrl?: string) {
 
   // Unofficial / specific flags first (Commons), then ISO, then search.
   let flag: string | null = ownFlagUrl ?? null;
-  const names = [info.name, input];
+  if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names) && !/map|locator|cartograph/i.test(f))) if ((flag = await commonsUrl(f))) break;
   if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names))) if ((flag = await commonsUrl(f))) break;
   if (!flag) for (const q of info.searchTerms) if ((flag = await commonsSearch(q, names))) break;
   if (!flag && info.iso2 && (await flagcdnOk(info.iso2.toLowerCase()))) flag = `https://flagcdn.com/w320/${info.iso2.toLowerCase()}.png`;
