@@ -12,122 +12,190 @@ const schema = z.object({
   searchTerms: z.array(z.string()),
 });
 
-const statsSchema = z.object({
-  attack: z.number().min(0).max(100),
-  defense: z.number().min(0).max(100),
-  form: z.number().min(0).max(100),
-});
+// World Football Elo data
+const ELO_URL = "https://www.eloratings.net/World.tsv";
+const TEAMS_URL = "https://www.eloratings.net/en.teams.tsv";
 
-async function generateStats(name: string) {
-  const apiKey = process.env.GEMINI_API_KEY;
+let eloCache: Promise<Map<string, number>> | null = null;
 
-  if (!apiKey) {
-    throw new Error(
-      "Missing GEMINI_API_KEY. Add your Gemini API key to your server secrets."
-    );
-  }
+function normalizeName(value: string): string {
+  let name = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
-  const prompt = `
-You are a football national-team ratings analyst.
-
-Generate realistic ratings for the senior men's national football team of:
-${name}
-
-Use your football knowledge to estimate the team's general strength.
-
-Rating rules:
-- Attack: attacking quality, goalscoring ability and attacking talent.
-- Defense: defensive quality, organization and ability to prevent goals.
-- Form: estimated current competitive strength and consistency.
-- Every rating must be an integer from 0 to 100.
-- Elite international teams should generally receive higher ratings.
-- Developing national teams should receive lower ratings.
-- Do not give every team similar ratings.
-- Keep the three ratings independent.
-- Do not confuse similarly named countries.
-- If the input is not a real national team, estimate ratings appropriate to the described place.
-
-Return ONLY valid JSON in this exact format:
-{
-  "attack": 80,
-  "defense": 75,
-  "form": 78
-}
-`;
-
-  const response = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [{ text: prompt }],
-          },
-        ],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.2,
-          maxOutputTokens: 150,
-        },
-      }),
-    }
-  );
-
-  if (!response.ok) {
-    const errorText = await response.text();
-
-    if (response.status === 429) {
-      throw new Error(
-        "Gemini free-tier limit reached. Wait for your quota to reset and try again."
-      );
-    }
-
-    throw new Error(
-      `Gemini API error (${response.status}): ${errorText.slice(0, 400)}`
-    );
-  }
-
-  const result = await response.json() as {
-    candidates?: {
-      content?: {
-        parts?: { text?: string }[];
-      };
-    }[];
+  const aliases: Record<string, string> = {
+    "usa": "united states",
+    "us": "united states",
+    "america": "united states",
+    "iran": "ir iran",
+    "south korea": "korea republic",
+    "republic of korea": "korea republic",
+    "north korea": "korea dpr",
+    "ivory coast": "cote d ivoire",
+    "czechia": "czech republic",
+    "turkiye": "turkey",
+    "cape verde": "cabo verde",
+    "dr congo": "congo dr",
+    "drc": "congo dr",
+    "democratic republic of the congo": "congo dr",
+    "curacao": "curacao",
+    "bosnia and herzegovina": "bosnia herzegovina",
+    "uae": "united arab emirates",
+    "u a e": "united arab emirates",
+    "vietnam": "vietnam",
+    "syria": "syria",
+    "laos": "laos",
   };
 
-  const generatedText =
-    result.candidates?.[0]?.content?.parts
-      ?.map((part) => part.text ?? "")
-      .join("")
-      .trim();
+  return aliases[name] ?? name;
+}
 
-  if (!generatedText) {
-    throw new Error("Gemini returned an empty response.");
-  }
-
-  let parsed: unknown;
-
+async function loadEloRatings(): Promise<Map<string, number>> {
   try {
-    parsed = JSON.parse(generatedText);
-  } catch {
-    throw new Error("Gemini returned invalid JSON. Please try again.");
+    const [ratingsResponse, teamsResponse] = await Promise.all([
+      fetch(ELO_URL, {
+        headers: {
+          "User-Agent": "SoccerSimulatorUltimate/1.0",
+          Accept: "text/tab-separated-values,text/plain",
+        },
+      }),
+      fetch(TEAMS_URL, {
+        headers: {
+          "User-Agent": "SoccerSimulatorUltimate/1.0",
+          Accept: "text/tab-separated-values,text/plain",
+        },
+      }),
+    ]);
+
+    if (!ratingsResponse.ok || !teamsResponse.ok) {
+      throw new Error("Could not download football Elo data.");
+    }
+
+    const [ratingsText, teamsText] = await Promise.all([
+      ratingsResponse.text(),
+      teamsResponse.text(),
+    ]);
+
+    // Convert country codes into full country names.
+    const teamNames = new Map<string, string>();
+
+    for (const line of teamsText.split(/\r?\n/)) {
+      const fields = line.split("\t").map((v) => v.trim());
+
+      const codeIndex = fields.findIndex((v) =>
+        /^[A-Z]{2}$/.test(v)
+      );
+
+      if (codeIndex === -1) continue;
+
+      const countryName = fields.find(
+        (v, i) =>
+          i !== codeIndex &&
+          /[a-z]/i.test(v) &&
+          !/^[A-Z]{2}$/.test(v)
+      );
+
+      if (countryName) {
+        teamNames.set(fields[codeIndex], countryName);
+      }
+    }
+
+    const ratings = new Map<string, number>();
+
+    // World.tsv:
+    // Column 2 = team code
+    // Column 3 = Elo rating
+    for (const line of ratingsText.split(/\r?\n/)) {
+      const fields = line.split("\t");
+
+      if (fields.length < 4) continue;
+
+      const code = fields[2]?.trim();
+      const elo = Number(fields[3]);
+
+      if (!code || !Number.isFinite(elo)) continue;
+
+      const countryName = teamNames.get(code);
+
+      if (!countryName) continue;
+
+      ratings.set(normalizeName(countryName), elo);
+    }
+
+    return ratings;
+  } catch (error) {
+    console.error("Elo ratings unavailable:", error);
+    return new Map();
+  }
+}
+
+async function getEloRatings(): Promise<Map<string, number>> {
+  if (!eloCache) {
+    eloCache = loadEloRatings();
   }
 
-  const validated = statsSchema.safeParse(parsed);
+  const ratings = await eloCache;
 
-  if (!validated.success) {
-    throw new Error("Gemini returned invalid football ratings.");
+  // Retry on the next request if the download failed.
+  if (ratings.size === 0) {
+    eloCache = null;
   }
+
+  return ratings;
+}
+
+function hashName(name: string): number {
+  let hash = 0;
+
+  for (const char of name) {
+    hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  }
+
+  return hash;
+}
+
+function clamp(value: number): number {
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+async function generateStats(name: string) {
+  const normalized = normalizeName(name);
+  const ratings = await getEloRatings();
+  const elo = ratings.get(normalized);
+
+  // Small deterministic fallback for custom nations
+  // or teams not included in the Elo database.
+  if (elo === undefined) {
+    const hash = hashName(normalized);
+    const base = 55 + (hash % 7);
+
+    return {
+      attack: clamp(base + ((hash % 5) - 2)),
+      defense: clamp(base + (((Math.floor(hash / 7)) % 5) - 2)),
+      form: 70,
+    };
+  }
+
+  // Convert Elo into a 0-100 strength estimate.
+  const strength = clamp(
+    25 + ((elo - 1000) / 1200) * 72
+  );
+
+  const hash = hashName(normalized);
+
+  // Attack and defense remain close to overall strength.
+  // Small differences prevent every team having identical stats.
+  const attackDifference = (hash % 5) - 2;
+  const defenseDifference = (Math.floor(hash / 7) % 5) - 2;
 
   return {
-    attack: Math.round(validated.data.attack),
-    defense: Math.round(validated.data.defense),
-    form: Math.round(validated.data.form),
+    attack: clamp(strength + attackDifference),
+    defense: clamp(strength + defenseDifference),
+    form: 70,
   };
 }
 
@@ -232,7 +300,7 @@ export async function identifyNation(
     throw new Error("Place name is too long.");
   }
 
-  // Generate football ratings using Gemini.
+  // Generate ratings using public Elo data.
   const stats = await generateStats(clean);
 
   const info: z.infer<typeof schema> = {
@@ -273,9 +341,6 @@ export async function identifyNation(
   if (!flag) {
     throw new Error(`Couldn't find a flag for ${info.name}.`);
   }
-
-  const clamp = (n: number) =>
-    Math.max(0, Math.min(100, Math.round(n)));
 
   return {
     name: info.name.slice(0, 60),
