@@ -1,4 +1,5 @@
-
+import { createOpenAI } from "@ai-sdk/openai";
+import { streamText, Output } from "ai";
 import { z } from "zod";
 
 const schema = z.object({
@@ -12,537 +13,123 @@ const schema = z.object({
   searchTerms: z.array(z.string()),
 });
 
-const ELO_URL = "https://www.eloratings.net/World.tsv";
-const TEAMS_URL = "https://www.eloratings.net/en.teams.tsv";
-const COMMONS_API = "https://commons.wikimedia.org/w/api.php";
-const REST_COUNTRIES_API = "https://restcountries.com/v3.1";
+const INSTRUCTIONS = `You identify any nation, territory, island, region, micronation, private island or fictional place a user types, for a football simulator.
+Return:
+- name: proper English name.
+- short: 3-letter uppercase football code (FIFA code if one exists, otherwise invent a sensible one).
+- iso2: lowercase ISO 3166-1 alpha-2 code ONLY if the place is an official country/territory with its own ISO code (e.g. "fo", "gb-sct" style codes allowed for UK nations). Otherwise null.
+- attack, defense, form: 0-100 realistic football strength (tiny islands ~5-30, giants ~85-95).
+- flagFiles: up to 6 likely Wikimedia Commons file titles for its flag, most likely first, WITHOUT the "File:" prefix, e.g. "Flag of Sealand.svg". For places with no official flag (private islands, unofficial regions, uninhabited islands) include unofficial, proposed, local, historical or fictional flags, e.g. "Flag of Little Saint James (unofficial).svg", "Proposed flag of X.svg", "Flag of X (local).svg". If the island belongs to a territory, also include the parent territory's flag file last as a fallback (e.g. "Flag of the United States Virgin Islands.svg").
+- searchTerms: 2-4 short search phrases to find its flag on Wikimedia Commons, e.g. "Little Saint James flag".`;
 
-let eloCache: Promise<Map<string, number>> | null = null;
-
-const FLAG_ALIASES: Record<string, string[]> = {
-  "adelie land": [
-    "Terre Adelie",
-    "Adelie Land",
-    "French Southern and Antarctic Lands",
-    "TAAF",
-  ],
-  "chilean antarctic territory": [
-    "Territorio Chileno Antartico",
-    "Chilean Antarctic Territory",
-    "Magallanes y la Antartica Chilena",
-  ],
-  "argentine antarctic territory": [
-    "Argentine Antarctica",
-    "Antartida Argentina",
-    "Argentine Antarctic Territory",
-  ],
-  "marie byrd land": [
-    "Marie Byrd Land",
-  ],
-  "australian antarctic territory": [
-    "Australian Antarctic Territory",
-  ],
-  "british antarctic territory": [
-    "British Antarctic Territory",
-  ],
-  "ross dependency": [
-    "Ross Dependency",
-  ],
-  "queen maud land": [
-    "Dronning Maud Land",
-    "Queen Maud Land",
-  ],
-  antarctica: [
-    "Flag of Antarctica",
-    "Antarctic flag",
-  ],
-};
-
-const ALIASES: Record<string, string> = {
-  usa: "united states",
-  us: "united states",
-  america: "united states",
-  iran: "iran",
-  "south korea": "south korea",
-  "republic of korea": "south korea",
-  "korea republic": "south korea",
-  "north korea": "north korea",
-  "korea dpr": "north korea",
-  "ivory coast": "cote d ivoire",
-  czechia: "czech republic",
-  turkiye: "turkey",
-  "cape verde": "cabo verde",
-  "dr congo": "democratic republic of the congo",
-  drc: "democratic republic of the congo",
-  "congo dr": "democratic republic of the congo",
-  "bosnia and herzegovina": "bosnia and herzegovina",
-  uae: "united arab emirates",
-};
-
-const normalizeName = (value: string): string =>
-  value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-
-function clamp(value: number): number {
-  return Math.max(0, Math.min(100, Math.round(value)));
+async function commonsUrl(title: string): Promise<string | null> {
+  const t = title.replace(/^File:/i, "").trim();
+  if (!t) return null;
+  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=320&redirects=1&titles=${encodeURIComponent("File:" + t)}`;
+  const r = await fetch(u, { headers: { "User-Agent": "MatchdaySim/1.0" } });
+  if (!r.ok) return null;
+  const j = (await r.json()) as { query?: { pages?: Record<string, { missing?: string; imageinfo?: { thumburl?: string; url?: string }[] }> } };
+  const page = Object.values(j.query?.pages ?? {})[0];
+  if (!page || "missing" in page) return null;
+  return page.imageinfo?.[0]?.thumburl ?? page.imageinfo?.[0]?.url ?? null;
 }
 
-function hashName(name: string): number {
-  let hash = 0;
-
-  for (const char of name) {
-    hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  }
-
-  return hash;
+const GENERIC = new Set(["the", "of", "and", "island", "islands", "flag", "republic", "svg", "png"]);
+const tokens = (x: string) =>
+  x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\bst\b\.?/g, "saint").split(/[^a-z]+/).filter((t) => t.length >= 3 && !GENERIC.has(t));
+/** Title must actually be about this place (not e.g. the parent territory). */
+function relevantTo(title: string, names: string[]) {
+  const tt = new Set(tokens(title));
+  return names.some((n) => {
+    const nt = tokens(n);
+    return nt.length > 0 && nt.filter((t) => tt.has(t)).length >= Math.ceil(nt.length * 0.6);
+  });
 }
 
-async function loadEloRatings(): Promise<Map<string, number>> {
-  try {
-    const [ratingsResponse, teamsResponse] = await Promise.all([
-      fetch(ELO_URL),
-      fetch(TEAMS_URL),
-    ]);
-
-    if (!ratingsResponse.ok || !teamsResponse.ok) {
-      throw new Error("Could not download Elo data.");
-    }
-
-    const [ratingsText, teamsText] = await Promise.all([
-      ratingsResponse.text(),
-      teamsResponse.text(),
-    ]);
-
-    const teamNames = new Map<string, string>();
-
-    for (const line of teamsText.split(/\r?\n/)) {
-      const fields = line.split("\t").map((v) => v.trim());
-      const codeIndex = fields.findIndex((v) => /^[A-Z]{2}$/.test(v));
-
-      if (codeIndex === -1) continue;
-
-      const countryName = fields.find(
-        (v, i) => i !== codeIndex && /[a-z]/i.test(v)
-      );
-
-      if (countryName) {
-        teamNames.set(fields[codeIndex], countryName);
-      }
-    }
-
-    const ratings = new Map<string, number>();
-
-    for (const line of ratingsText.split(/\r?\n/)) {
-      const fields = line.split("\t");
-      if (fields.length < 4) continue;
-
-      const code = fields[2]?.trim();
-      const elo = Number(fields[3]);
-      const countryName = teamNames.get(code);
-
-      if (countryName && Number.isFinite(elo)) {
-        ratings.set(normalizeName(countryName), elo);
-      }
-    }
-
-    return ratings;
-  } catch (error) {
-    console.error("Elo data unavailable:", error);
-    return new Map();
+async function commonsSearch(q: string, names: string[]): Promise<string | null> {
+  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=10&srsearch=${encodeURIComponent(q)}`;
+  const r = await fetch(u, { headers: { "User-Agent": "MatchdaySim/1.0" } });
+  if (!r.ok) return null;
+  const j = (await r.json()) as { query?: { search?: { title: string }[] } };
+  const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) => /flag/i.test(t) && /\.(svg|png|jpe?g)$/i.test(t) && relevantTo(t, names));
+  for (const h of hits.slice(0, 3)) {
+    const url = await commonsUrl(h);
+    if (url) return url;
   }
-}
-
-async function getEloRatings(): Promise<Map<string, number>> {
-  if (!eloCache) {
-    eloCache = loadEloRatings();
-  }
-
-  const ratings = await eloCache;
-
-  if (ratings.size === 0) {
-    eloCache = null;
-  }
-
-  return ratings;
-}
-
-async function generateStats(name: string) {
-  const normalized = normalizeName(name);
-  const lookupName = ALIASES[normalized] ?? normalized;
-  const elo = (await getEloRatings()).get(lookupName);
-
-  if (elo === undefined) {
-    const hash = hashName(normalized);
-    const base = 55 + (hash % 7);
-
-    return {
-      attack: clamp(base + (hash % 5) - 2),
-      defense: clamp(base + (Math.floor(hash / 7) % 5) - 2),
-      form: 70,
-    };
-  }
-
-  const strength = clamp(25 + ((elo - 1000) / 1200) * 72);
-  const hash = hashName(normalized);
-
-  return {
-    attack: clamp(strength + (hash % 5) - 2),
-    defense: clamp(
-      strength + (Math.floor(hash / 7) % 5) - 2
-    ),
-    form: 70,
-  };
-}
-
-// ------------------------------
-// COUNTRY CODE LOOKUP
-// ------------------------------
-
-async function findCountryCode(
-  name: string
-): Promise<string | null> {
-  const normalized = normalizeName(name);
-  const candidates = [
-    name,
-    ALIASES[normalized],
-    ...(FLAG_ALIASES[normalized] ?? []),
-  ].filter(Boolean) as string[];
-
-  for (const candidate of candidates) {
-    try {
-      const response = await fetch(
-        `${REST_COUNTRIES_API}/name/${encodeURIComponent(candidate)}?fullText=true&fields=name,cca2`
-      );
-
-      if (!response.ok) continue;
-
-      const countries = await response.json() as {
-        name?: {
-          common?: string;
-          official?: string;
-        };
-        cca2?: string;
-      }[];
-
-      for (const country of countries) {
-        const names = [
-          country.name?.common,
-          country.name?.official,
-        ].filter(Boolean) as string[];
-
-        const exactMatch = names.some(
-          (value) => normalizeName(value) === normalizeName(candidate)
-        );
-
-        if (
-          exactMatch &&
-          country.cca2 &&
-          /^[a-z]{2}$/i.test(country.cca2)
-        ) {
-          return country.cca2.toLowerCase();
-        }
-      }
-    } catch (error) {
-      console.error("Country code lookup failed:", error);
-    }
-  }
-
   return null;
 }
 
-// ------------------------------
-// WIKIMEDIA COMMONS
-// ------------------------------
-
-const GENERIC = new Set([
-  "the",
-  "of",
-  "and",
-  "island",
-  "islands",
-  "flag",
-  "banner",
-  "ensign",
-  "svg",
-  "png",
-  "jpg",
-  "jpeg",
-  "national",
-  "official",
-]);
-
-function tokens(value: string): string[] {
-  return normalizeName(value)
-    .split(" ")
-    .filter((token) => token.length >= 2 && !GENERIC.has(token));
+async function flagcdnOk(code: string) {
+  const r = await fetch(`https://flagcdn.com/w320/${code}.png`, { method: "HEAD" });
+  return r.ok;
 }
 
-function flagMatchScore(
-  title: string,
-  names: string[]
-): number {
-  const cleanTitle = normalizeName(
-    title
-      .replace(/^File:/i, "")
-      .replace(/\.(svg|png|jpe?g)$/i, "")
-  );
-
-  if (
-    /map|locator|location|coat of arms|emblem|seal|logo|flag map/.test(
-      cleanTitle
-    )
-  ) {
-    return 0;
-  }
-
-  const titleTokens = new Set(tokens(cleanTitle));
-
-  let bestScore = 0;
-
-  for (const name of names) {
-    const normalized = normalizeName(name);
-    if (!normalized) continue;
-
-    const nameTokens = tokens(normalized);
-    if (nameTokens.length === 0) continue;
-
-    const matching = nameTokens.filter(
-      (token) => titleTokens.has(token)
-    ).length;
-
-    const score = matching / nameTokens.length;
-
-    const exactPhrase = cleanTitle.includes(normalized);
-
-    if (exactPhrase) {
-      bestScore = Math.max(bestScore, 1);
-      continue;
-    }
-
-    // Short names need a complete match.
-    if (nameTokens.length <= 2 && matching !== nameTokens.length) {
-      continue;
-    }
-
-    // Longer names must match most of their identifying words.
-    if (
-      nameTokens.length > 2 &&
-      matching < Math.max(2, nameTokens.length - 1)
-    ) {
-      continue;
-    }
-
-    bestScore = Math.max(bestScore, score);
-  }
-
-  return bestScore;
-}
-
-async function commonsUrl(
-  title: string
-): Promise<string | null> {
-  const clean = title.replace(/^File:/i, "").trim();
-  if (!clean) return null;
-
-  const url =
-    `${COMMONS_API}?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=640&redirects=1&titles=${encodeURIComponent("File:" + clean)}&origin=*`;
-
+export async function identifyNation(input: string, ownFlagUrl?: string) {
+  const apiKey = process.env['LOVABLE_API_KEY'];
+  if (!apiKey) throw new Error("AI is not configured.");
+  const provider = createOpenAI({
+    baseURL: "https://ai.gateway.lovable.dev/v1",
+    apiKey,
+    headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
+  });
+  const result = streamText({
+    model: provider.responses("openai/gpt-6-astra"),
+    system: INSTRUCTIONS,
+    messages: [{ role: "user", content: input }],
+    output: Output.object({ schema }),
+    providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: "low" } },
+  });
+  let info: z.infer<typeof schema>;
   try {
-    const response = await fetch(url);
-    if (!response.ok) return null;
-
-    const data = await response.json() as {
-      query?: {
-        pages?: Record<string, {
-          missing?: string;
-          imageinfo?: {
-            thumburl?: string;
-            url?: string;
-          }[];
-        }>;
-      };
-    };
-
-    const page = Object.values(data.query?.pages ?? {})[0];
-
-    if (!page || "missing" in page) return null;
-
-    const image =
-      page.imageinfo?.[0]?.thumburl ??
-      page.imageinfo?.[0]?.url;
-
-    return image && /^https:\/\//i.test(image)
-      ? image
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-async function commonsSearch(
-  query: string,
-  names: string[]
-): Promise<string | null> {
-  const url =
-    `${COMMONS_API}?action=query&format=json&list=search&srnamespace=6&srlimit=30&srsearch=${encodeURIComponent(query)}&origin=*`;
-
-  try {
-    const response = await fetch(url);
-    if (!response.ok) return null;
-
-    const data = await response.json() as {
-      query?: {
-        search?: { title: string }[];
-      };
-    };
-
-    const results = (data.query?.search ?? [])
-      .map((item) => item.title)
-      .filter((title) =>
-        /flag|banner|ensign/i.test(title) &&
-        !/map|locator|cartograph|coat of arms|logo/i.test(title)
-      )
-      .map((title) => ({
-        title,
-        score: flagMatchScore(title, names),
-      }))
-      .filter((item) => item.score >= 0.75)
-      .sort((a, b) => b.score - a.score);
-
-    for (const result of results.slice(0, 10)) {
-      const image = await commonsUrl(result.title);
-      if (image) return image;
-    }
-
-    return null;
-  } catch (error) {
-    console.error("Wikimedia search failed:", error);
-    return null;
-  }
-}
-
-// ------------------------------
-// UNIVERSAL FLAG FINDER
-// ------------------------------
-
-async function findFlag(
-  name: string,
-  ownFlagUrl?: string
-): Promise<string | null> {
-  if (ownFlagUrl) {
-    return ownFlagUrl;
+    // drain stream
+    for await (const _ of result.textStream) void _;
+    info = (await result.output) as z.infer<typeof schema>;
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/402/.test(msg)) throw new Error("Out of AI credits — add credits to keep creating nations.");
+    if (/429/.test(msg)) throw new Error("AI is busy, try again in a moment.");
+    throw new Error("The AI couldn't recognise that nation. Try a different spelling.");
   }
 
-  const normalized = normalizeName(name);
-  const aliases = FLAG_ALIASES[normalized] ?? [];
+  // Unofficial / specific flags first (Commons), then ISO, then search.
+  let flag: string | null = ownFlagUrl ?? null;
+  const names = [info.name, input];
+  if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names))) if ((flag = await commonsUrl(f))) break;
+  if (!flag) for (const q of info.searchTerms) if ((flag = await commonsSearch(q, names))) break;
+  if (!flag && info.iso2 && (await flagcdnOk(info.iso2.toLowerCase()))) flag = `https://flagcdn.com/w320/${info.iso2.toLowerCase()}.png`;
+  // No real (even unofficial) flag exists online: have AI design an unofficial one
+  // rather than falling back to the parent territory's flag.
+  if (!flag) flag = await generateFlag(apiKey, info.name).catch(() => null);
+  if (!flag) for (const f of info.flagFiles) if ((flag = await commonsUrl(f))) break;
+  if (!flag) flag = await commonsSearch(`Flag of ${info.name}`, []);
+  if (!flag) throw new Error(`Couldn't find any flag for ${info.name}.`);
 
-  const exactNames = [
-    name,
-    ...aliases,
-  ].filter(
-    (value, index, array) =>
-      array.findIndex(
-        (item) => normalizeName(item) === normalizeName(value)
-      ) === index
-  );
-
-  // 1. Try exact Wikimedia filenames.
-  for (const candidate of exactNames) {
-    for (const extension of ["svg", "png", "jpg", "jpeg"]) {
-      const image = await commonsUrl(
-        `Flag of ${candidate}.${extension}`
-      );
-
-      if (image) return image;
-    }
-  }
-
-  // 2. Try a verified country or territory code.
-  const countryCode = await findCountryCode(name);
-
-  if (countryCode) {
-    const cdnUrl = `https://flagcdn.com/w640/${countryCode}.png`;
-
-    return cdnUrl;
-  }
-
-  // 3. Search Wikimedia using several descriptions.
-  for (const candidate of exactNames) {
-    const searches = [
-      `flag ${candidate}`,
-      `"Flag of ${candidate}"`,
-      `${candidate} national flag`,
-      `${candidate} territorial flag`,
-      `${candidate} regional flag`,
-      `${candidate} historical flag`,
-    ];
-
-    for (const query of searches) {
-      const image = await commonsSearch(
-        query,
-        [candidate]
-      );
-
-      if (image) return image;
-    }
-  }
-
-  // 4. No verified flag found.
-  return null;
-}
-
-// ------------------------------
-// MAIN NATION GENERATOR
-// ------------------------------
-
-export async function identifyNation(
-  input: string,
-  ownFlagUrl?: string
-) {
-  const clean = input.trim();
-
-  if (!clean) {
-    throw new Error("Enter a place name.");
-  }
-
-  if (clean.length > 80) {
-    throw new Error("Place name is too long.");
-  }
-
-  const stats = await generateStats(clean);
-  const iso2 = await findCountryCode(clean);
-
-  const info: z.infer<typeof schema> = {
-    name: clean,
-    short:
-      clean.replace(/[^a-zA-Z]/g, "")
-        .slice(0, 3)
-        .toUpperCase() || "NAT",
-    iso2,
-    ...stats,
-    flagFiles: [
-      `Flag of ${clean}.svg`,
-      `Flag of ${clean}.png`,
-    ],
-    searchTerms: [
-      `${clean} flag`,
-      `Flag of ${clean}`,
-    ],
-  };
-
-  const flag = await findFlag(clean, ownFlagUrl);
-
+  const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
   return {
     name: info.name.slice(0, 60),
-    short: info.short,
-    flag_url: flag ?? "",
+    short: info.short.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3) || info.name.slice(0, 3).toUpperCase(),
+    flag_url: flag,
     attack: clamp(info.attack),
     defense: clamp(info.defense),
     form: clamp(info.form),
   };
+}
+
+async function generateFlag(apiKey: string, name: string): Promise<string | null> {
+  const r = await fetch("https://ai.gateway.lovable.dev/v1/images/generations", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "openai/gpt-image-2.5-sunburst",
+      prompt: `A flat, unofficial national flag for "${name}", designed like a real vexillological flag: simple bold shapes and colours inspired by its geography and identity, full-bleed 3:2 rectangle filling the entire image edge to edge, no border, no pole, no text, no lettering, no background, no waving, no shadows.`,
+      size: "1536x1024",
+      quality: "low",
+      output_format: "jpeg",
+      output_compression: 60,
+    }),
+  });
+  if (!r.ok) return null;
+  const j = (await r.json()) as { data?: { b64_json?: string }[] };
+  const b64 = j.data?.[0]?.b64_json;
+  return b64 ? `data:image/jpeg;base64,${b64}` : null;
 }
