@@ -59,9 +59,10 @@ async function commonsSearch(q: string, names: string[]): Promise<string | null>
 }
 async function flagcdnOk(code: string) {
     const clean = input.trim();
+  const clean = input.trim();
   if (!clean) throw new Error("Enter a place name.");
 
-  let info: z.infer<typeof schema> = {
+  const info: z.infer<typeof schema> = {
     name: clean,
     short: clean.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "NAT",
     iso2: null,
@@ -71,13 +72,6 @@ async function flagcdnOk(code: string) {
     flagFiles: [`Flag of ${clean}.svg`, `Flag of ${clean}.png`],
     searchTerms: [`${clean} flag`, `Flag of ${clean}`],
   };
-      flagFiles: [`Flag of ${clean}.svg`, `Flag of ${clean}.png`],
-            searchTerms: [`${clean} flag`, `Flag of ${clean}`],
-    };
-  }
-  // Unofficial / specific flags first (Commons), then ISO, then search.
-  let flag: string | null = ownFlagUrl ?? null;
-  const names = [info.name, input];
   if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names) && !/map|locator|cartograph/i.test(f))) if ((flag = await commonsUrl(f))) break;
   if
     defense: clamp(info.defense),
