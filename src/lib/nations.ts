@@ -282,7 +282,7 @@ const withSharpFlag = (n: Nation): Nation => {
 };
 // Nations whose only flag was a low-quality screenshot crop are left out of the
 // built-in roster; re-add them from the menu with a sharp flag link.
-const hasUsableFlag = (n: Nation): boolean => !PHOTO_FLAGS[n.id] || Boolean(SHARP_FLAGS[n.id]);
+const hasUsableFlag = (n: Nation): boolean => !PHOTO_FLAGS[n.id] || Boolean(SHARP_FLAGS[n.id]) || Boolean(n.flagUrl);
 export const NATIONS: Nation[] = sortByName([
     M(`al`, `Albania`, `ALB`, 75, 71, 71),
     M(`ad`, `Andorra`, `AND`, 43, 44, 43),
