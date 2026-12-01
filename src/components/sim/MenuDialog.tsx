@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { addCustomNation } from "@/lib/nations.functions";
 import type { CustomRow } from "@/lib/sim-store";
-import { ArrowLeftRight, Scale, History, Zap, Shuffle, Timer, Trophy, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeftRight, Scale, History, Zap, Shuffle, Timer, Trophy, Volume2, VolumeX, Music2 } from "lucide-react";
 import { playSound, unlockAudio } from "@/lib/sim-audio";
 import { SubdivisionImport } from "./SubdivisionImport";
 import { NATIONS } from "@/lib/nations";
@@ -120,6 +120,7 @@ export function MenuDialog({
           <Button variant="sim" disabled={live} onClick={onExtraTime} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 text-xs"><Timer size={16}/> Extra time: {extraTime ? "ON" : "OFF"}</Button>
           <Link to="/league" onClick={() => { unlockAudio(); playSound("click"); onClose(); }} className="sim-tab-off sim-text flex h-11 items-center justify-center gap-2 rounded text-xs"><Trophy size={16}/> League & groups</Link>
         </div>
+        <Button variant="sim" disabled={!sound} onClick={() => { unlockAudio(); playSound("goal"); }} className="sim-tab-off sim-text flex h-10 shrink-0 items-center justify-center gap-2 text-xs"><Music2 size={16} /> Preview goal sound</Button>
         <div className="grid grid-cols-2 gap-2">
           {(["account", "nations"] as const).map((t) => (
             <Button variant="sim"

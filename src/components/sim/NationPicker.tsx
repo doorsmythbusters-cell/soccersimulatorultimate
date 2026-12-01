@@ -1,6 +1,7 @@
 import { Flag } from "@/components/sim/Flag";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { X, RotateCcw } from "lucide-react";
 import { FIFA_DATE, FIFA_POINTS, flagSrc, type Nation } from "@/lib/nations";
 import { recordLabel, strength, type Records } from "@/lib/engine";
 
@@ -39,6 +40,12 @@ export function NationPicker(props: Props) {
   const [onlyFav, setOnlyFav] = useState(false);
   const [onlyCustom, setOnlyCustom] = useState(false);
   const [byPoints, setByPoints] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
   useEffect(() => {
     try {
       const t = JSON.parse(localStorage.getItem(FAV_KEY) ?? "[]");
@@ -72,37 +79,41 @@ export function NationPicker(props: Props) {
         <div className="flex items-center justify-between gap-2">
           <span className="sim-text text-xl">{title}</span>
           <Button variant="sim" onClick={onClose} className="sim-box sim-text h-9 min-w-9 px-2 text-lg" aria-label="Close">
-            {props.multi ? "DONE" : "✕"}
+            {props.multi ? "Done" : <X size={18} />}
           </Button>
         </div>
         <div className="flex items-center gap-2 text-xs">
           <Button variant="sim" className={`sim-text h-8 rounded px-3 ${onlyCustom ? "sim-box" : "sim-tab-off"}`} onClick={() => setOnlyCustom((v) => !v)}>
-            CUSTOM
+            Custom
           </Button>
           <Button variant="sim" className="sim-text sim-tab-off h-8 rounded px-3" onClick={() => setByPoints((v) => !v)}>
-            {byPoints ? "POINTS ↓" : "A–Z"}
+            {byPoints ? "Points ↓" : "A–Z"}
           </Button>
           <span className="sim-text ml-auto opacity-70">
             {props.multi ? `${props.selectedIds.length}/${props.max} picked` : `${list.length} nations`}
           </span>
         </div>
+        <div className="relative shrink-0">
         <input
+          ref={search}
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search nations…"
-          className="sim-select sim-text h-11 w-full shrink-0 px-3 text-base placeholder:opacity-60"
+          className="sim-select sim-text h-11 w-full shrink-0 pl-3 pr-12 text-base placeholder:opacity-60"
           aria-label="Search nations"
         />
+        {q && <Button variant="sim" aria-label="Clear search" title="Clear search" className="absolute right-1 top-1 grid h-9 w-9 place-items-center text-muted-foreground" onClick={() => { setQ(""); search.current?.focus(); }}><X size={18} /></Button>}
+        </div>
         <div className="flex gap-2">
           <Button variant="sim" className={`sim-text h-9 flex-1 rounded ${onlyFav ? "sim-tab-off" : "sim-box"}`} onClick={() => setOnlyFav(false)}>
-            ALL NATIONS
+            All nations
           </Button>
           <Button variant="sim"
             className={`sim-text flex h-9 flex-1 items-center justify-center gap-1 rounded ${onlyFav ? "sim-box" : "sim-tab-off"}`}
             onClick={() => setOnlyFav(true)}
           >
-            <Star filled={false} /> FAVORITES
+            <Star filled={false} /> Favorites
           </Button>
         </div>
         <div className="min-h-0 overflow-y-auto">
@@ -143,7 +154,10 @@ export function NationPicker(props: Props) {
             );
           })}
           {list.length === 0 && (
-            <p className="sim-text py-6 text-center text-sm">{onlyFav ? "No matching favorites" : "No matching nations"}</p>
+            <div className="flex flex-col items-center gap-3 py-6">
+              <p className="sim-text text-center text-sm">{onlyFav ? "No matching favorites" : "No matching nations"}</p>
+              <Button variant="sim" className="sim-box flex items-center gap-2 px-4 py-2 text-sm" onClick={() => { setQ(""); setOnlyFav(false); setOnlyCustom(false); search.current?.focus(); }}><RotateCcw size={16} /> Reset filters</Button>
+            </div>
           )}
         </div>
       </div>

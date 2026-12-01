@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Remove the icon's black surround, refine sounds, and add clear-search, reset-filter and sound-preview conveniences; verify on phone and desktop
 - [x] Fix continent button layout and stop feedback, replace app icons with uploaded artwork, and verify shared glass flags on phone/desktop with a temporary signed-in account
 - [ ] Remove AI-credit dependency from continent imports; signed-in controls verified, full import/cancellation still needs that separate change
 - [ ] Refine Apple-inspired clicks and goal chimes; verify audio playback and mute

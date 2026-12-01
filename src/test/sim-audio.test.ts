@@ -29,15 +29,15 @@ describe("Shared simulator sounds", () => {
     audio.unlockAudio();
     audio.playSound("click");
     expect(oscillators).toHaveLength(2);
-    expect(oscillators[0]?.frequency.setValueAtTime).toHaveBeenCalledWith(420, 0);
-    expect(oscillators[0]?.stop).toHaveBeenCalledWith(.049);
+    expect(oscillators[0]?.frequency.setValueAtTime).toHaveBeenCalledWith(620, 0);
+    expect(oscillators[0]?.stop).toHaveBeenCalledWith(.039);
   });
   it("plays a rising goal chime with three notes and their overtones", async () => {
     const audio = await import("@/lib/sim-audio");
     audio.unlockAudio();
     audio.playSound("goal");
     expect(oscillators).toHaveLength(6);
-    expect(oscillators[4]?.frequency.setValueAtTime).toHaveBeenCalledWith(1318.51, .21);
+    expect(oscillators[4]?.frequency.setValueAtTime).toHaveBeenCalledWith(783.99, .17);
   });
   it("persists mute and suppresses both clicks and goals", async () => {
     const audio = await import("@/lib/sim-audio");
@@ -51,5 +51,14 @@ describe("Shared simulator sounds", () => {
     audio.setSoundsEnabled(true);
     audio.playSound("click");
     expect(oscillators).toHaveLength(2);
+  });
+  it("prevents stacked click sounds while leaving goal chimes available", async () => {
+    const audio = await import("@/lib/sim-audio");
+    audio.unlockAudio();
+    audio.playSound("click");
+    audio.playSound("click");
+    expect(oscillators).toHaveLength(2);
+    audio.playSound("goal");
+    expect(oscillators).toHaveLength(8);
   });
 });

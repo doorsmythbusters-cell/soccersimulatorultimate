@@ -1,6 +1,7 @@
 export const SOUND_KEY = "matchday-sounds-v1";
 let context: AudioContext | undefined;
 let enabled = true;
+let lastClick = -Infinity;
 
 export function soundsEnabled() {
   try { return localStorage.getItem(SOUND_KEY) !== "false"; } catch { return true; }
@@ -19,6 +20,10 @@ export function unlockAudio() {
 export function playSound(kind: "click" | "goal") {
   if (!enabled || !context) return;
   const ctx = context;
+  if (kind === "click") {
+    if (ctx.currentTime - lastClick < .04) return;
+    lastClick = ctx.currentTime;
+  }
   const tone = (frequency: number, offset: number, duration: number, level: number, overtone = false) => {
     const oscillator = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -37,13 +42,13 @@ export function playSound(kind: "click" | "goal") {
   };
   if (kind === "click") {
     // Quiet, rounded tactile pop with a tiny glass overtone; no harsh beep.
-    tone(420, 0, .034, .028);
-    tone(1260, 0, .014, .003, true);
+    tone(620, 0, .024, .035);
+    tone(1860, 0, .01, .002, true);
     return;
   }
   // Original, restrained C-major completion chime with a softer attack and decay.
-  for (const [index, frequency] of [783.99, 1046.5, 1318.51].entries()) {
-    tone(frequency, index * .105, .6 + index * .175, .027 - index * .0035);
-    tone(frequency * 2, index * .105, .24, .0025, true);
+  for (const [index, frequency] of [523.25, 659.25, 783.99].entries()) {
+    tone(frequency, index * .085, .5 + index * .12, .032 - index * .004);
+    tone(frequency * 2, index * .085, .18, .0018, true);
   }
 }
