@@ -49,9 +49,8 @@ function relevantTo(title: string, names: string[]) {
 async function commonsSearch(q: string, names: string[]): Promise<string | null> {
   const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=10&srsearch=${encodeURIComponent(q)}`;
   const r = await fetch(u, { headers: { "User-Agent": "MatchdaySim/1.0" } });
-    const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) => /flag/i.test(t) && !/map|locator|cartograph/i.test(t) && /\.(svg|png|jpe?g)$/i.test(t) && relevantTo(t, names));
-  const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) => /flag/i.test(t) && /\.(svg|png|jpe?g)$/i.test(t) && relevantTo(t, names));
-  for (const h of hits.slice(0, 3)) {
+      const j = (await r.json()) as { query?: { search?: { title: string }[] } };
+  const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) => /flag/i.test(t) && !/map|locator|cartograph/i.test(t) && /\.(svg|png|jpe?g)$/i.test(t) && relevantTo(t, names));
     const url = await commonsUrl(h);
     if (url) return url;
   }
@@ -98,12 +97,12 @@ export async function identifyNation(input: string, ownFlagUrl?: string) {
   }
   // Unofficial / specific flags first (Commons), then ISO, then search.
   let flag: string | null = ownFlagUrl ?? null;
+  // Unofficial / specific flags first (Commons), then ISO, then search.
+  let flag: string | null = ownFlagUrl ?? null;
+  const names = [info.name, input];
   if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names) && !/map|locator|cartograph/i.test(f))) if ((flag = await commonsUrl(f))) break;
-  if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names))) if ((flag = await commonsUrl(f))) break;
   if (!flag) for (const q of info.searchTerms) if ((flag = await commonsSearch(q, names))) break;
   if (!flag && info.iso2 && (await flagcdnOk(info.iso2.toLowerCase()))) flag = `https://flagcdn.com/w320/${info.iso2.toLowerCase()}.png`;
-  // No real (even unofficial) flag exists online: have AI design an unofficial one
-  // rather than falling back to the parent territory's flag.
   if (!flag) flag = await generateFlag(apiKey, info.name).catch(() => null);
   if (!flag) for (const f of info.flagFiles) if ((flag = await commonsUrl(f))) break;
   if (!flag) flag = await commonsSearch(`Flag of ${info.name}`, []);
