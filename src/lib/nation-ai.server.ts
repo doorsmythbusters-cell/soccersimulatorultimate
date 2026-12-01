@@ -58,7 +58,7 @@ async function commonsSearch(q: string, names: string[]): Promise<string | null>
   return null;
 }
 async function flagcdnOk(code: string) {
-  const  const clean = input.trim();
+    const clean = input.trim();
   if (!clean) throw new Error("Enter a place name.");
 
   let info: z.infer<typeof schema> = {
@@ -71,14 +71,6 @@ async function flagcdnOk(code: string) {
     flagFiles: [`Flag of ${clean}.svg`, `Flag of ${clean}.png`],
     searchTerms: [`${clean} flag`, `Flag of ${clean}`],
   };
-    const clean = input.trim();
-    info = {
-      name: clean,
-      short: clean.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "NAT",
-      iso2: null,
-      attack: 45,
-      defense: 45,
-      form: 45,
       flagFiles: [`Flag of ${clean}.svg`, `Flag of ${clean}.png`],
             searchTerms: [`${clean} flag`, `Flag of ${clean}`],
     };
@@ -87,18 +79,7 @@ async function flagcdnOk(code: string) {
   let flag: string | null = ownFlagUrl ?? null;
   const names = [info.name, input];
   if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names) && !/map|locator|cartograph/i.test(f))) if ((flag = await commonsUrl(f))) break;
-  if (!flag) for (const q of info.searchTerms) if ((flag = await commonsSearch(q, names))) break;
-  if (!flag && info.iso2 && (await flagcdnOk(info.iso2.toLowerCase()))) flag = `https://flagcdn.com/w320/${info.iso2.toLowerCase()}.png`;
-// Automatic AI flag generation disabled.
-  if (!flag) for (const f of info.flagFiles) if ((flag = await commonsUrl(f))) break;
-  if (!flag) flag = await commonsSearch(`Flag of ${info.name}`, []);
-  if (!flag) throw new Error(`Couldn't find any flag for ${info.name}.`);
-  const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
-  return {
-    name: info.name.slice(0, 60),
-    short: info.short.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3) || info.name.slice(0, 3).toUpperCase(),
-    flag_url: flag,
-    attack: clamp(info.attack),
+  if
     defense: clamp(info.defense),
     form: clamp(info.form),
   };
