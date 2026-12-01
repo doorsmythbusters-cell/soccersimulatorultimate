@@ -85,12 +85,18 @@ export async function identifyNation(input: string, ownFlagUrl?: string) {
     for await (const _ of result.textStream) void _;
     info = (await result.output) as z.infer<typeof schema>;
   } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    if (/402/.test(msg)) throw new Error("Out of AI credits — add credits to keep creating nations.");
-    if (/429/.test(msg)) throw new Error("AI is busy, try again in a moment.");
-    throw new Error("The AI couldn't recognise that nation. Try a different spelling.");
+    const clean = input.trim();
+    info = {
+      name: clean,
+      short: clean.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "NAT",
+      iso2: null,
+      attack: 45,
+      defense: 45,
+      form: 45,
+      flagFiles: [`Flag of ${clean}.svg`, `Flag of ${clean}.png`],
+      searchTerms: [`${clean} flag`, `Flag of ${clean}`],
+    };
   }
-
   // Unofficial / specific flags first (Commons), then ISO, then search.
   let flag: string | null = ownFlagUrl ?? null;
   if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names) && !/map|locator|cartograph/i.test(f))) if ((flag = await commonsUrl(f))) break;
