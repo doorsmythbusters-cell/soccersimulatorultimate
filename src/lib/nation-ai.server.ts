@@ -17,8 +17,6 @@ const TEAMS_URL = "https://www.eloratings.net/en.teams.tsv";
 
 let eloCache: Promise<Map<string, number>> | null = null;
 
-// Known alternative names and flag sources.
-// These are search hints, not automatic claims of sovereignty.
 const FLAG_ALIASES: Record<string, string[]> = {
   "adelie land": [
     "Terre Adelie",
@@ -28,13 +26,10 @@ const FLAG_ALIASES: Record<string, string[]> = {
   "chilean antarctic territory": [
     "Territorio Chileno Antartico",
     "Magallanes y la Antartica Chilena",
-    "Chile",
   ],
   "argentine antarctic territory": [
     "Argentine Antarctica",
     "Antartida Argentina",
-    "Tierra del Fuego Argentina",
-    "Argentina",
   ],
   "marie byrd land": [
     "Marie Byrd Land",
@@ -42,20 +37,15 @@ const FLAG_ALIASES: Record<string, string[]> = {
   ],
   "australian antarctic territory": [
     "Australian Antarctic Territory",
-    "Australia",
   ],
   "british antarctic territory": [
     "British Antarctic Territory",
-    "British Antarctic flag",
-    "United Kingdom",
   ],
   "ross dependency": [
     "Ross Dependency",
-    "New Zealand",
   ],
   "queen maud land": [
     "Dronning Maud Land",
-    "Norway",
   ],
   "antarctica": [
     "Antarctic flag",
@@ -72,22 +62,22 @@ const normalizeName = (value: string): string =>
     .trim();
 
 const ALIASES: Record<string, string> = {
-  "usa": "united states",
-  "us": "united states",
-  "america": "united states",
-  "iran": "ir iran",
+  usa: "united states",
+  us: "united states",
+  america: "united states",
+  iran: "ir iran",
   "south korea": "korea republic",
   "republic of korea": "korea republic",
   "north korea": "korea dpr",
   "ivory coast": "cote d ivoire",
-  "czechia": "czech republic",
-  "turkiye": "turkey",
+  czechia: "czech republic",
+  turkiye: "turkey",
   "cape verde": "cabo verde",
   "dr congo": "congo dr",
-  "drc": "congo dr",
+  drc: "congo dr",
   "democratic republic of the congo": "congo dr",
   "bosnia and herzegovina": "bosnia herzegovina",
-  "uae": "united arab emirates",
+  uae: "united arab emirates",
 };
 
 async function loadEloRatings(): Promise<Map<string, number>> {
@@ -161,9 +151,11 @@ function clamp(value: number): number {
 
 function hashName(name: string): number {
   let hash = 0;
+
   for (const char of name) {
     hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   }
+
   return hash;
 }
 
@@ -195,8 +187,15 @@ async function generateStats(name: string) {
 }
 
 const GENERIC = new Set([
-  "the", "of", "and", "island", "islands",
-  "flag", "republic", "svg", "png",
+  "the",
+  "of",
+  "and",
+  "island",
+  "islands",
+  "flag",
+  "republic",
+  "svg",
+  "png",
 ]);
 
 function tokens(value: string): string[] {
@@ -205,8 +204,6 @@ function tokens(value: string): string[] {
     .filter((t) => t.length >= 3 && !GENERIC.has(t));
 }
 
-// Require a meaningful name match.
-// Avoid matching a territory to an unrelated country's flag.
 function relevantTo(title: string, names: string[]): boolean {
   const titleTokens = new Set(tokens(title));
 
@@ -214,7 +211,9 @@ function relevantTo(title: string, names: string[]): boolean {
     const nameTokens = tokens(name);
     if (nameTokens.length === 0) return false;
 
-    const matches = nameTokens.filter((t) => titleTokens.has(t)).length;
+    const matches = nameTokens.filter(
+      (token) => titleTokens.has(token)
+    ).length;
 
     return matches >= Math.ceil(nameTokens.length * 0.6);
   });
@@ -235,7 +234,10 @@ async function commonsUrl(title: string): Promise<string | null> {
       query?: {
         pages?: Record<string, {
           missing?: string;
-          imageinfo?: { thumburl?: string; url?: string }[];
+          imageinfo?: {
+            thumburl?: string;
+            url?: string;
+          }[];
         }>;
       };
     };
@@ -263,7 +265,9 @@ async function commonsSearch(
     if (!response.ok) return null;
 
     const data = await response.json() as {
-      query?: { search?: { title: string }[] };
+      query?: {
+        search?: { title: string }[];
+      };
     };
 
     const results = (data.query?.search ?? [])
@@ -286,6 +290,58 @@ async function commonsSearch(
   }
 }
 
+async function openverseSearch(
+  query: string,
+  names: string[]
+): Promise<string | null> {
+  const params = new URLSearchParams({
+    q: query,
+    page_size: "10",
+    license: "cc0,pdm",
+  });
+
+  try {
+    const response = await fetch(
+      `https://api.openverse.org/v1/images/?${params.toString()}`,
+      {
+        signal: AbortSignal.timeout(8000),
+      }
+    );
+
+    if (!response.ok) return null;
+
+    const data = await response.json() as {
+      results?: {
+        title?: string;
+        url?: string;
+        thumbnail?: string;
+      }[];
+    };
+
+    for (const result of data.results ?? []) {
+      const title = result.title ?? "";
+
+      if (!/flag|banner|ensign/i.test(title)) continue;
+      if (!relevantTo(title, names)) continue;
+
+      const imageUrl = result.url ?? result.thumbnail;
+
+      if (
+        imageUrl &&
+        /^https:\/\//i.test(imageUrl) &&
+        /\.(svg|png|jpe?g)(\?|$)/i.test(imageUrl)
+      ) {
+        return imageUrl;
+      }
+    }
+
+    return null;
+  } catch (error) {
+    console.error("Openverse search failed:", error);
+    return null;
+  }
+}
+
 async function findFlag(
   name: string,
   ownFlagUrl?: string
@@ -294,10 +350,9 @@ async function findFlag(
 
   const normalized = normalizeName(name);
   const aliases = FLAG_ALIASES[normalized] ?? [];
-
-  // Exact-name searches first.
   const exactNames = [name, ...aliases];
 
+  // 1. Exact Wikimedia filenames.
   for (const candidate of exactNames) {
     for (const extension of ["svg", "png", "jpg"]) {
       const image = await commonsUrl(
@@ -308,10 +363,8 @@ async function findFlag(
     }
   }
 
-  // Broader searches, with strict matching for each candidate.
+  // 2. Wikimedia search.
   for (const candidate of exactNames) {
-    const candidateNames = [candidate];
-
     const searches = [
       `${candidate} flag`,
       `Flag of ${candidate}`,
@@ -322,7 +375,21 @@ async function findFlag(
     ];
 
     for (const query of searches) {
-      const image = await commonsSearch(query, candidateNames);
+      const image = await commonsSearch(query, [candidate]);
+      if (image) return image;
+    }
+  }
+
+  // 3. Openverse backup search.
+  for (const candidate of exactNames) {
+    const searches = [
+      `Flag of ${candidate}`,
+      `${candidate} flag`,
+      `${candidate} territorial flag`,
+    ];
+
+    for (const query of searches) {
+      const image = await openverseSearch(query, [candidate]);
       if (image) return image;
     }
   }
@@ -352,13 +419,18 @@ export async function identifyNation(
       clean.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "NAT",
     iso2: null,
     ...stats,
-    flagFiles: [`Flag of ${clean}.svg`, `Flag of ${clean}.png`],
-    searchTerms: [`${clean} flag`, `Flag of ${clean}`],
+    flagFiles: [
+      `Flag of ${clean}.svg`,
+      `Flag of ${clean}.png`,
+    ],
+    searchTerms: [
+      `${clean} flag`,
+      `Flag of ${clean}`,
+    ],
   };
 
   const flag = await findFlag(clean, ownFlagUrl);
 
-  // Never cancel creation because a flag is unavailable.
   return {
     name: info.name.slice(0, 60),
     short: info.short,
