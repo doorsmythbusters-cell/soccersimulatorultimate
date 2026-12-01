@@ -93,8 +93,9 @@ export async function identifyNation(input: string, ownFlagUrl?: string) {
       defense: 45,
       form: 45,
       flagFiles: [`Flag of ${clean}.svg`, `Flag of ${clean}.png`],
-      searchTerms: [`${clean} flag`, `Flag of ${clean}`],
+            searchTerms: [`${clean} flag`, `Flag of ${clean}`],
     };
+  }
   // Unofficial / specific flags first (Commons), then ISO, then search.
   let flag: string | null = ownFlagUrl ?? null;
   const names = [info.name, input];
