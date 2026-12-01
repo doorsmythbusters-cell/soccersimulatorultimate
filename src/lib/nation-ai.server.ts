@@ -12,6 +12,125 @@ const schema = z.object({
   searchTerms: z.array(z.string()),
 });
 
+const statsSchema = z.object({
+  attack: z.number().min(0).max(100),
+  defense: z.number().min(0).max(100),
+  form: z.number().min(0).max(100),
+});
+
+async function generateStats(name: string) {
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    throw new Error(
+      "Missing GEMINI_API_KEY. Add your Gemini API key to your server secrets."
+    );
+  }
+
+  const prompt = `
+You are a football national-team ratings analyst.
+
+Generate realistic ratings for the senior men's national football team of:
+${name}
+
+Use your football knowledge to estimate the team's general strength.
+
+Rating rules:
+- Attack: attacking quality, goalscoring ability and attacking talent.
+- Defense: defensive quality, organization and ability to prevent goals.
+- Form: estimated current competitive strength and consistency.
+- Every rating must be an integer from 0 to 100.
+- Elite international teams should generally receive higher ratings.
+- Developing national teams should receive lower ratings.
+- Do not give every team similar ratings.
+- Keep the three ratings independent.
+- Do not confuse similarly named countries.
+- If the input is not a real national team, estimate ratings appropriate to the described place.
+
+Return ONLY valid JSON in this exact format:
+{
+  "attack": 80,
+  "defense": 75,
+  "form": 78
+}
+`;
+
+  const response = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [{ text: prompt }],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.2,
+          maxOutputTokens: 150,
+        },
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    const errorText = await response.text();
+
+    if (response.status === 429) {
+      throw new Error(
+        "Gemini free-tier limit reached. Wait for your quota to reset and try again."
+      );
+    }
+
+    throw new Error(
+      `Gemini API error (${response.status}): ${errorText.slice(0, 400)}`
+    );
+  }
+
+  const result = await response.json() as {
+    candidates?: {
+      content?: {
+        parts?: { text?: string }[];
+      };
+    }[];
+  };
+
+  const generatedText =
+    result.candidates?.[0]?.content?.parts
+      ?.map((part) => part.text ?? "")
+      .join("")
+      .trim();
+
+  if (!generatedText) {
+    throw new Error("Gemini returned an empty response.");
+  }
+
+  let parsed: unknown;
+
+  try {
+    parsed = JSON.parse(generatedText);
+  } catch {
+    throw new Error("Gemini returned invalid JSON. Please try again.");
+  }
+
+  const validated = statsSchema.safeParse(parsed);
+
+  if (!validated.success) {
+    throw new Error("Gemini returned invalid football ratings.");
+  }
+
+  return {
+    attack: Math.round(validated.data.attack),
+    defense: Math.round(validated.data.defense),
+    form: Math.round(validated.data.form),
+  };
+}
+
 async function commonsUrl(title: string): Promise<string | null> {
   const t = title.replace(/^File:/i, "").trim();
   if (!t) return null;
@@ -59,8 +178,10 @@ function relevantTo(title: string, names: string[]) {
 
   return names.some((n) => {
     const nt = tokens(n);
+
     return nt.length > 0 &&
-      nt.filter((t) => tt.has(t)).length >= Math.ceil(nt.length * 0.6);
+      nt.filter((t) => tt.has(t)).length >=
+        Math.ceil(nt.length * 0.6);
   });
 }
 
@@ -107,14 +228,19 @@ export async function identifyNation(
     throw new Error("Enter a place name.");
   }
 
+  if (clean.length > 100) {
+    throw new Error("Place name is too long.");
+  }
+
+  // Generate football ratings using Gemini.
+  const stats = await generateStats(clean);
+
   const info: z.infer<typeof schema> = {
     name: clean,
     short:
       clean.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "NAT",
     iso2: null,
-    attack: 45,
-    defense: 45,
-    form: 45,
+    ...stats,
     flagFiles: [
       `Flag of ${clean}.svg`,
       `Flag of ${clean}.png`,
