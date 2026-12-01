@@ -9,12 +9,13 @@ export function Flag({ src, alt = "", className = "", loading }: {
   const irregular = /\/np\.png|x-ohio|Flag_of_Ohio|Flag_of_Nepal/.test(src);
   return (
     <span className={`sim-flag ${className}`} data-irregular={irregular}>
+      <span className="sim-flag-surface" style={{ "--flag-ratio": ratio, "--flag-mask": `url(${JSON.stringify(src)})` } as React.CSSProperties}>
       <img src={src} alt={alt} loading={loading}
-        style={{ "--flag-ratio": ratio } as React.CSSProperties}
         onLoad={(event) => {
           const image = event.currentTarget;
           if (image.naturalWidth > 0 && image.naturalHeight > 0) setDimensions({ src, ratio: image.naturalWidth / image.naturalHeight });
         }} />
+      </span>
     </span>
   );
 }

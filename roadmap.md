@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Fix continent button layout and stop feedback, replace app icons with uploaded artwork, and verify shared glass flags on phone/desktop
 - [ ] Add continent-wide subdivision imports, including Antarctic sectors; verify signed-in preview, creation and cancellation
 - [ ] Refine Apple-inspired clicks and goal chimes; verify audio playback and mute
 - [ ] Add glide-to-select dock and richer Liquid Glass finish; verify touch, mouse, cancellation and keyboard

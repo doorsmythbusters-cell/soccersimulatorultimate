@@ -183,6 +183,8 @@
   --sim-control-pressed: inset 0 2px 6px color-mix(in oklch, var(--sim-start) 16%, transparent);
   --sim-control-glow: 0 0 0 3px color-mix(in oklch, var(--sim-start) 16%, transparent);
   --sim-flag-shadow: 0 3px 8px color-mix(in oklch, var(--sim-ink) 10%, transparent);
+  --sim-flag-sheen: linear-gradient(145deg, color-mix(in oklch, var(--sim-paper) 38%, transparent), transparent 38%, transparent 64%, color-mix(in oklch, var(--sim-paper) 14%, transparent));
+  --sim-flag-rim: inset 0 1px 1px color-mix(in oklch, var(--sim-paper) 85%, transparent), inset 0 -1px 2px color-mix(in oklch, var(--sim-ink) 20%, transparent);
   --sim-primary-glass: linear-gradient(160deg, oklch(64% 0.17 150), var(--sim-start));
   --sim-overlay: color-mix(in oklch, var(--sim-ink) 16%, transparent);
   --sim-dock-glass: linear-gradient(155deg, color-mix(in oklch, var(--sim-paper) 82%, transparent), color-mix(in oklch, var(--sim-paper) 42%, transparent) 55%, color-mix(in oklch, var(--sim-paper) 68%, transparent));
@@ -229,9 +231,15 @@ input.sim-select { background: var(--sim-glass); border-color: var(--sim-line); 
 .sim-toggle-track[data-checked="true"] .sim-toggle-thumb { transform: translateX(18px); }
 /* The slot is stable; only the actual image is rounded, at its natural ratio. */
 .sim-flag { display: inline-grid; place-items: center; container-type: size; overflow: visible; vertical-align: middle; }
-.sim-flag > img { display: block; align-self: center; justify-self: center; width: min(100cqw, calc(100cqh * var(--flag-ratio, 1.5))); height: min(100cqh, calc(100cqw / var(--flag-ratio, 1.5))); max-width: 100%; max-height: 100%; object-fit: contain; border-radius: min(5px, 18cqh); box-shadow: var(--sim-flag-shadow); }
-.sim-team-flag > img { border-radius: min(12px, 12cqh); }
-.sim-flag[data-irregular="true"] > img { border-radius: 0; box-shadow: none; }
+.sim-flag-surface { position: relative; display: block; align-self: center; justify-self: center; width: min(100cqw, calc(100cqh * var(--flag-ratio, 1.5))); height: min(100cqh, calc(100cqw / var(--flag-ratio, 1.5))); max-width: 100%; max-height: 100%; border-radius: min(5px, 18cqh); box-shadow: var(--sim-flag-shadow); }
+.sim-flag-surface > img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.sim-flag-surface::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: var(--sim-flag-sheen); box-shadow: var(--sim-flag-rim); }
+.sim-team-flag .sim-flag-surface { border-radius: min(12px, 12cqh); }
+.sim-flag[data-irregular="true"] .sim-flag-surface { border-radius: 0; box-shadow: none; }
+.sim-flag[data-irregular="true"] .sim-flag-surface::after { mask-image: var(--flag-mask); mask-size: 100% 100%; mask-repeat: no-repeat; box-shadow: none; }
+.sim-subdivision-actions .sim-control { display: flex; align-items: center; justify-content: center; min-height: 48px; width: 100%; gap: 8px; padding: 12px 16px; font-size: 14px; line-height: 1.4; white-space: normal; }
+.sim-subdivision-actions .sim-control svg { flex-shrink: 0; }
+.sim-subdivision-actions .sim-control:disabled { opacity: .5; cursor: not-allowed; }
 .sim-scoreboard { min-height: 126px; }
 .sim-score-divider { color: var(--muted-foreground); font-weight: 300; }
 .sim-score { display: inline-block; font-variant-numeric: tabular-nums; animation: sim-score-bounce 420ms ease; }

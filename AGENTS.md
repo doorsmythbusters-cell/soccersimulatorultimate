@@ -17,7 +17,7 @@
 - Match engine, records and VAR logic live in pure modules under `src/lib/` (engine.ts, tournament.ts) so they stay unit-testable in `src/test/sim-rules.test.ts`.
 - Custom-nation AI (flag lookup + AI-designed fallback flag) runs only server-side in `src/lib/nation-ai.server.ts`, called via `nations.functions.ts`; generated flags are stored as data URLs because public storage buckets are blocked.
 - Simulator controls use the shared Button's sim variant and global sim tokens for consistent tactile feedback without altering match logic; respect reduced-motion preferences.
-- All flag views use the shared Flag component with stable slots and explicitly fitted width and height derived from intrinsic image proportions; grid auto-sizing must not distort images or hide rounded corners.
+- All flag views use the shared Flag component with intrinsically fitted glass surfaces; highlights never alter source assets, and irregular flags mask their shine to their original outline.
 - All simulator pages use the shared GlassDock for consistent navigation; homepage hash actions open menu/search when arriving from another mode.
 - Dock pointer gestures preview a shared fractional-position glass lens and navigate only on release; normal links retain keyboard activation, and cancellation restores the current view.
 - Combined nation rosters use the pure uniqueNations helper to collapse normalized name or ID duplicates, preferring the first built-in entry without deleting saved rows or historical IDs.
