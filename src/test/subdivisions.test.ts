@@ -12,7 +12,11 @@ describe("Continent subdivision imports", () => {
     expect(subdivisionNames("South America")).toContain("São Paulo (Brazil)");
     for (const continent of CONTINENTS) {
       const names = subdivisionNames(continent);
-      expect(names.length).toBe(subdivisionCatalog[continent].length);
+      // ISO codes can share a display name; the importer intentionally collapses them.
+      const catalogNames = subdivisionCatalog[continent].map((entry) =>
+        (entry.country === "Antarctica" ? entry.name : `${entry.name} (${entry.country})`).normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase(),
+      );
+      expect(names.length).toBe(new Set(catalogNames).size);
       expect(new Set(names).size).toBe(names.length);
       expect(names.every((name) => name.length <= 80)).toBe(true);
     }

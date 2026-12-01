@@ -1,6 +1,6 @@
 # Roadmap
-- [ ] Fix continent button layout and stop feedback, replace app icons with uploaded artwork, and verify shared glass flags on phone/desktop
-- [ ] Add continent-wide subdivision imports, including Antarctic sectors; verify signed-in preview, creation and cancellation
+- [x] Fix continent button layout and stop feedback, replace app icons with uploaded artwork, and verify shared glass flags on phone/desktop with a temporary signed-in account
+- [ ] Remove AI-credit dependency from continent imports; signed-in controls verified, full import/cancellation still needs that separate change
 - [ ] Refine Apple-inspired clicks and goal chimes; verify audio playback and mute
 - [ ] Add glide-to-select dock and richer Liquid Glass finish; verify touch, mouse, cancellation and keyboard
 - [ ] Confirm subjective click/goal sound quality — requires listening feedback; existing audio unchanged in this visual update
