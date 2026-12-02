@@ -1,6 +1,8 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText, Output } from "ai";
 import { z } from "zod";
+import catalog from "./subdivisions-data.json";
+import { isFlagMap, freeRating, shortCode, placeholderFlag } from "./nation-free";
 
 const schema = z.object({
   name: z.string(),
@@ -46,12 +48,13 @@ function relevantTo(title: string, names: string[]) {
   });
 }
 
-async function commonsSearch(q: string, names: string[]): Promise<string | null> {
+async function commonsSearch(q: string, names: string[], strict = false): Promise<string | null> {
   const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=10&srsearch=${encodeURIComponent(q)}`;
   const r = await fetch(u, { headers: { "User-Agent": "MatchdaySim/1.0" } });
   if (!r.ok) return null;
   const j = (await r.json()) as { query?: { search?: { title: string }[] } };
-  const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) => /flag/i.test(t) && /\.(svg|png|jpe?g)$/i.test(t) && relevantTo(t, names));
+  const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) => /flag/i.test(t) && /\.(svg|png|jpe?g)$/i.test(t) && !isFlagMap(t) && !(strict && /propos|unofficial|war flag|historic/i.test(t)) && relevantTo(t, names));
+  hits.sort((a, b) => Number(/^File:Flag of /i.test(b)) - Number(/^File:Flag of /i.test(a)));
   for (const h of hits.slice(0, 3)) {
     const url = await commonsUrl(h);
     if (url) return url;
@@ -64,7 +67,7 @@ async function flagcdnOk(code: string) {
   return r.ok;
 }
 
-export async function identifyNation(input: string, ownFlagUrl?: string) {
+async function aiIdentify(input: string, ownFlagUrl?: string) {
   const apiKey = process.env['LOVABLE_API_KEY'];
   if (!apiKey) throw new Error("AI is not configured.");
   const provider = createOpenAI({
@@ -94,15 +97,10 @@ export async function identifyNation(input: string, ownFlagUrl?: string) {
   // Unofficial / specific flags first (Commons), then ISO, then search.
   let flag: string | null = ownFlagUrl ?? null;
   const names = [info.name, input];
-  if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names))) if ((flag = await commonsUrl(f))) break;
+  if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names) && !isFlagMap(f))) if ((flag = await commonsUrl(f))) break;
   if (!flag) for (const q of info.searchTerms) if ((flag = await commonsSearch(q, names))) break;
   if (!flag && info.iso2 && (await flagcdnOk(info.iso2.toLowerCase()))) flag = `https://flagcdn.com/w320/${info.iso2.toLowerCase()}.png`;
-  // No real (even unofficial) flag exists online: have AI design an unofficial one
-  // rather than falling back to the parent territory's flag.
-  if (!flag) flag = await generateFlag(apiKey, info.name).catch(() => null);
-  if (!flag) for (const f of info.flagFiles) if ((flag = await commonsUrl(f))) break;
-  if (!flag) flag = await commonsSearch(`Flag of ${info.name}`, []);
-  if (!flag) throw new Error(`Couldn't find any flag for ${info.name}.`);
+  if (!flag) flag = placeholderFlag(info.name);
 
   const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
   return {
@@ -115,21 +113,38 @@ export async function identifyNation(input: string, ownFlagUrl?: string) {
   };
 }
 
-async function generateFlag(apiKey: string, name: string): Promise<string | null> {
-  const r = await fetch("https://ai.gateway.lovable.dev/v1/images/generations", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: "openai/gpt-image-2.5-sunburst",
-      prompt: `A flat, unofficial national flag for "${name}", designed like a real vexillological flag: simple bold shapes and colours inspired by its geography and identity, full-bleed 3:2 rectangle filling the entire image edge to edge, no border, no pole, no text, no lettering, no background, no waving, no shadows.`,
-      size: "1536x1024",
-      quality: "low",
-      output_format: "jpeg",
-      output_compression: 60,
-    }),
-  });
-  if (!r.ok) return null;
-  const j = (await r.json()) as { data?: { b64_json?: string }[] };
-  const b64 = j.data?.[0]?.b64_json;
-  return b64 ? `data:image/jpeg;base64,${b64}` : null;
+type Sub = { code: string; name: string; country: string };
+const SUBS = new Map<string, Sub>();
+for (const list of Object.values(catalog as Record<string, Sub[]>))
+  for (const e of list) SUBS.set((e.country === "Antarctica" ? e.name : `${e.name} (${e.country})`).toLowerCase(), e);
+
+/** Free lookup: Wikimedia/FlagCDN only, no AI credits. Returns null flag when nothing real is found. */
+async function freeIdentify(input: string, ownFlagUrl?: string) {
+  const sub = SUBS.get(input.trim().toLowerCase());
+  const place = sub ? sub.name : input.trim();
+  const names = sub ? [sub.name] : [place];
+  let flag: string | null = ownFlagUrl ?? null;
+  const exact = sub
+    ? [`Flag of ${sub.name} (${sub.country}).svg`, `Flag of ${sub.name} Province.svg`, `Flag of ${sub.name}, ${sub.country}.svg`, `Flag of ${sub.name}.svg`]
+    : [`Flag of ${place}.svg`, `Flag of the ${place}.svg`, `Flag of ${place}.png`];
+  for (const t of exact) { if (flag) break; flag = await commonsUrl(t).catch(() => null); }
+  if (!flag && sub && sub.code && (await flagcdnOk(sub.code.toLowerCase()).catch(() => false))) flag = `https://flagcdn.com/w320/${sub.code.toLowerCase()}.png`;
+  const queries = sub ? [`Flag of ${sub.name} ${sub.country}`, `Flag of ${sub.name}`] : [`Flag of ${place}`, `${place} flag`];
+  for (const q of queries) { if (flag) break; flag = await commonsSearch(q, names, Boolean(sub)).catch(() => null); }
+  return {
+    name: input.trim().slice(0, 60),
+    short: shortCode(place),
+    flag_url: flag,
+    ...freeRating(input, Boolean(sub)),
+  };
+}
+
+export async function identifyNation(input: string, ownFlagUrl?: string) {
+  const free = await freeIdentify(input, ownFlagUrl);
+  if (free.flag_url) return { ...free, flag_url: free.flag_url };
+  // Continent subdivisions never use AI; typed names try AI once, then fall back.
+  if (!SUBS.has(input.trim().toLowerCase())) {
+    try { return await aiIdentify(input, ownFlagUrl); } catch { /* out of credits or AI error: use free result */ }
+  }
+  return { ...free, flag_url: placeholderFlag(free.name) };
 }

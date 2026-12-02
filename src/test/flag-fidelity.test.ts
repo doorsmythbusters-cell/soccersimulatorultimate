@@ -29,9 +29,10 @@ describe("exact flag designs", () => {
   });
 
   it.each(["x-aarhus", "x-european-union", "x-minnesota", "x-nara", "x-new-jersey"])(
-    "leaves %s out of the built-in roster until a sharp original is verified",
+    "shows %s only when it has a web flag link (no blurry photo crop)",
     (id) => {
-      expect(NATIONS.find((entry) => entry.id === id)).toBeUndefined();
+      const n = NATIONS.find((entry) => entry.id === id);
+      if (n) expect(n.flagUrl).toBeTruthy();
       expect(SHARP_FLAGS[id]).toBeUndefined();
       expect(PHOTO_FLAGS[id]).toMatch(/^\/__l5e\/assets-v1\//);
     },

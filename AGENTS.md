@@ -15,7 +15,7 @@
 - Match history persists locally through the shared extras hook, preserving per-leg scores and shootout orientation for rivalry and rematches.
 - Imported flags prefer CDN-hosted SVG originals recorded in the sharp-flag provenance manifest only after visual verification against the screenshot coordinate manifest; unmatched designs retain photo assets to prevent guessed replacements.
 - Match engine, records and VAR logic live in pure modules under `src/lib/` (engine.ts, tournament.ts) so they stay unit-testable in `src/test/sim-rules.test.ts`.
-- Custom-nation AI (flag lookup + AI-designed fallback flag) runs only server-side in `src/lib/nation-ai.server.ts`, called via `nations.functions.ts`; generated flags are stored as data URLs because public storage buckets are blocked.
+- Adding nations is free-first: `nation-ai.server.ts` tries Wikimedia/FlagCDN lookups (pure helpers in `nation-free.ts`, flag maps rejected) before any AI; continent subdivisions never call AI, typed names call AI once and fall back to a neutral placeholder flag, so imports never stop on missing credits. No AI-drawn flags.
 - Simulator controls use the shared Button's sim variant and global sim tokens for consistent tactile feedback without altering match logic; respect reduced-motion preferences.
 - All flag views use the shared Flag component with intrinsically fitted glass surfaces; highlights never alter source assets, and irregular flags mask their shine to their original outline.
 - All simulator pages use the shared GlassDock for consistent navigation; homepage hash actions open menu/search when arriving from another mode.
