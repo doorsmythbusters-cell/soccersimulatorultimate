@@ -207,10 +207,10 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
   const cleanName = place.replace(/\[.*?\]|\(.*?\)/g, "").trim();
   const names = sub ? [cleanName, sub.name] : [cleanName];
   let flag: string | null = ownFlagUrl ?? null;
-
   // 1. Direct code override (Antarctica sectors + major regional flags)
-  if (!flag && sub && SUBDIVISION_OVERRIDES[sub.code]) {
-    flag = await commonsUrl(SUBDIVISION_OVERRIDES[sub.code]).catch(() => null);
+  const override = sub ? SUBDIVISION_OVERRIDES[sub.code] : undefined;
+  if (!flag && override) {
+    flag = await commonsUrl(override).catch(() => null);
   }
 
   // 2. Official ISO flagcdn support (US states like us-tx, etc.)
