@@ -36,7 +36,7 @@ async function commonsUrl(title: string): Promise<string | null> {
   return page.imageinfo?.[0]?.thumburl ?? page.imageinfo?.[0]?.url ?? null;
 }
 
-const GENERIC = new Set(["the", "of", "and", "island", "islands", "flag", "republic", "svg", "png", "de", "la", "del", "do", "da", "provincia", "estado"]);
+const GENERIC = new Set(["the", "of", "and", "island", "islands", "flag", "republic", "svg", "png", "gif", "de", "la", "del", "do", "da", "provincia", "estado", "region", "voblast"]);
 const tokens = (x: string) =>
   x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\bst\b\.?/g, "saint").split(/[^a-z]+/).filter((t) => t.length >= 3 && !GENERIC.has(t));
 
@@ -45,24 +45,32 @@ function relevantTo(title: string, names: string[]) {
   const tt = new Set(tokens(title));
   return names.some((n) => {
     const nt = tokens(n);
-    return nt.length > 0 && nt.filter((t) => tt.has(t)).length >= Math.ceil(nt.length * 0.6);
+    return nt.length > 0 && nt.filter((t) => tt.has(t)).length >= Math.ceil(nt.length * 0.5);
   });
 }
 
-async function commonsSearch(q: string, names: string[], strict = false): Promise<string | null> {
-  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=10&srsearch=${encodeURIComponent(q)}`;
+async function commonsSearch(q: string, names: string[]): Promise<string | null> {
+  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=15&srsearch=${encodeURIComponent(q)}`;
   const r = await fetch(u, { headers: { "User-Agent": "MatchdaySimApp/1.0 (https://soccersimulatorultimate.lovable.app)" } });
   if (!r.ok) return null;
   const j = (await r.json()) as { query?: { search?: { title: string }[] } };
   const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) =>
-    /(flag|bandera|bandeira|drapeau|flagge|fahne|vlag)/i.test(t) &&
-    /\.(svg|png|jpe?g)$/i.test(t) &&
+    /(flag|bandera|bandeira|drapeau|flagge|fahne|vlag|coat of arms|coat_of_arms|emblem|escudo|blason|wappen|seal)/i.test(t) &&
+    /\.(svg|png|jpe?g|gif|webp)$/i.test(t) &&
     !isFlagMap(t) &&
-    !(strict && /propos|unofficial|war flag|historic/i.test(t)) &&
     relevantTo(t, names)
   );
-  hits.sort((a, b) => Number(/^File:(Flag of|Bandera de|Bandeira de)/i.test(b)) - Number(/^File:(Flag of|Bandera de|Bandeira de)/i.test(a)));
-  for (const h of hits.slice(0, 3)) {
+  // Sort priority: 1) Official & local flags, 2) Proposed/fan flags, 3) Coats of arms / seals
+  hits.sort((a, b) => {
+    const scoreA = Number(/^File:(Flag of|Bandera de|Bandeira de|Drapeau)/i.test(a)) * 3 +
+                   Number(/(flag|bandera)/i.test(a)) * 2 +
+                   Number(/(coat of arms|emblem|seal)/i.test(a));
+    const scoreB = Number(/^File:(Flag of|Bandera de|Bandeira de|Drapeau)/i.test(b)) * 3 +
+                   Number(/(flag|bandera)/i.test(b)) * 2 +
+                   Number(/(coat of arms|emblem|seal)/i.test(b));
+    return scoreB - scoreA;
+  });
+  for (const h of hits.slice(0, 4)) {
     const url = await commonsUrl(h);
     if (url) return url;
   }
@@ -205,8 +213,10 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
   const sub = SUBS.get(input.trim().toLowerCase());
   const place = sub ? sub.name : input.trim();
   const cleanName = place.replace(/\[.*?\]|\(.*?\)/g, "").trim();
-  const names = sub ? [cleanName, sub.name] : [cleanName];
+  const baseName = cleanName.replace(/,\s*[^,]+$/, "").trim();
+  const names = sub ? [cleanName, baseName, sub.name] : [cleanName, baseName];
   let flag: string | null = ownFlagUrl ?? null;
+
   // 1. Direct code override (Antarctica sectors + major regional flags)
   const override = sub ? SUBDIVISION_OVERRIDES[sub.code] : undefined;
   if (!flag && override) {
@@ -229,30 +239,48 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
         `Flag of ${cleanName} Department.svg`,
         `Flag of ${cleanName}, ${sub.country}.svg`,
         `Flag of ${cleanName}.svg`,
+        `Flag of ${baseName}.svg`,
         `Flag of the ${cleanName}.svg`,
       ]
-    : [`Flag of ${cleanName}.svg`, `Flag of the ${cleanName}.svg`, `Flag of ${cleanName}.png`];
+    : [`Flag of ${cleanName}.svg`, `Flag of ${baseName}.svg`, `Flag of the ${cleanName}.svg`, `Flag of ${cleanName}.png`];
 
   for (const t of exact) {
     if (flag) break;
     flag = await commonsUrl(t).catch(() => null);
   }
 
-  // 4. Commons search (supports multilingual flag, bandera, bandeira, drapeau)
+  // 4. Commons deep search: includes proposed/fan-made flags, .gif/.webp, and coats of arms
   const queries = sub
     ? [
         `Flag of ${cleanName} ${sub.country}`,
-        `Flag of ${cleanName}`,
-        `${cleanName} flag`,
+        `"${cleanName}" flag`,
+        `"${baseName}" flag`,
+        `"${cleanName}" proposed flag`,
+        `"${cleanName}" unofficial flag`,
+        `"${cleanName}" coat of arms`,
+        `"${cleanName}" emblem`,
         `Bandera de ${cleanName}`,
         `Bandeira de ${cleanName}`,
         `Drapeau ${cleanName}`,
       ]
-    : [`Flag of ${cleanName}`, `${cleanName} flag`];
+    : [`"${cleanName}" flag`, `"${baseName}" flag`, `"${cleanName}" coat of arms`];
 
   for (const q of queries) {
     if (flag) break;
-    flag = await commonsSearch(q, names, Boolean(sub)).catch(() => null);
+    flag = await commonsSearch(q, names).catch(() => null);
+  }
+
+  // 5. Parent country flag: if no regional or fan flag exists in the world, use official national flag
+  if (!flag && sub && sub.code) {
+    const countryCode = sub.code.split("-")[0]?.toLowerCase();
+    if (countryCode && (await flagcdnOk(countryCode).catch(() => false))) {
+      flag = `https://flagcdn.com/w320/${countryCode}.png`;
+    }
+  }
+
+  // 6. Absolute last resort: stand-in placeholder
+  if (!flag) {
+    flag = placeholderFlag(input.trim());
   }
 
   return {
