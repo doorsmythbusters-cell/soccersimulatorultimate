@@ -5,6 +5,20 @@ export type Continent = typeof CONTINENTS[number];
 export const subdivisionCatalog = catalog;
 export const normalizeNationName = (name: string) => name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
 
+const ALL_SUB_NAMES = new Set<string>();
+for (const list of Object.values(catalog as Record<string, { name: string; country: string }[]>)) {
+  for (const e of list) {
+    const formatted = e.country === "Antarctica" ? e.name : `${e.name} (${e.country})`;
+    ALL_SUB_NAMES.add(normalizeNationName(formatted));
+    ALL_SUB_NAMES.add(normalizeNationName(e.name));
+  }
+}
+
+export function isSubdivisionName(name: string): boolean {
+  const norm = normalizeNationName(name);
+  return ALL_SUB_NAMES.has(norm) || /\(.*?\)$/.test(name.trim());
+}
+
 export function subdivisionNames(continent: Continent, existing: readonly string[] = []) {
   const seen = new Set(existing.map(normalizeNationName));
   return catalog[continent].flatMap((entry) => {
