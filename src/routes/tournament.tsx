@@ -27,9 +27,9 @@ export const Route = createFileRoute("/tournament")({
   head: () => ({
     meta: [
       { title: "Tournament Mode — Matchday Sim" },
-      { name: "description", content: "Build a knockout tournament with up to 64 nations, watch every match live or simulate rounds instantly." },
+      { name: "description", content: "Build a knockout tournament with up to 10,000 nations, watch every match live or simulate rounds instantly." },
       { property: "og:title", content: "Tournament Mode — Matchday Sim" },
-      { property: "og:description", content: "Up to 64 nations, knockout bracket, penalties and VAR." },
+      { property: "og:description", content: "Up to 10,000 nations, knockout bracket, penalties and VAR." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -101,7 +101,6 @@ function TournamentPage() {
   const apply = (base: Tournament, m: TMatch, res: TResult, rec: Records) => {
     const home = m.homeId ? base.teams[m.homeId] : undefined, away = m.awayId ? base.teams[m.awayId] : undefined;
     if (!home || !away) return { t: base, rec };
-    // Live matches archive in their overlay; instant results archive here.
     if (!watching) {
       try {
         const team = (n: Nation) => ({ id: n.id, name: n.name, short: n.short });
@@ -139,7 +138,7 @@ function TournamentPage() {
     const r = apply(t, m, simResult(t, m), records);
     finishWith(r.t, r.rec);
   };
-  const simRound = (all: boolean) => {
+  const simRound = (allRounds: boolean) => {
     if (!t) return;
     let cur = t, rec = records;
     const ri = currentRoundIndex(t);
@@ -151,7 +150,7 @@ function TournamentPage() {
         cur = out.t;
         rec = out.rec;
       }
-      if (!all) break;
+      if (!allRounds) break;
     }
     finishWith(cur, rec);
   };
@@ -176,9 +175,18 @@ function TournamentPage() {
               <span className="sim-text text-sm">
                 {selected.length}/{MAX_TEAMS} NATIONS
               </span>
-              <Button variant="sim" onClick={() => setSelected([])} className="sim-text text-xs underline opacity-80">
-                CLEAR
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="sim"
+                  onClick={() => setSelected([...all])}
+                  className="sim-text text-xs underline opacity-80"
+                >
+                  SELECT ALL ({all.length})
+                </Button>
+                <Button variant="sim" onClick={() => setSelected([])} className="sim-text text-xs underline opacity-80">
+                  CLEAR
+                </Button>
+              </div>
             </div>
             <Button variant="sim" onClick={() => setPicking(true)} className="sim-box sim-text h-12 text-base">
               + PICK NATIONS
@@ -238,7 +246,7 @@ function TournamentPage() {
             {champ && (
               <div className="sim-panel sim-pop flex flex-col items-center gap-2 p-4 text-center">
                 <span className="sim-text sim-gold-text text-sm">{t.name.toUpperCase()} CHAMPIONS</span>
-                <Flag src={flagSrc(champ)} alt={`${champ.name} flag`} className="aspect-[3/2] w-40  drop-shadow-lg" />
+                <Flag src={flagSrc(champ)} alt={`${champ.name} flag`} className="aspect-[3/2] w-40 drop-shadow-lg" />
                 <span className="sim-text sim-gold-text text-3xl">🏆 {champ.name.toUpperCase()}</span>
               </div>
             )}
@@ -264,7 +272,8 @@ function TournamentPage() {
                 </Button>
               </div>
             )}
-            <Button variant="sim"
+            <Button
+              variant="sim"
               onClick={() => {
                 if (champ || confirm("Abandon this tournament?")) persist(null);
               }}
