@@ -1,123 +1,107 @@
-import { useState, useRef } from "react";
-import { Link } from "@tanstack/react-router";
+import { Flag } from "@/components/sim/Flag";
 import { Button } from "@/components/ui/button";
-import { Flag } from "./Flag";
+import { useRef, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import { addCustomNation, refreshCustomNationFlag, deleteContinentNations } from "@/lib/nations.functions";
+import { addCustomNation, refreshCustomNationFlag } from "@/lib/nations.functions";
 import type { CustomRow } from "@/lib/sim-store";
-import { ArrowLeftRight, Scale, History, Zap, Shuffle, Timer, Trophy, Volume2, VolumeX, Music2, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Scale, History, Zap, Shuffle, Timer, Trophy, Volume2, VolumeX, Music2, RefreshCw } from "lucide-react";
 import { playSound, unlockAudio } from "@/lib/sim-audio";
 import { SubdivisionImport } from "./SubdivisionImport";
 import { NATIONS } from "@/lib/nations";
 import { uniqueImportNames } from "@/lib/subdivisions";
 
-interface Props {
-  user: { email?: string | null } | null;
-  rows: CustomRow[];
-  reload: () => void;
-  onClose: () => void;
-  onMatchCentre: () => void;
-  onSound: () => void;
-  sound: boolean;
-  onSwap: () => void;
-  onBalanced: () => void;
-  onInstant: () => void;
-  onSurprise: () => void;
-  onExtraTime: () => void;
-  extraTime: boolean;
-  live: boolean;
-}
-
 export function MenuDialog({
+  open,
+  onClose,
   user,
   rows,
   reload,
-  onClose,
-  onMatchCentre,
-  onSound,
-  sound,
-  onSwap,
-  onBalanced,
-  onInstant,
-  onSurprise,
-  onExtraTime,
-  extraTime,
-  live,
-}: Props) {
-  const [tab, setTab] = useState<"account" | "nations">("nations");
+  sound, onSound, live, onMatchCentre, onSwap, onBalanced, onInstant, onSurprise, extraTime, onExtraTime,
+}: {
+  open: boolean;
+  onClose: () => void;
+  user: User | null;
+  rows: CustomRow[];
+  reload: () => void;
+  sound: boolean; onSound: () => void; live: boolean;
+  onMatchCentre: () => void; onSwap: () => void; onBalanced: () => void; onInstant: () => void; onSurprise: () => void; extraTime: boolean; onExtraTime: () => void;
+}) {
+  const [tab, setTab] = useState<"account" | "nations">("account");
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
-  const [name, setName] = useState("");
-  const [flagUrl, setFlagUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
-  const importing = useRef(false);
+  const [name, setName] = useState("");
+  const [flagUrl, setFlagUrl] = useState("");
   const stopImport = useRef(false);
-
+  const importing = useRef(false);
   const add = useServerFn(addCustomNation);
   const refreshFlag = useServerFn(refreshCustomNationFlag);
-  const deleteContinents = useServerFn(deleteContinentNations);
+  if (!open) return null;
 
   const auth = async () => {
     setBusy(true);
     setMsg("");
-    const fn = mode === "in" ? supabase.auth.signInWithPassword : supabase.auth.signUp;
-    const { error } = await fn({ email, password });
-    if (error) setMsg(error.message);
-    else if (mode === "up") setMsg("Check your email to confirm your account.");
+    const r =
+      mode === "in"
+        ? await supabase.auth.signInWithPassword({ email, password })
+        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
     setBusy(false);
+    if (r.error) setMsg(r.error.message);
+    else if (mode === "up" && !r.data.session) setMsg("Check your email to confirm your account.");
   };
   const google = async () => {
-    const { error } = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}/`,
-    });
-    if (error) setMsg(error.message);
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    if (r.error) setMsg(String(r.error.message ?? r.error));
   };
-
-  const addNation = async (explicitBatch?: string[]) => {
-    const names = explicitBatch ?? uniqueImportNames(name.split(","));
+  const addNation = async (requestedNames?: readonly string[]) => {
+    if (importing.current) return;
+    const names = uniqueImportNames(requestedNames ?? name.split(","));
     if (!names.length) return;
-    setBusy(true);
-    setMsg("");
+    const flags = requestedNames ? [] : flagUrl.split(",").map((s) => s.trim());
     importing.current = true;
     stopImport.current = false;
-    let added = 0;
-    const urls = flagUrl ? flagUrl.split(",").map((s) => s.trim()) : [];
+    setBusy(true);
+    setMsg("");
+    let completed = 0;
     for (let i = 0; i < names.length; i++) {
       if (stopImport.current) break;
-      const cur = names[i];
-      if (!cur) continue;
-      setProgress(names.length > 1 ? `${i + 1}/${names.length}: ${cur}` : cur);
+      setProgress(`${i + 1}/${names.length}: ${names[i]}`);
       try {
-        await add({ data: { name: cur, flagUrl: urls[i] } });
-        added++;
+        const nationName = names[i];
+        if (!nationName) continue;
+        const ownFlag = flags[i];
+        await add({ data: { name: nationName, ...(ownFlag ? { flagUrl: ownFlag } : {}) } });
+        reload();
+        completed++;
       } catch (e) {
-        setMsg(e instanceof Error ? e.message : "Couldn't add nation.");
-        if (names.length === 1) break;
+        setMsg(`${names[i]} — ${e instanceof Error ? e.message : "Failed"}. Import paused; remaining names are kept below.`);
+        break;
       }
     }
     setProgress("");
     setBusy(false);
     importing.current = false;
-    setName("");
-    setFlagUrl("");
-    reload();
-    if (names.length > 1) {
-      setMsg(`${stopImport.current ? "Stopped. " : ""}Added ${added} of ${names.length} nations.`);
-    }
+    setName(names.slice(completed).join(", "));
+    setFlagUrl(flags.slice(completed).join(", "));
+    if (completed === names.length) setMsg(`Added ${completed} nation${completed === 1 ? "" : "s"}.`);
+    else if (stopImport.current) setMsg(`Stopped after ${completed} additions. ${names.length - completed} names remain below.`);
   };
-
   const refreshFlags = async () => {
-    if (!rows.length || busy) return;
-    setBusy(true);
-    setMsg("");
+    if (importing.current || !rows.length) return;
     importing.current = true;
     stopImport.current = false;
-    let changed = 0, failed = 0, processed = 0;
+    setBusy(true);
+    setMsg("");
+    let changed = 0;
+    let failed = 0;
+    let processed = 0;
     for (let i = 0; i < rows.length; i++) {
       if (stopImport.current) break;
       const row = rows[i];
@@ -125,10 +109,7 @@ export function MenuDialog({
       setProgress(`Refreshing ${i + 1}/${rows.length}: ${row.name}`);
       try {
         const result = await refreshFlag({ data: { id: row.id } });
-        if (result.changed && result.flagUrl) {
-          changed++;
-          row.flag_url = result.flagUrl;
-        }
+        if (result.changed) changed++;
       } catch {
         failed++;
       }
@@ -140,23 +121,6 @@ export function MenuDialog({
     reload();
     setMsg(`${stopImport.current ? "Stopped. " : ""}Updated ${changed} flag${changed === 1 ? "" : "s"}; ${processed - changed - failed} unchanged${failed ? `; ${failed} failed` : ""}.`);
   };
-
-  const removeAllContinentNations = async () => {
-    if (!confirm("Are you sure you want to remove all imported continent subdivisions? Your other custom nations will stay.")) return;
-    setBusy(true);
-    setProgress("Removing continent subdivisions…");
-    try {
-      const result = await deleteContinents();
-      reload();
-      setMsg(`Removed ${result.deleted} continent subdivision${result.deleted === 1 ? "" : "s"}.`);
-    } catch (err) {
-      setMsg(err instanceof Error ? err.message : "Failed to remove continent subdivisions.");
-    } finally {
-      setBusy(false);
-      setProgress("");
-    }
-  };
-
   const del = async (id: string) => {
     await supabase.from("custom_nations").delete().eq("id", id);
     reload();
@@ -232,16 +196,12 @@ export function MenuDialog({
           (user ? (
             <div className="flex flex-col gap-3">
               <SubdivisionImport existing={[...NATIONS.map((nation) => nation.name), ...rows.map((row) => row.name)]} busy={busy} onImport={(names) => { void addNation(names); }} onStop={() => { stopImport.current = true; }} />
-              
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Button variant="sim" disabled={busy || !rows.length} onClick={() => { void removeAllContinentNations(); }} className="sim-btn-back sim-text flex h-9 items-center gap-2 px-3 text-xs">
-                  <Trash2 size={14} /> Remove continent nations
-                </Button>
+              <div className="flex items-center justify-between gap-3">
+                <p className="sim-text text-xs opacity-80">My nations</p>
                 <Button variant="sim" disabled={busy || !rows.length} onClick={() => { void refreshFlags(); }} className="sim-box sim-text flex h-9 items-center gap-2 px-3 text-xs">
                   <RefreshCw size={14} className={busy ? "animate-spin" : ""} /> Refresh saved flags
                 </Button>
               </div>
-
               <textarea
                 aria-label="Nation names"
                 disabled={busy}
@@ -263,12 +223,12 @@ export function MenuDialog({
                   {busy ? "…" : "ADD"}
                 </Button>
               </div>
-              {busy && <p className="sim-text text-xs opacity-70">{progress ? `Processing ${progress}…` : "Finding the flag… this can take a moment."}</p>}
+              {busy && <p className="sim-text text-xs opacity-70">{progress ? `Finding the flag for ${progress} — one at a time.` : "Finding the flag… this can take up to a minute."}</p>}
               {[...rows]
                 .sort((a, b) => a.name.localeCompare(b.name))
                 .map((r) => (
                   <div key={r.id} className="flex items-center gap-3">
-                    <Flag src={r.flag_url} alt={`${r.name} flag`} className="h-8 w-12" />
+                    <Flag src={r.flag_url} alt={`${r.name} flag`} className="h-8 w-12 " />
                     <span className="sim-text min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]">{r.name}</span>
                     <Button variant="sim" disabled={busy} onClick={() => del(r.id)} className="sim-text text-sm opacity-80" aria-label={`Delete ${r.name}`}>
                       ✕
