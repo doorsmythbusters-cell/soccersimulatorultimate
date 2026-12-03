@@ -1,16 +1,26 @@
 /** Pure helpers for adding nations without AI credits. */
-export const isFlagMap = (title: string) => /map|locator|outline|cartograph|location|orthographic|aerial|satellite|skyline|cityscape/i.test(title);
+export const isFlagMap = (title: string) =>
+  /map|locator|outline|cartograph|location|orthographic|aerial|satellite|skyline|cityscape/i.test(title);
 
-const FLAG_WORD = /(?:^|[\s_()..-])(flag|bandera|bandeira|drapeau|flagge|fahne|vlag|bandiera|flaga|lippu|flamuri|zastava|zászló|bendera)(?:$|[\s_()),.-])/i;
-const NON_FLAG = /(?:^|[\s_-])(?:coat[\s_-]*of[\s_-]*arms|emblem|escudo|blason|wappen|seal|logo|symbol|badge|crest|insignia|armoiries)(?:$|[\s_(),.-])/i;
+const FLAG_WORD =
+  /(?:^|[\s_()..-])(flag|bandera|bandeira|drapeau|flagge|fahne|vlag|bandiera|flaga|lippu|flamuri|zastava|zászló|bendera)(?:$|[\s_()),.-])/i;
+
+const NON_FLAG =
+  /(?:^|[\s_-])(?:coat[\s_-]*of[\s_-]*arms|emblem|escudo|blason|wappen|seal|logo|symbol|badge|crest|insignia|armoiries)(?:$|[\s_(),.-])/i;
+
+// Rejects real-world camera photos of flags flying, on poles, buildings, or fabric
+const PHOTO_WORDS =
+  /(?:^|[\s_()..-])(photo|photograph|flying|waving|flown|pole|flagpole|mast|flutter|fabric|cloth|wrinkled|folded|building|street|crowd|people|person|parade|statue|monument|memorial|scene|real)(?:$|[\s_(),.-])/i;
 
 /**
- * Accept titles that explicitly describe a flag, never maps, places or symbols.
+ * Accept titles that explicitly describe a graphic flag, never maps, photos, places or symbols.
  * Commons filenames are the source of truth; search-result descriptions are not.
  */
 export const isFlagTitle = (title: string) => {
   const clean = title.replace(/^File:/i, "").replace(/\.(?:svg|png|jpe?g|gif|webp)$/i, "");
-  return FLAG_WORD.test(clean) && !isFlagMap(clean) && !NON_FLAG.test(clean);
+  // Block camera JPEG photos of real-world scenes
+  const isJpeg = /\.(?:jpe?g)$/i.test(title);
+  return FLAG_WORD.test(clean) && !isFlagMap(clean) && !NON_FLAG.test(clean) && !PHOTO_WORDS.test(clean) && !isJpeg;
 };
 
 export const isPlaceholderFlag = (url: string) => url.startsWith("data:image/svg+xml");
