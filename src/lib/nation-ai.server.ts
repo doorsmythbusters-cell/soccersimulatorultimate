@@ -199,7 +199,7 @@ for (const list of Object.values(catalog as Record<string, Sub[]>))
     if (!SUBS.has(e.name.toLowerCase())) SUBS.set(e.name.toLowerCase(), e);
   }
 
-/** Free lookup: Wikimedia/FlagCDN only, no AI credits. Returns null flag when nothing real is found. */
+/** Free lookup: Wikimedia/FlagCDN only, no AI credits. Uses parent country flag as last resort before neutral stand-in. */
 async function freeIdentify(input: string, ownFlagUrl?: string) {
   const sub = SUBS.get(input.trim().toLowerCase());
   const place = sub ? sub.name : input.trim();
@@ -262,7 +262,19 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
     flag = await commonsSearch(q, names).catch(() => null);
   }
 
-  // 5. Absolute last resort: a neutral stand-in, never a parent flag or symbol.
+  // 5. Parent nation flag fallback (last resort before placeholder)
+  if (!flag && sub) {
+    const countryCode = sub.code?.split("-")[0]?.toLowerCase();
+    if (countryCode && (await flagcdnOk(countryCode).catch(() => false))) {
+      flag = `https://flagcdn.com/w320/${countryCode}.png`;
+    } else if (sub.country) {
+      flag =
+        (await commonsUrl(`Flag of ${sub.country}.svg`).catch(() => null)) ||
+        (await commonsUrl(`Flag of the ${sub.country}.svg`).catch(() => null));
+    }
+  }
+
+  // 6. Absolute last resort: neutral placeholder
   if (!flag) {
     flag = placeholderFlag(input.trim());
   }
