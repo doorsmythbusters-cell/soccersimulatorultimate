@@ -68,6 +68,16 @@ const blankStats = (): Stats => ({
   passAccuracy: 0,
 });
 
+/** Custom added-time distribution based on requested probabilities */
+export function randomAddedTime(): number {
+  const r = Math.random();
+  if (r < 0.01) return 15 + Math.floor(Math.random() * 16); // 15-30 mins (1 in 100)
+  if (r < 0.03) return 10 + Math.floor(Math.random() * 6);  // 10-15 mins (1 in 50)
+  if (r < 0.13) return 6 + Math.floor(Math.random() * 5);   // 6-10 mins (1 in 10)
+  if (r < 0.33) return 3 + Math.floor(Math.random() * 4);   // 3-6 mins (1 in 5)
+  return 1 + Math.floor(Math.random() * 3);                 // 1-3 mins (1 in 1)
+}
+
 export function newMatch(): MatchState {
   return {
     minute: 0,
@@ -77,8 +87,8 @@ export function newMatch(): MatchState {
     home: blankStats(),
     away: blankStats(),
     phase: "first",
-    added1: 1 + Math.floor(Math.random() * 4),
-    added2: 2 + Math.floor(Math.random() * 6),
+    added1: randomAddedTime(),
+    added2: randomAddedTime(),
     extra: 0,
   };
 }
