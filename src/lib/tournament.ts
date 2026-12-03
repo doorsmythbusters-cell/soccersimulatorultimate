@@ -1,7 +1,7 @@
 import type { Nation } from "./nations";
 import { strength } from "./engine";
 
-export const MAX_TEAMS = 64;
+export const MAX_TEAMS = 10000;
 export const TOURNAMENT_SAVE_KEY = "matchday-tournament-v1";
 
 export type TResult = { hs: number; as: number; pens: { h: number; a: number } | null; disallowed: number };
