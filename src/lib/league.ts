@@ -67,8 +67,23 @@ export const nextDay = (l: League) => {
   return days.length ? Math.min(...days) : null;
 };
 
-/** Winners first, then runners-up in reverse, so group-mates meet late. */
+/** Qualifies group winners, runners-up, and top 3rd-place teams to reach the next power-of-two bracket without byes. */
 export function qualifiers(l: League): string[] {
   const tables = l.groups.map((g) => standings(g.ids, g.fixtures));
-  return [...tables.map((t) => t[0]!.id), ...tables.map((t) => t[1]?.id).filter((x): x is string => !!x).reverse()];
+  const winners = tables.map((t) => t[0]?.id).filter((x): x is string => !!x);
+  const runnersUp = tables.map((t) => t[1]?.id).filter((x): x is string => !!x);
+
+  const topTwo = [...winners, ...runnersUp.reverse()];
+  const targetSize = 2 ** Math.ceil(Math.log2(topTwo.length));
+  const neededThirds = Math.max(0, targetSize - topTwo.length);
+
+  if (neededThirds === 0) return topTwo;
+
+  const thirds = tables
+    .map((t) => t[2])
+    .filter((row): row is NonNullable<typeof row> => !!row)
+    .sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf);
+
+  const bestThirdIds = thirds.slice(0, neededThirds).map((r) => r.id);
+  return [...topTwo, ...bestThirdIds];
 }
