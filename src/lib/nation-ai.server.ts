@@ -2,7 +2,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { streamText, Output } from "ai";
 import { z } from "zod";
 import catalog from "./subdivisions-data.json";
-import { isFlagMap, freeRating, shortCode, placeholderFlag } from "./nation-free";
+import { isFlagTitle, isPlaceholderFlag, freeRating, shortCode, placeholderFlag } from "./nation-free";
 
 const schema = z.object({
   name: z.string(),
@@ -26,7 +26,7 @@ Return:
 
 async function commonsUrl(title: string): Promise<string | null> {
   const t = title.replace(/^File:/i, "").trim();
-  if (!t) return null;
+  if (!t || !isFlagTitle(t)) return null;
   const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=320&redirects=1&titles=${encodeURIComponent("File:" + t)}`;
   const r = await fetch(u, { headers: { "User-Agent": "MatchdaySimApp/1.0 (https://soccersimulatorultimate.lovable.app)" } });
   if (!r.ok) return null;
@@ -55,22 +55,17 @@ async function commonsSearch(q: string, names: string[]): Promise<string | null>
   if (!r.ok) return null;
   const j = (await r.json()) as { query?: { search?: { title: string }[] } };
   const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) =>
-    /(flag|bandera|bandeira|drapeau|flagge|fahne|vlag|coat of arms|coat_of_arms|emblem|escudo|blason|wappen|seal)/i.test(t) &&
+    isFlagTitle(t) &&
     /\.(svg|png|jpe?g|gif|webp)$/i.test(t) &&
-    !isFlagMap(t) &&
     relevantTo(t, names)
   );
-  // Sort priority: 1) Official & local flags, 2) Proposed/fan flags, 3) Coats of arms / seals
-  hits.sort((a, b) => {
-    const scoreA = Number(/^File:(Flag of|Bandera de|Bandeira de|Drapeau)/i.test(a)) * 3 +
-                   Number(/(flag|bandera)/i.test(a)) * 2 +
-                   Number(/(coat of arms|emblem|seal)/i.test(a));
-    const scoreB = Number(/^File:(Flag of|Bandera de|Bandeira de|Drapeau)/i.test(b)) * 3 +
-                   Number(/(flag|bandera)/i.test(b)) * 2 +
-                   Number(/(coat of arms|emblem|seal)/i.test(b));
-    return scoreB - scoreA;
-  });
-  for (const h of hits.slice(0, 4)) {
+  // Prefer conventional flag titles, then proposed, unofficial and fan-made designs.
+  const score = (title: string) =>
+    Number(/^File:(Flag of|Bandera de|Bandeira de|Drapeau)/i.test(title)) * 4 +
+    Number(/(proposed|unofficial|fan[ -]?made|alternative)/i.test(title)) * 3 +
+    Number(/(flag|bandera|bandeira|drapeau)/i.test(title)) * 2;
+  hits.sort((a, b) => score(b) - score(a));
+  for (const h of hits.slice(0, 8)) {
     const url = await commonsUrl(h);
     if (url) return url;
   }
@@ -84,14 +79,10 @@ async function flagcdnOk(code: string) {
 
 const SUBDIVISION_OVERRIDES: Record<string, string> = {
   // Antarctica sectors
-  "AQ-5": "Flag of the French Southern and Antarctic Lands.svg",
-  "AQ-1": "Flag of Argentina.svg",
   "AQ-2": "Proposed flag of the Australian Antarctic Territory.svg",
   "AQ-3": "Flag of the British Antarctic Territory.svg",
   "AQ-4": "Flag of Magallanes y la Antártica Chilena, Chile.svg",
   "AQ-8": "Proposed flag of Antarctica (Graham Bartram).svg",
-  "AQ-6": "Flag of Norway.svg",
-  "AQ-7": "Flag of New Zealand.svg",
 
   // German states
   "DE-BY": "Flag of Bavaria (lozengy).svg",
@@ -184,7 +175,7 @@ async function aiIdentify(input: string, ownFlagUrl?: string) {
 
   let flag: string | null = ownFlagUrl ?? null;
   const names = [info.name, input];
-  if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names) && !isFlagMap(f))) if ((flag = await commonsUrl(f))) break;
+  if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names) && isFlagTitle(f))) if ((flag = await commonsUrl(f))) break;
   if (!flag) for (const q of info.searchTerms) if ((flag = await commonsSearch(q, names))) break;
   if (!flag && info.iso2 && (await flagcdnOk(info.iso2.toLowerCase()))) flag = `https://flagcdn.com/w320/${info.iso2.toLowerCase()}.png`;
   if (!flag) flag = placeholderFlag(info.name);
@@ -249,36 +240,29 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
     flag = await commonsUrl(t).catch(() => null);
   }
 
-  // 4. Commons deep search: includes proposed/fan-made flags, .gif/.webp, and coats of arms
+  // 4. Commons deep search: official, local, proposed and fan-made flags only.
   const queries = sub
     ? [
         `Flag of ${cleanName} ${sub.country}`,
         `"${cleanName}" flag`,
         `"${baseName}" flag`,
+        `"${cleanName}" regional flag`,
+        `"${cleanName}" local flag`,
         `"${cleanName}" proposed flag`,
         `"${cleanName}" unofficial flag`,
-        `"${cleanName}" coat of arms`,
-        `"${cleanName}" emblem`,
+        `"${cleanName}" fan-made flag`,
         `Bandera de ${cleanName}`,
         `Bandeira de ${cleanName}`,
         `Drapeau ${cleanName}`,
       ]
-    : [`"${cleanName}" flag`, `"${baseName}" flag`, `"${cleanName}" coat of arms`];
+    : [`"${cleanName}" flag`, `"${baseName}" flag`, `"${cleanName}" proposed flag`, `"${cleanName}" unofficial flag`];
 
   for (const q of queries) {
     if (flag) break;
     flag = await commonsSearch(q, names).catch(() => null);
   }
 
-  // 5. Parent country flag: if no regional or fan flag exists in the world, use official national flag
-  if (!flag && sub && sub.code) {
-    const countryCode = sub.code.split("-")[0]?.toLowerCase();
-    if (countryCode && (await flagcdnOk(countryCode).catch(() => false))) {
-      flag = `https://flagcdn.com/w320/${countryCode}.png`;
-    }
-  }
-
-  // 6. Absolute last resort: stand-in placeholder
+  // 5. Absolute last resort: a neutral stand-in, never a parent flag or symbol.
   if (!flag) {
     flag = placeholderFlag(input.trim());
   }
@@ -291,12 +275,18 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
   };
 }
 
+/** Refresh an existing row without AI; null means no genuine flag was found. */
+export async function findFreeNationFlag(input: string) {
+  const free = await freeIdentify(input);
+  return isPlaceholderFlag(free.flag_url) ? null : free.flag_url;
+}
+
 export async function identifyNation(input: string, ownFlagUrl?: string) {
   const free = await freeIdentify(input, ownFlagUrl);
-  if (free.flag_url) return { ...free, flag_url: free.flag_url };
+  if (!isPlaceholderFlag(free.flag_url)) return free;
   // Continent subdivisions never use AI; typed names try AI once, then fall back.
   if (!SUBS.has(input.trim().toLowerCase())) {
     try { return await aiIdentify(input, ownFlagUrl); } catch { /* out of credits or AI error: use free result */ }
   }
-  return { ...free, flag_url: placeholderFlag(free.name) };
+  return free;
 }

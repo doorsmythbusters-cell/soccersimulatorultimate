@@ -243,6 +243,11 @@ input.sim-select { background: var(--sim-glass); border-color: var(--sim-line); 
 .sim-scoreboard { min-height: 126px; }
 .sim-score-divider { color: var(--muted-foreground); font-weight: 300; }
 .sim-score { display: inline-block; font-variant-numeric: tabular-nums; animation: sim-score-bounce 420ms ease; }
+.sim-shootout-score { color: var(--muted-foreground); font-size: .58em; font-weight: 500; white-space: nowrap; }
+.sim-penalty-circle { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--border); border-radius: 50%; background: var(--sim-glass); color: var(--muted-foreground); }
+.sim-penalty-circle svg { width: 13px; height: 13px; stroke-width: 3; }
+.sim-penalty-circle[data-result="scored"] { border-color: var(--sim-start); background: var(--sim-start); color: var(--sim-paper); }
+.sim-penalty-circle[data-result="missed"] { border-color: var(--sim-disallowed); background: color-mix(in oklch, var(--sim-disallowed) 12%, var(--sim-paper)); color: var(--sim-disallowed); }
 .sim-match-details { padding-block: 12px; }
 .sim-error, .sim-record-loss, .sim-disallowed { color: var(--sim-disallowed); }
 .sim-record-win, .sim-favorite, .sim-gold-text, .sim-winner { color: var(--sim-start); }

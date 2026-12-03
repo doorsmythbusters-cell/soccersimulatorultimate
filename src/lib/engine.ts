@@ -44,7 +44,7 @@ export type MatchState = {
   events: MatchEvent[];
   home: Stats;
   away: Stats;
-  phase: "first" | "halftime" | "second" | "fulltime";
+  phase: "first" | "halftime" | "second" | "extraFirst" | "extraHalftime" | "extraSecond" | "fulltime";
   added1: number;
   added2: number;
   extra: number;
@@ -157,45 +157,69 @@ function resolveVar(s: MatchState, home: Nation, away: Nation, force: boolean) {
 export function tick(state: MatchState, home: Nation, away: Nation): MatchState {
   const s: MatchState = structuredClone(state);
   resolveVar(s, home, away, false);
-  if (s.phase === "first" && s.minute === 45) {
-    if (s.extra === 0)
-      s.events.unshift({
-        minute: 45,
-        type: "foul",
-        text: `The fourth official signals ${s.added1} minute${s.added1 > 1 ? "s" : ""} of stoppage time.`,
-      });
-    s.extra += 1;
-    if (s.extra > s.added1) {
-      s.extra = 0;
-      s.minute = 46;
-    }
-  } else if (s.phase === "second" && s.minute === 90) {
-    if (s.extra === 0)
-      s.events.unshift({ minute: 90, type: "foul", text: `The fourth official signals ${s.added2} minutes of stoppage time.` });
-    s.extra += 1;
-    if (s.extra > s.added2) {
-      s.extra = 0;
-      s.minute = 91;
-    }
-  } else s.minute += 1;
+  if (s.phase === "extraHalftime") {
+    s.phase = "extraSecond";
+    s.events.unshift({ minute: 105, type: "kickoff", text: "The second period of extra time begins!" });
+    return s;
+  }
 
-  if (s.minute === 46 && s.phase === "first") {
-    resolveVar(s, home, away, true);
-    s.phase = "halftime";
-    s.events.unshift({ minute: 45, type: "halftime", text: `Half time: ${home.short} ${s.homeScore} - ${s.awayScore} ${away.short}` });
-    return s;
-  }
-  if (s.phase === "halftime") {
-    s.phase = "second";
-    s.events.unshift({ minute: 46, type: "kickoff", text: "Back underway for the second half!" });
-    return s;
-  }
-  if (s.minute > 90) {
-    resolveVar(s, home, away, true);
-    s.minute = 90;
-    s.phase = "fulltime";
-    s.events.unshift({ minute: 90, type: "fulltime", text: `Full time! ${home.name} ${s.homeScore} - ${s.awayScore} ${away.name}` });
-    return s;
+  if (s.phase === "extraFirst" || s.phase === "extraSecond") {
+    s.minute += 1;
+    if (s.phase === "extraFirst" && s.minute > 105) {
+      resolveVar(s, home, away, true);
+      s.minute = 105;
+      s.phase = "extraHalftime";
+      s.events.unshift({ minute: 105, type: "halftime", text: `End of the first extra-time period: ${home.short} ${s.homeScore} - ${s.awayScore} ${away.short}` });
+      return s;
+    }
+    if (s.phase === "extraSecond" && s.minute > 120) {
+      resolveVar(s, home, away, true);
+      s.minute = 120;
+      s.phase = "fulltime";
+      s.events.unshift({ minute: 120, type: "fulltime", text: `After extra time: ${home.name} ${s.homeScore} - ${s.awayScore} ${away.name}` });
+      return s;
+    }
+  } else {
+    if (s.phase === "first" && s.minute === 45) {
+      if (s.extra === 0)
+        s.events.unshift({
+          minute: 45,
+          type: "foul",
+          text: `The fourth official signals ${s.added1} minute${s.added1 > 1 ? "s" : ""} of stoppage time.`,
+        });
+      s.extra += 1;
+      if (s.extra > s.added1) {
+        s.extra = 0;
+        s.minute = 46;
+      }
+    } else if (s.phase === "second" && s.minute === 90) {
+      if (s.extra === 0)
+        s.events.unshift({ minute: 90, type: "foul", text: `The fourth official signals ${s.added2} minutes of stoppage time.` });
+      s.extra += 1;
+      if (s.extra > s.added2) {
+        s.extra = 0;
+        s.minute = 91;
+      }
+    } else s.minute += 1;
+
+    if (s.minute === 46 && s.phase === "first") {
+      resolveVar(s, home, away, true);
+      s.phase = "halftime";
+      s.events.unshift({ minute: 45, type: "halftime", text: `Half time: ${home.short} ${s.homeScore} - ${s.awayScore} ${away.short}` });
+      return s;
+    }
+    if (s.phase === "halftime") {
+      s.phase = "second";
+      s.events.unshift({ minute: 46, type: "kickoff", text: "Back underway for the second half!" });
+      return s;
+    }
+    if (s.minute > 90) {
+      resolveVar(s, home, away, true);
+      s.minute = 90;
+      s.phase = "fulltime";
+      s.events.unshift({ minute: 90, type: "fulltime", text: `Full time! ${home.name} ${s.homeScore} - ${s.awayScore} ${away.name}` });
+      return s;
+    }
   }
 
   const ra = rating(home), rb = rating(away);
@@ -249,35 +273,68 @@ export function tick(state: MatchState, home: Nation, away: Nation): MatchState 
   return s;
 }
 
-export function penalties(a: Nation, b: Nation) {
-  const p = (n: Nation) => 0.7 + (n.attack - 70) / 400;
-  let h = 0, w = 0;
-  for (let i = 0; i < 5; i++) {
-    if (Math.random() < p(a)) h++;
-    if (Math.random() < p(b)) w++;
-  }
-  while (h === w) {
-    if (Math.random() < p(a)) h++;
-    if (Math.random() < p(b)) w++;
-  }
-  return { h, a: w };
+export type ShootoutSide = "home" | "away";
+export type PenaltyKick = { side: ShootoutSide; scored: boolean };
+export type ShootoutState = {
+  kicks: PenaltyKick[];
+  homeScore: number;
+  awayScore: number;
+  done: boolean;
+  winner: ShootoutSide | null;
+};
+
+export function newShootout(): ShootoutState {
+  return { kicks: [], homeScore: 0, awayScore: 0, done: false, winner: null };
 }
 
-/** Play 30 minutes of extra time after a level match; goals add to the score. */
-export function applyExtraTime(state: MatchState, home: Nation, away: Nation): MatchState {
-  let et = newMatch();
-  et.added1 = 0;
-  while (et.phase === "first" && et.minute < 30) et = tick(et, home, away);
-  resolveVar(et, home, away, true);
-  const s: MatchState = structuredClone(state);
-  s.homeScore += et.homeScore;
-  s.awayScore += et.awayScore;
+/** Advance exactly one kick, including early finishes and sudden death. */
+export function shootoutStep(state: ShootoutState, home: Nation, away: Nation): ShootoutState {
+  if (state.done) return state;
+  const side: ShootoutSide = state.kicks.length % 2 === 0 ? "home" : "away";
+  const nation = side === "home" ? home : away;
+  const probability = 0.7 + (nation.attack - 70) / 400;
+  const scored = Math.random() < probability;
+  const kicks = [...state.kicks, { side, scored }];
+  const homeKicks = kicks.filter((k) => k.side === "home").length;
+  const awayKicks = kicks.length - homeKicks;
+  const homeScore = state.homeScore + Number(side === "home" && scored);
+  const awayScore = state.awayScore + Number(side === "away" && scored);
+  const homeRemaining = Math.max(0, 5 - homeKicks);
+  const awayRemaining = Math.max(0, 5 - awayKicks);
+  const decidedEarly = homeKicks <= 5 && awayKicks <= 5 && (homeScore > awayScore + awayRemaining || awayScore > homeScore + homeRemaining);
+  const suddenDeath = homeKicks >= 5 && awayKicks >= 5 && homeKicks === awayKicks && homeScore !== awayScore;
+  const done = decidedEarly || suddenDeath;
+  return {
+    kicks,
+    homeScore,
+    awayScore,
+    done,
+    winner: done ? (homeScore > awayScore ? "home" : "away") : null,
+  };
+}
+
+export function penalties(a: Nation, b: Nation) {
+  let shootout = newShootout();
+  while (!shootout.done) shootout = shootoutStep(shootout, a, b);
+  return { h: shootout.homeScore, a: shootout.awayScore };
+}
+
+/** Start a watchable 30-minute extra-time period without resetting the match. */
+export function startExtraTime(state: MatchState, home: Nation, away: Nation): MatchState {
+  const s = structuredClone(state);
+  resolveVar(s, home, away, true);
+  s.minute = 90;
+  s.extra = 0;
+  s.phase = "extraFirst";
   s.aet = true;
-  for (const e of [...et.events].reverse()) {
-    if (e.type === "kickoff") continue;
-    s.events.unshift({ ...e, minute: 90 + e.minute, extra: 0 });
-  }
-  s.events.unshift({ minute: 120, type: "fulltime", text: `After extra time: ${home.name} ${s.homeScore} - ${s.awayScore} ${away.name}` });
+  s.events.unshift({ minute: 90, type: "kickoff", text: "Extra time begins!" });
+  return s;
+}
+
+/** Simulate extra time instantly for quick results; live screens use startExtraTime + tick. */
+export function applyExtraTime(state: MatchState, home: Nation, away: Nation): MatchState {
+  let s = startExtraTime(state, home, away);
+  while (s.phase !== "fulltime") s = tick(s, home, away);
   return s;
 }
 

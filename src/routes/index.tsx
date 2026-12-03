@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { GlassDock } from "@/components/sim/GlassDock";
 import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { NATIONS, type Nation } from "@/lib/nations";
-import { applyExtraTime, quickSim, newMatch, penalties, tick, updateRecords, type MatchState, type Records } from "@/lib/engine";
+import { newMatch, newShootout, quickSim, shootoutStep, startExtraTime, tick, updateRecords, type MatchState, type Records, type ShootoutState } from "@/lib/engine";
 import { loadRecords, saveRecords, useCustomNations } from "@/lib/sim-store";
 import { MenuDialog } from "@/components/sim/MenuDialog";
 import { NationPicker, RecordLines } from "@/components/sim/NationPicker";
-import { MatchFeed, TeamColumn, clockLabel } from "@/components/sim/Scoreboard";
+import { MatchFeed, ScoreLine, TeamColumn, clockLabel } from "@/components/sim/Scoreboard";
 import { DiceButton, NationButton, SpeedSlider, Toggle, delayFromSpeed } from "@/components/sim/Controls";
 import { useMatchExtras } from "@/components/sim/useMatchExtras";
 import { RivalryDialog } from "@/components/sim/RivalryDialog";
@@ -49,6 +49,7 @@ function Home() {
   const [twoLegs, setTwoLegs] = useState(false);
   const [extraTime, setExtraTime] = useState(true);
   const [legs, setLegs] = useState<Legs>({ leg: 1, first: null, pens: null });
+  const [shootout, setShootout] = useState<ShootoutState | null>(null);
   useEffect(() => {
     if (location.hash === "menu") setMenu(true);
     if (location.hash === "search") setPicker("h");
@@ -59,7 +60,7 @@ function Home() {
   useEffect(() => setRecords(loadRecords()), []);
 
   const delay = delayFromSpeed(speed);
-  const live = !!match && match.phase !== "fulltime";
+  const live = !!match && (match.phase !== "fulltime" || (!!shootout && !shootout.done));
   // In leg 2 the away nation hosts.
   const mHome = legs.leg === 2 ? away : home;
   const mAway = legs.leg === 2 ? home : away;
@@ -71,15 +72,21 @@ function Home() {
   }, [running, match, delay, mHome, mAway]);
 
   useEffect(() => {
+    if (!running || match?.phase !== "fulltime" || !shootout || shootout.done) return;
+    const t = setTimeout(() => setShootout((current) => current ? shootoutStep(current, mHome, mAway) : current), Math.max(320, Math.round(delay * 0.75)));
+    return () => clearTimeout(t);
+  }, [running, match, shootout, delay, mHome, mAway]);
+
+  useEffect(() => {
     if (match?.phase !== "fulltime" || !running) return;
     if (extraTime && !match.aet && match.homeScore === match.awayScore) {
       const knockout = twoLegs ? legs.leg === 2 && (legs.first?.h ?? 0) + match.awayScore === (legs.first?.a ?? 0) + match.homeScore : !draws;
-      if (knockout) { setMatch(applyExtraTime(match, mHome, mAway)); return; }
+      if (knockout) { setMatch(startExtraTime(match, mHome, mAway)); return; }
     }
-    setRunning(false);
     const hGoals = legs.leg === 2 ? match.awayScore : match.homeScore;
     const aGoals = legs.leg === 2 ? match.homeScore : match.awayScore;
     if (twoLegs && legs.leg === 1) {
+      setRunning(false);
       setLegs({ leg: 1, first: { h: hGoals, a: aGoals }, pens: null });
       const r = updateRecords(records, mHome, mAway, match.homeScore, match.awayScore);
       setRecords(r);
@@ -89,19 +96,26 @@ function Home() {
     }
     const aggH = hGoals + (twoLegs && legs.first ? legs.first.h : 0);
     const aggA = aGoals + (twoLegs && legs.first ? legs.first.a : 0);
-    let pens: { h: number; a: number } | null = null;
-    if ((!draws || twoLegs) && aggH === aggA) {
-      pens = penalties(home, away);
+    const needsPens = (!draws || twoLegs) && aggH === aggA;
+    if (needsPens && !shootout) {
+      setShootout(newShootout());
+      return;
+    }
+    if (needsPens && !shootout?.done) return;
+    setRunning(false);
+    const matchPens = shootout?.done ? { h: shootout.homeScore, a: shootout.awayScore } : null;
+    if (matchPens) {
+      const pens = legs.leg === 2 ? { h: matchPens.a, a: matchPens.h } : matchPens;
       setLegs((l) => ({ ...l, pens }));
     }
     // Pens only decide this match's record when the match itself was level.
-    const matchPens = pens && match.homeScore === match.awayScore ? (legs.leg === 2 ? { h: pens.a, a: pens.h } : pens) : null;
-    const r = updateRecords(records, mHome, mAway, match.homeScore, match.awayScore, matchPens);
+    const recordPens = match.homeScore === match.awayScore ? matchPens : null;
+    const r = updateRecords(records, mHome, mAway, match.homeScore, match.awayScore, recordPens);
     setRecords(r);
     saveRecords(r);
-    extras.archive(mHome, mAway, match, matchPens);
+    extras.archive(mHome, mAway, match, recordPens);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [match, running]);
+  }, [match, running, shootout]);
 
   const start = () => {
     if (live) {
@@ -110,6 +124,7 @@ function Home() {
     }
     if (twoLegs && legs.leg === 1 && legs.first && match) setLegs({ ...legs, leg: 2 });
     else setLegs({ leg: 1, first: null, pens: null });
+    setShootout(null);
     setMatch(newMatch());
     extras.begin();
     setRunning(true);
@@ -118,12 +133,14 @@ function Home() {
     const second = !!(twoLegs && legs.leg === 1 && legs.first && match);
     if (second) setLegs({ ...legs, leg: 2 });
     else setLegs({ leg: 1, first: null, pens: null });
+    setShootout(null);
     extras.begin();
     setMatch(second ? quickSim(away, home) : quickSim(home, away));
     setRunning(true);
   };
   const reset = () => {
     setMatch(null);
+    setShootout(null);
     setRunning(false);
     setLegs({ leg: 1, first: null, pens: null });
   };
@@ -187,15 +204,15 @@ function Home() {
           {selector(away, "a")}
         </div>
         <div className="sim-scoreboard flex items-start gap-2 px-2 pt-2 sm:gap-8 sm:px-8 sm:pt-6">
-          <TeamColumn team={mHome} match={match} side="home" />
-          <div className="flex w-24 shrink-0 flex-col items-center sm:w-48">
-            <span className="sim-text h-8 text-2xl sm:h-12 sm:text-5xl">{clockLabel(match)}</span>
-            <span key={`${hs}-${as}`} className={`sim-text whitespace-nowrap text-4xl sm:text-7xl ${match ? "sim-score" : ""}`} aria-live="polite" aria-label={`Score ${hs} to ${as}`}>
-              {hs} <span className="sim-score-divider">–</span> {as}
+          <TeamColumn team={mHome} match={match} side="home" shootout={shootout} />
+          <div className={`flex shrink-0 flex-col items-center ${shootout ? "w-40 sm:w-64" : "w-24 sm:w-48"}`}>
+            <span className="sim-text h-8 text-2xl sm:h-12 sm:text-5xl">{shootout && !shootout.done ? "PENS" : clockLabel(match)}</span>
+            <span key={`${hs}-${as}`} className={`sim-text whitespace-nowrap ${shootout ? "text-3xl sm:text-6xl" : "text-4xl sm:text-7xl"} ${match ? "sim-score" : ""}`} aria-live="polite" aria-label={`Score ${hs} to ${as}${shootout ? `, penalties ${shootout.homeScore} to ${shootout.awayScore}` : ""}`}>
+              <ScoreLine homeScore={hs} awayScore={as} shootout={shootout} />
             </span>
             {note && <span className="sim-text mt-1 text-center text-[10px] sm:text-base">{note}</span>}
           </div>
-          <TeamColumn team={mAway} match={match} side="away" />
+          <TeamColumn team={mAway} match={match} side="away" shootout={shootout} />
         </div>
         {match && <MatchFeed match={match} home={mHome} away={mAway} />}
         <section aria-label="In-app records" className="px-2 sm:px-8">

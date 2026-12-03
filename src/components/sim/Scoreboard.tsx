@@ -1,8 +1,9 @@
 import { Flag } from "@/components/sim/Flag";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { Check, X } from "lucide-react";
 import { flagSrc, type Nation } from "@/lib/nations";
-import { minuteLabel, type MatchState } from "@/lib/engine";
+import { minuteLabel, type MatchState, type ShootoutState } from "@/lib/engine";
 
 /** Goal minutes; VAR-disallowed goals show in red and struck through. */
 export function GoalTimes({ match, team }: { match: MatchState; team: Nation }) {
@@ -22,7 +23,40 @@ export function GoalTimes({ match, team }: { match: MatchState; team: Nation }) 
   );
 }
 
-export function TeamColumn({ team, match, side }: { team: Nation; match: MatchState | null; side: string }) {
+export function PenaltyCircles({ shootout, side, teamName }: { shootout: ShootoutState; side: "home" | "away"; teamName: string }) {
+  const kicks = shootout.kicks.filter((kick) => kick.side === side);
+  return (
+    <span className="flex min-h-6 flex-wrap items-center justify-center gap-1.5" aria-label={`${teamName} penalties: ${side === "home" ? shootout.homeScore : shootout.awayScore} scored`}>
+      {Array.from({ length: Math.max(5, kicks.length) }, (_, index) => {
+        const kick = kicks[index];
+        return (
+          <span
+            key={index}
+            className="sim-penalty-circle"
+            data-result={kick ? (kick.scored ? "scored" : "missed") : "pending"}
+            title={kick ? (kick.scored ? `Penalty ${index + 1}: scored` : `Penalty ${index + 1}: missed`) : `Penalty ${index + 1}: waiting`}
+          >
+            {kick ? (kick.scored ? <Check aria-hidden="true" /> : <X aria-hidden="true" />) : null}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+export function ScoreLine({ homeScore, awayScore, shootout }: { homeScore: number; awayScore: number; shootout?: ShootoutState | null }) {
+  return (
+    <>
+      {homeScore}
+      {shootout && <span className="sim-shootout-score"> ({shootout.homeScore})</span>}
+      <span className="sim-score-divider"> – </span>
+      {awayScore}
+      {shootout && <span className="sim-shootout-score"> ({shootout.awayScore})</span>}
+    </>
+  );
+}
+
+export function TeamColumn({ team, match, side, shootout }: { team: Nation; match: MatchState | null; side: "home" | "away"; shootout?: ShootoutState | null }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
       <Flag key={team.id} src={flagSrc(team)} alt={`${team.name} flag`} className="sim-team-flag aspect-[3/2] rounded-xl w-full max-w-[230px] " />
@@ -30,8 +64,8 @@ export function TeamColumn({ team, match, side }: { team: Nation; match: MatchSt
         {team.name}
       </span>
       {match && (
-        <span aria-label={`${team.name} goal times`} className="sim-text w-full text-center text-xs leading-relaxed [overflow-wrap:anywhere] sm:text-base">
-          <GoalTimes match={match} team={team} />
+        <span aria-label={shootout ? `${team.name} shootout` : `${team.name} goal times`} className="sim-text w-full text-center text-xs leading-relaxed [overflow-wrap:anywhere] sm:text-base">
+          {shootout ? <PenaltyCircles shootout={shootout} side={side} teamName={team.name} /> : <GoalTimes match={match} team={team} />}
         </span>
       )}
       <span className="sr-only">{side}</span>
@@ -43,6 +77,7 @@ export function clockLabel(m: MatchState | null) {
   if (!m) return "";
   if (m.phase === "fulltime") return "FT";
   if (m.phase === "halftime") return "HT";
+  if (m.phase === "extraHalftime") return "ET HT";
   return m.extra > 0 ? `${m.phase === "first" ? 45 : 90}+${m.extra}'` : `${m.minute}'`;
 }
 
@@ -51,6 +86,8 @@ function shortLabel(e: { type: string; text: string; disallowed?: boolean }): st
   if (e.disallowed) return "NO GOAL";
   switch (e.type) {
     case "kickoff":
+      if (e.text.startsWith("Extra")) return "EXTRA TIME";
+      if (e.text.startsWith("The second period")) return "ET 2ND HALF";
       return e.text.startsWith("Back") ? "2ND HALF" : "KICK OFF";
     case "goal":
       return "GOAL!";

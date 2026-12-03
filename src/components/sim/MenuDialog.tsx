@@ -6,9 +6,9 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import { addCustomNation } from "@/lib/nations.functions";
+import { addCustomNation, refreshCustomNationFlag } from "@/lib/nations.functions";
 import type { CustomRow } from "@/lib/sim-store";
-import { ArrowLeftRight, Scale, History, Zap, Shuffle, Timer, Trophy, Volume2, VolumeX, Music2 } from "lucide-react";
+import { ArrowLeftRight, Scale, History, Zap, Shuffle, Timer, Trophy, Volume2, VolumeX, Music2, RefreshCw } from "lucide-react";
 import { playSound, unlockAudio } from "@/lib/sim-audio";
 import { SubdivisionImport } from "./SubdivisionImport";
 import { NATIONS } from "@/lib/nations";
@@ -42,6 +42,7 @@ export function MenuDialog({
   const stopImport = useRef(false);
   const importing = useRef(false);
   const add = useServerFn(addCustomNation);
+  const refreshFlag = useServerFn(refreshCustomNationFlag);
   if (!open) return null;
 
   const auth = async () => {
@@ -91,6 +92,34 @@ export function MenuDialog({
     setFlagUrl(flags.slice(completed).join(", "));
     if (completed === names.length) setMsg(`Added ${completed} nation${completed === 1 ? "" : "s"}.`);
     else if (stopImport.current) setMsg(`Stopped after ${completed} additions. ${names.length - completed} names remain below.`);
+  };
+  const refreshFlags = async () => {
+    if (importing.current || !rows.length) return;
+    importing.current = true;
+    stopImport.current = false;
+    setBusy(true);
+    setMsg("");
+    let changed = 0;
+    let failed = 0;
+    let processed = 0;
+    for (let i = 0; i < rows.length; i++) {
+      if (stopImport.current) break;
+      const row = rows[i];
+      if (!row) continue;
+      setProgress(`Refreshing ${i + 1}/${rows.length}: ${row.name}`);
+      try {
+        const result = await refreshFlag({ data: { id: row.id } });
+        if (result.changed) changed++;
+      } catch {
+        failed++;
+      }
+      processed++;
+    }
+    setProgress("");
+    setBusy(false);
+    importing.current = false;
+    reload();
+    setMsg(`${stopImport.current ? "Stopped. " : ""}Updated ${changed} flag${changed === 1 ? "" : "s"}; ${processed - changed - failed} unchanged${failed ? `; ${failed} failed` : ""}.`);
   };
   const del = async (id: string) => {
     await supabase.from("custom_nations").delete().eq("id", id);
@@ -167,9 +196,12 @@ export function MenuDialog({
           (user ? (
             <div className="flex flex-col gap-3">
               <SubdivisionImport existing={[...NATIONS.map((nation) => nation.name), ...rows.map((row) => row.name)]} busy={busy} onImport={(names) => { void addNation(names); }} onStop={() => { stopImport.current = true; }} />
-              <p className="sim-text text-xs opacity-80">
-                My nations
-              </p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="sim-text text-xs opacity-80">My nations</p>
+                <Button variant="sim" disabled={busy || !rows.length} onClick={() => { void refreshFlags(); }} className="sim-box sim-text flex h-9 items-center gap-2 px-3 text-xs">
+                  <RefreshCw size={14} className={busy ? "animate-spin" : ""} /> Refresh saved flags
+                </Button>
+              </div>
               <textarea
                 aria-label="Nation names"
                 disabled={busy}

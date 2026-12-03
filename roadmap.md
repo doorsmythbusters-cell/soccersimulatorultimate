@@ -1,33 +1,9 @@
 # Roadmap
-- [ ] Remove the icon's black surround, refine sounds, and add clear-search, reset-filter and sound-preview conveniences; verify on phone and desktop
-- [x] Fix continent button layout and stop feedback, replace app icons with uploaded artwork, and verify shared glass flags on phone/desktop with a temporary signed-in account
-- [ ] Remove AI-credit dependency from continent imports; signed-in controls verified, full import/cancellation still needs that separate change
-- [ ] Refine Apple-inspired clicks and goal chimes; verify audio playback and mute
-- [ ] Add glide-to-select dock and richer Liquid Glass finish; verify touch, mouse, cancellation and keyboard
-- [ ] Confirm subjective click/goal sound quality — requires listening feedback; existing audio unchanged in this visual update
-- [x] Fix intrinsic flag dimensions and visible rounding; refine Apple-style controls and verify phone/desktop views
-- [x] Rework screens in white/green Liquid Glass with native Apple typography and dock; checked phone/desktop navigation, menu, selection and instant replay
-- [x] Fill mobile screens without white edges in single-match and tournament views; preserved the polygon background and checked phone/desktop sizes
-- [x] Add 17 more photo-verified sharp originals (111 total); verify Akita/Hokkaido selection and match rendering on desktop and phone
-- [x] Add 16 further photo-verified originals (127 total), rejecting mismatched candidates; verify each in-game on desktop and phone
-- [x] Drop the 170 photo-only nations from the built-in roster (user re-adds via menu with a sharp flag); kept 124 verified sharp originals; verified in-picker that Aarhus is gone and Akita serves its SVG
-- [x] Replace imported-nation flags with exact screenshot crops
-- [x] Lower disallowed-goal chance to 14% and test the boundary
-- [x] Remake original simulator
-- [x] Tournament mode (up to 64)
-- [x] AI custom flags incl. unofficial / AI-designed
-- [x] Penalty results count in biggest win/loss
-- [x] VAR disallowed goals (red minutes)
-- [x] Import user's old custom nations
-- [x] Match Aarhus flag to uploaded photo
-- [x] Move tournament access into menu
-- [x] Round UI and flags; add energetic interaction feedback without changing background or match rules
-- [x] Shorten commentary to one or two words per event
-- [x] Keep only the latest 3 commentary lines so REPLAY is reachable without scrolling
-- [x] Add stronger tactile UI feedback while preserving background and compact replay access
-- [x] Increase disallowed-goal frequency and verify score reversals
-- [x] Add saved match history, head-to-head rivalry and streaks (history rule tests pass)
-- [x] Add swap sides, balanced opponent, history rematches and result export
-- [x] Add optional match sounds and stronger goal/VAR feedback
-- [ ] Confirm audible playback quality — requires listening feedback; menu navigation and instant-result replay verified
-- [x] Show whole flags (no crop); don't round non-rectangular flags (Nepal, Ohio)
+
+- [ ] Raise the requested nation limit to 10,000 once its scope is confirmed
+- [ ] Restrict automatic flag discovery to flag images only; remove emblem, symbol, map, city and parent-country fallbacks
+- [ ] Add a saved-nation flag refresh so existing subdivision rows can receive improved flags
+- [ ] Make all 30 minutes of extra time playable live in single matches and tournaments
+- [ ] Show penalty kicks one at a time with five make/miss circles and live parenthesised shootout scores
+- [ ] Apply the requested extra-time RNG ranges once their meaning is confirmed
+- [ ] Run rule tests and verify the live extra-time/shootout flow on phone and desktop

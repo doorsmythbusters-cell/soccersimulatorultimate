@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isFlagAssetUrl, placeholderFlag } from "./nation-free";
 
 export const addCustomNation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -16,4 +17,28 @@ export const addCustomNation = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("custom_nations").insert({ ...n, user_id: context.userId });
     if (error) throw new Error(error.message);
     return n;
+  });
+
+export const refreshCustomNationFlag = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => {
+    const id = String(d?.id ?? "").trim();
+    if (!id) throw new Error("Choose a saved nation.");
+    return { id };
+  })
+  .handler(async ({ data, context }) => {
+    const { data: row, error: readError } = await context.supabase
+      .from("custom_nations")
+      .select("name, flag_url")
+      .eq("id", data.id)
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (readError) throw new Error(readError.message);
+    if (!row) throw new Error("That saved nation is no longer available.");
+    const { findFreeNationFlag } = await import("./nation-ai.server");
+    const flagUrl = await findFreeNationFlag(row.name);
+    if (!flagUrl || flagUrl === row.flag_url) return { changed: false, flagUrl: row.flag_url };
+    const { error } = await context.supabase.from("custom_nations").update({ flag_url: flagUrl }).eq("id", data.id).eq("user_id", context.userId);
+    if (error) throw new Error(error.message);
+    return { changed: true, flagUrl };
   });

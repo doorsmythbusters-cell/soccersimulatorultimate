@@ -1,5 +1,31 @@
 /** Pure helpers for adding nations without AI credits. */
-export const isFlagMap = (title: string) => /map|locator|outline|cartograph|location|orthographic/i.test(title);
+export const isFlagMap = (title: string) => /map|locator|outline|cartograph|location|orthographic|aerial|satellite|skyline|cityscape/i.test(title);
+
+const FLAG_WORD = /(?:^|[\s_()..-])(flag|bandera|bandeira|drapeau|flagge|fahne|vlag|bandiera|flaga|lippu|flamuri|zastava|zászló|bendera)(?:$|[\s_()),.-])/i;
+const NON_FLAG = /(?:^|[\s_-])(?:coat[\s_-]*of[\s_-]*arms|emblem|escudo|blason|wappen|seal|logo|symbol|badge|crest|insignia|armoiries)(?:$|[\s_(),.-])/i;
+
+/**
+ * Accept titles that explicitly describe a flag, never maps, places or symbols.
+ * Commons filenames are the source of truth; search-result descriptions are not.
+ */
+export const isFlagTitle = (title: string) => {
+  const clean = title.replace(/^File:/i, "").replace(/\.(?:svg|png|jpe?g|gif|webp)$/i, "");
+  return FLAG_WORD.test(clean) && !isFlagMap(clean) && !NON_FLAG.test(clean);
+};
+
+export const isPlaceholderFlag = (url: string) => url.startsWith("data:image/svg+xml");
+
+/** Existing Commons/FlagCDN assets can be audited without downloading the image. */
+export function isFlagAssetUrl(url: string) {
+  if (isPlaceholderFlag(url)) return true;
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname === "flagcdn.com") return true;
+    return isFlagTitle(decodeURIComponent(parsed.pathname));
+  } catch {
+    return false;
+  }
+}
 
 const hash = (s: string) => {
   let h = 2166136261;

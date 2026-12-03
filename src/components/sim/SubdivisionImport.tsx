@@ -28,7 +28,7 @@ export function SubdivisionImport({ existing, busy, onImport, onStop }: {
     </details>
     <label className="sim-text flex items-start gap-2 text-xs leading-relaxed">
       <input type="checkbox" checked={confirmed} disabled={busy} onChange={(event) => setConfirmed(event.target.checked)} className="mt-1 accent-primary" />
-      <span>Free — no AI credits. Large imports can take a while. Stop pauses after the current nation.</span>
+      <span>Free — no AI credits. Flag images only: no maps, city photos, emblems or symbols. Large imports can take a while.</span>
     </label>
     <div className="sim-subdivision-actions">
     {busy ? <Button variant="sim" disabled={stopping} onClick={() => { setStopping(true); onStop(); }} className="sim-btn-back sim-text">{stopping ? <LoaderCircle size={16} className="animate-spin" /> : <Square size={14} />} {stopping ? "Stopping after current nation…" : "Stop import"}</Button> :
