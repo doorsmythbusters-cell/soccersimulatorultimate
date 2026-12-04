@@ -24,7 +24,7 @@ Return:
 - flagFiles: up to 6 likely Wikimedia Commons file titles for its flag, most likely first, WITHOUT the "File:" prefix, e.g. "Flag of Sealand.svg". For places with no official flag (private islands, unofficial regions, uninhabited islands) include unofficial, proposed, local, historical or fictional flags, e.g. "Flag of Little Saint James (unofficial).svg", "Proposed flag of X.svg", "Flag of X (local).svg". If the island belongs to a territory, also include the parent territory's flag file last as a fallback (e.g. "Flag of the United States Virgin Islands.svg").
 - searchTerms: 2-4 short search phrases to find its flag on Wikimedia Commons, e.g. "Little Saint James flag".`;
 
-async function commonsUrl(title: string): Promise<string | null> {
+async function commonsUrl(title: string, names?: string[]): Promise<string | null> {
   const t = title.replace(/^File:/i, "").trim();
   if (!t || !isFlagTitle(t)) return null;
   const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=320&redirects=1&titles=${encodeURIComponent("File:" + t)}`;
@@ -33,7 +33,13 @@ async function commonsUrl(title: string): Promise<string | null> {
   const j = (await r.json()) as { query?: { pages?: Record<string, { missing?: string; imageinfo?: { thumburl?: string; url?: string }[] }> } };
   const page = Object.values(j.query?.pages ?? {})[0];
   if (!page || "missing" in page) return null;
-  return page.imageinfo?.[0]?.thumburl ?? page.imageinfo?.[0]?.url ?? null;
+  const url = page.imageinfo?.[0]?.thumburl ?? page.imageinfo?.[0]?.url ?? null;
+  if (url && names) {
+    // Commons redirects can silently replace a regional flag with a national one.
+    const filename = decodeURIComponent(new URL(url).pathname.split("/").pop() ?? "");
+    if (!isFlagTitle(filename) || !relevantTo(filename, names)) return null;
+  }
+  return url;
 }
 
 const GENERIC = new Set(["the", "of", "and", "island", "islands", "flag", "republic", "svg", "png", "gif", "de", "la", "del", "do", "da", "provincia", "estado", "region", "voblast"]);
@@ -45,7 +51,7 @@ function relevantTo(title: string, names: string[]) {
   const tt = new Set(tokens(title));
   return names.some((n) => {
     const nt = tokens(n);
-    return nt.length > 0 && nt.filter((t) => tt.has(t)).length >= Math.ceil(nt.length * 0.5);
+    return nt.length > 0 && nt.every((t) => tt.has(t));
   });
 }
 
@@ -60,13 +66,12 @@ async function commonsSearch(q: string, names: string[]): Promise<string | null>
     relevantTo(t, names)
   );
   // Prefer conventional flag titles, then proposed, unofficial and fan-made designs.
+  // Keep Commons' relevance order within each tier; never rank fan-made above official.
   const score = (title: string) =>
-    Number(/^File:(Flag of|Bandera de|Bandeira de|Drapeau)/i.test(title)) * 4 +
-    Number(/(proposed|unofficial|fan[ -]?made|alternative)/i.test(title)) * 3 +
-    Number(/(flag|bandera|bandeira|drapeau)/i.test(title)) * 2;
+    /(proposed|unofficial|fan[ _-]?made|alternative)/i.test(title) ? 0 : 1;
   hits.sort((a, b) => score(b) - score(a));
   for (const h of hits.slice(0, 8)) {
-    const url = await commonsUrl(h);
+    const url = await commonsUrl(h, names);
     if (url) return url;
   }
   return null;
@@ -199,7 +204,7 @@ for (const list of Object.values(catalog as Record<string, Sub[]>))
     if (!SUBS.has(e.name.toLowerCase())) SUBS.set(e.name.toLowerCase(), e);
   }
 
-/** Free lookup: Wikimedia/FlagCDN only, no AI credits. Uses parent country flag as last resort before neutral stand-in. */
+/** Free lookup: own regional flags, then existing proposed/fan-made artwork; never parent flags. */
 async function freeIdentify(input: string, ownFlagUrl?: string) {
   const sub = SUBS.get(input.trim().toLowerCase());
   const place = sub ? sub.name : input.trim();
@@ -237,7 +242,7 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
 
   for (const t of exact) {
     if (flag) break;
-    flag = await commonsUrl(t).catch(() => null);
+    flag = await commonsUrl(t, sub ? names : undefined).catch(() => null);
   }
 
   // 4. Commons deep search: official, local, proposed and fan-made flags only.
@@ -262,19 +267,7 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
     flag = await commonsSearch(q, names).catch(() => null);
   }
 
-  // 5. Parent nation flag fallback (last resort before placeholder)
-  if (!flag && sub) {
-    const countryCode = sub.code?.split("-")[0]?.toLowerCase();
-    if (countryCode && (await flagcdnOk(countryCode).catch(() => false))) {
-      flag = `https://flagcdn.com/w320/${countryCode}.png`;
-    } else if (sub.country) {
-      flag =
-        (await commonsUrl(`Flag of ${sub.country}.svg`).catch(() => null)) ||
-        (await commonsUrl(`Flag of the ${sub.country}.svg`).catch(() => null));
-    }
-  }
-
-  // 6. Absolute last resort: neutral placeholder
+  // 5. Only after all regional and fan-made searches fail: neutral placeholder.
   if (!flag) {
     flag = placeholderFlag(input.trim());
   }
@@ -287,10 +280,10 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
   };
 }
 
-/** Refresh an existing row without AI; null means no genuine flag was found. */
+/** Refresh without AI. Subdivisions also return the last-resort placeholder to replace old parent flags. */
 export async function findFreeNationFlag(input: string) {
   const free = await freeIdentify(input);
-  return isPlaceholderFlag(free.flag_url) ? null : free.flag_url;
+  return isPlaceholderFlag(free.flag_url) && !SUBS.has(input.trim().toLowerCase()) ? null : free.flag_url;
 }
 
 export async function identifyNation(input: string, ownFlagUrl?: string) {

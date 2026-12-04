@@ -7,3 +7,7 @@
 - [ ] Show penalty kicks one at a time with five make/miss circles and live parenthesised shootout scores
 - [ ] Apply the requested extra-time RNG ranges once their meaning is confirmed
 - [ ] Run rule tests and verify the live extra-time/shootout flow on phone and desktop
+
+## Subdivision flag correction
+- [ ] Prefer subdivision-specific official flags, then existing proposed/fan-made flags; never fall back to the parent country
+- [ ] Apply the same rule to saved-flag refresh and verify lookup tests
