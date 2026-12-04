@@ -204,7 +204,7 @@ for (const list of Object.values(catalog as Record<string, Sub[]>))
     if (!SUBS.has(e.name.toLowerCase())) SUBS.set(e.name.toLowerCase(), e);
   }
 
-/** Free lookup: own regional flags, then existing proposed/fan-made artwork; never parent flags. */
+/** Free lookup: own regional flags, then fan-made/proposed artwork, then parent country flag before placeholder. */
 async function freeIdentify(input: string, ownFlagUrl?: string) {
   const sub = SUBS.get(input.trim().toLowerCase());
   const place = sub ? sub.name : input.trim();
@@ -245,7 +245,7 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
     flag = await commonsUrl(t, sub ? names : undefined).catch(() => null);
   }
 
-  // 4. Commons deep search: official, local, proposed and fan-made flags only.
+  // 4. Commons deep search: official, local, proposed and fan-made flags
   const queries = sub
     ? [
         `Flag of ${cleanName} ${sub.country}`,
@@ -256,6 +256,7 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
         `"${cleanName}" proposed flag`,
         `"${cleanName}" unofficial flag`,
         `"${cleanName}" fan-made flag`,
+        `"${cleanName}" fan made flag`,
         `Bandera de ${cleanName}`,
         `Bandeira de ${cleanName}`,
         `Drapeau ${cleanName}`,
@@ -267,7 +268,20 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
     flag = await commonsSearch(q, names).catch(() => null);
   }
 
-  // 5. Only after all regional and fan-made searches fail: neutral placeholder.
+  // 5. Parent country flag fallback: prevents generic 3-line placeholders
+  if (!flag) {
+    const countryCode = sub?.code?.split("-")[0]?.toLowerCase();
+    const countryName = sub?.country || place.match(/\((.*?)\)/)?.[1] || place.split(",")[1]?.trim();
+    if (countryCode && (await flagcdnOk(countryCode).catch(() => false))) {
+      flag = `https://flagcdn.com/w320/${countryCode}.png`;
+    } else if (countryName) {
+      flag =
+        (await commonsUrl(`Flag of ${countryName}.svg`).catch(() => null)) ||
+        (await commonsUrl(`Flag of the ${countryName}.svg`).catch(() => null));
+    }
+  }
+
+  // 6. Absolute last resort: neutral placeholder
   if (!flag) {
     flag = placeholderFlag(input.trim());
   }
@@ -280,10 +294,10 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
   };
 }
 
-/** Refresh without AI. Subdivisions also return the last-resort placeholder to replace old parent flags. */
+/** Refresh without AI. Returns real flags so saved 3-line placeholders upgrade to real flags. */
 export async function findFreeNationFlag(input: string) {
   const free = await freeIdentify(input);
-  return isPlaceholderFlag(free.flag_url) && !SUBS.has(input.trim().toLowerCase()) ? null : free.flag_url;
+  return isPlaceholderFlag(free.flag_url) ? null : free.flag_url;
 }
 
 export async function identifyNation(input: string, ownFlagUrl?: string) {
