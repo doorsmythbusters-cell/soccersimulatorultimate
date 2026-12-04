@@ -1,6 +1,6 @@
 import { Flag } from "@/components/sim/Flag";
 import { Button } from "@/components/ui/button";
-import { useEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { X, RotateCcw } from "lucide-react";
 import { FIFA_DATE, FIFA_POINTS, flagSrc, type Nation } from "@/lib/nations";
 import { recordLabel, strength, type Records } from "@/lib/engine";
@@ -63,12 +63,21 @@ export function NationPicker(props: Props) {
       /* ignore */
     }
   };
-  const nq = norm(q.trim());
-  const list = all.filter(
-    (n) => (!onlyFav || favs.includes(n.id)) && (!onlyCustom || n.custom) && (norm(n.name).includes(nq) || n.short.toLowerCase().includes(nq)),
-  );
-  if (byPoints) list.sort((a, b) => strength(b) - strength(a));
-  const isSel = (id: string) => (props.multi ? props.selectedIds.includes(id) : props.selected === id);
+  const dq = useDeferredValue(q);
+  const [shown, setShown] = useState(80);
+  const names = useMemo(() => new Map(all.map((n) => [n.id, norm(n.name)])), [all]);
+  const list = useMemo(() => {
+    const nq = norm(dq.trim());
+    const fav = new Set(favs);
+    const out = all.filter(
+      (n) => (!onlyFav || fav.has(n.id)) && (!onlyCustom || n.custom) && ((names.get(n.id) ?? "").includes(nq) || n.short.toLowerCase().includes(nq)),
+    );
+    if (byPoints) out.sort((a, b) => strength(b) - strength(a));
+    return out;
+  }, [all, names, dq, favs, onlyFav, onlyCustom, byPoints]);
+  useEffect(() => setShown(80), [dq, onlyFav, onlyCustom, byPoints]);
+  const selIds = useMemo(() => new Set(props.multi ? props.selectedIds : []), [props.multi ? props.selectedIds : null]);
+  const isSel = (id: string) => (props.multi ? selIds.has(id) : props.selected === id);
 
   return (
     <div className="sim-overlay fixed inset-0 z-50 flex items-center justify-center p-3" onClick={onClose}>
@@ -116,8 +125,8 @@ export function NationPicker(props: Props) {
             <Star filled={false} /> Favorites
           </Button>
         </div>
-        <div className="min-h-0 overflow-y-auto">
-          {list.map((n) => {
+        <div className="min-h-0 overflow-y-auto" onScroll={(e) => { const el = e.currentTarget; if (el.scrollTop + el.clientHeight > el.scrollHeight - 600 && shown < list.length) setShown((v) => v + 80); }}>
+          {list.slice(0, shown).map((n) => {
             const sel = isSel(n.id);
             const full = props.multi && !sel && props.selectedIds.length >= props.max;
             return (

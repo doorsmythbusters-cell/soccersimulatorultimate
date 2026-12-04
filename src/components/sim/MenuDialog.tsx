@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import { addCustomNation, refreshCustomNationFlag } from "@/lib/nations.functions";
+import { addCustomNation, refreshCustomNationFlag, deleteContinentNations } from "@/lib/nations.functions";
 import type { CustomRow } from "@/lib/sim-store";
 import { ArrowLeftRight, Scale, History, Zap, Shuffle, Timer, Trophy, Volume2, VolumeX, Music2, RefreshCw } from "lucide-react";
 import { playSound, unlockAudio } from "@/lib/sim-audio";
@@ -43,6 +43,7 @@ export function MenuDialog({
   const importing = useRef(false);
   const add = useServerFn(addCustomNation);
   const refreshFlag = useServerFn(refreshCustomNationFlag);
+  const removeContinent = useServerFn(deleteContinentNations);
   if (!open) return null;
 
   const auth = async () => {
@@ -102,24 +103,38 @@ export function MenuDialog({
     let changed = 0;
     let failed = 0;
     let processed = 0;
-    for (let i = 0; i < rows.length; i++) {
+    const list = [...rows];
+    const BATCH = 6;
+    for (let i = 0; i < list.length; i += BATCH) {
       if (stopImport.current) break;
-      const row = rows[i];
-      if (!row) continue;
-      setProgress(`Refreshing ${i + 1}/${rows.length}: ${row.name}`);
-      try {
-        const result = await refreshFlag({ data: { id: row.id } });
-        if (result.changed) changed++;
-      } catch {
-        failed++;
+      setProgress(`Refreshing ${Math.min(i + BATCH, list.length)}/${list.length}`);
+      const results = await Promise.allSettled(list.slice(i, i + BATCH).map((row) => refreshFlag({ data: { id: row.id } })));
+      let batchChanged = false;
+      for (const r of results) {
+        processed++;
+        if (r.status === "rejected") failed++;
+        else if (r.value.changed) { changed++; batchChanged = true; }
       }
-      processed++;
+      if (batchChanged) reload();
     }
     setProgress("");
     setBusy(false);
     importing.current = false;
     reload();
     setMsg(`${stopImport.current ? "Stopped. " : ""}Updated ${changed} flag${changed === 1 ? "" : "s"}; ${processed - changed - failed} unchanged${failed ? `; ${failed} failed` : ""}.`);
+  };
+  const removeContinentNations = async () => {
+    if (importing.current || !window.confirm("Remove every nation added from a continent import? Your own typed nations stay.")) return;
+    setBusy(true);
+    setMsg("");
+    try {
+      const r = await removeContinent();
+      setMsg(`Removed ${r.deleted} continent nation${r.deleted === 1 ? "" : "s"}.`);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Couldn't remove them.");
+    }
+    setBusy(false);
+    reload();
   };
   const del = async (id: string) => {
     await supabase.from("custom_nations").delete().eq("id", id);
@@ -201,6 +216,10 @@ export function MenuDialog({
                 <Button variant="sim" disabled={busy || !rows.length} onClick={() => { void refreshFlags(); }} className="sim-box sim-text flex h-9 items-center gap-2 px-3 text-xs">
                   <RefreshCw size={14} className={busy ? "animate-spin" : ""} /> Refresh saved flags
                 </Button>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="sim" disabled={busy || !rows.length} onClick={() => { void removeContinentNations(); }} className="sim-btn-back sim-text h-9 flex-1 text-xs">Remove continent nations</Button>
+                {busy && <Button variant="sim" onClick={() => { stopImport.current = true; }} className="sim-box sim-text h-9 px-3 text-xs">Stop</Button>}
               </div>
               <textarea
                 aria-label="Nation names"

@@ -6,7 +6,7 @@ export function uniqueNations(nations: readonly Nation[]): Nation[] {
   const ids = new Set<string>();
   return nations.filter((nation) => {
     const name = nation.name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-    const flagKey = (nation.flagUrl?.trim() || nation.id).toLowerCase();
+    const flagKey = (nation.flagUrl?.trim() || nation.flag || nation.id).toLowerCase();
     const compositeKey = `${name}:::${flagKey}`;
 
     if (seen.has(compositeKey) || ids.has(nation.id)) return false;

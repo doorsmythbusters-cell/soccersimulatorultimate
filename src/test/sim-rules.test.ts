@@ -58,10 +58,11 @@ describe("disallowed goals", () => {
 });
 
 describe("tournament", () => {
-  it("allows up to 64 nations and rejects 65", () => {
-    expect(MAX_TEAMS).toBe(64);
+  it("allows up to 10,000 nations and rejects more", () => {
+    expect(MAX_TEAMS).toBe(10000);
     expect(createTournament(NATIONS.slice(0, 64), "ranked").rounds[0]).toHaveLength(32);
-    expect(() => createTournament(NATIONS.slice(0, 65), "ranked")).toThrow();
+    const many = Array.from({ length: 10001 }, (_, i) => ({ ...NATIONS[0]!, id: `x${i}` }));
+    expect(() => createTournament(many, "ranked")).toThrow();
   });
   it("gives byes and crowns one champion", () => {
     let t = createTournament(NATIONS.slice(0, 5), "ranked");

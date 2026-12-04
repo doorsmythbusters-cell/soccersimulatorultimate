@@ -192,12 +192,12 @@ function TournamentPage() {
               + PICK NATIONS
             </Button>
             <div className="grid grid-cols-4 gap-2">
-              {[8, 16, 32, 64].map((n) => (
+              {[8, 16, 32, 64, 128, 256, 512, 1024].map((n) => (
                 <Button variant="sim" key={n} onClick={() => fillRandom(n)} className="sim-tab-off sim-text h-9 rounded text-xs">
                   RANDOM {n}
                 </Button>
               ))}
-              {[8, 16, 32, 64].map((n) => (
+              {[8, 16, 32, 64, 128, 256, 512, 1024].map((n) => (
                 <Button variant="sim" key={`t${n}`} onClick={() => fillTop(n)} className="sim-tab-off sim-text h-9 rounded text-xs">
                   TOP {n}
                 </Button>
@@ -212,7 +212,7 @@ function TournamentPage() {
             </div>
             {selected.length > 0 && (
               <div className="flex max-h-64 flex-wrap gap-1.5 overflow-y-auto">
-                {selected.map((n) => (
+                {selected.slice(0, 200).map((n) => (
                   <Button variant="sim" key={n.id} onClick={() => toggle(n)} className="sim-tab-off sim-text flex items-center gap-1.5 rounded px-2 py-1 text-[11px]" title="Remove">
                     <Flag src={flagSrc(n)} alt="" className="h-3.5 w-5 " />
                     {n.short} ✕
