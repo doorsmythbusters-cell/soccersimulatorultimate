@@ -206,7 +206,8 @@ async function aiIdentify(input: string, ownFlagUrl?: string) {
   const names = [info.name, input];
   if (!flag) flag = await commonsFirst(info.flagFiles.filter((f) => relevantTo(f, names)));
   if (!flag) for (const q of info.searchTerms) if ((flag = await commonsSearch(q, names))) break;
-  if (!flag && info.iso2 && (await flagcdnOk(info.iso2.toLowerCase()))) flag = `https://flagcdn.com/w320/${info.iso2.toLowerCase()}.png`;
+  // A typed "Region (Country)" is a subdivision: never fall back to the country's ISO flag.
+  if (!flag && info.iso2 && !/\(.+\)\s*$/.test(input) && (await flagcdnOk(info.iso2.toLowerCase()))) flag = `https://flagcdn.com/w320/${info.iso2.toLowerCase()}.png`;
   if (!flag) flag = placeholderFlag(info.name);
 
   const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
