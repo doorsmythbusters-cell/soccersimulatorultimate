@@ -10,13 +10,15 @@ function mockCommons(options: { exact?: string; hits?: string[]; redirect?: stri
     const url = new URL(String(input));
     requests.push(url.href);
     if (url.hostname === "flagcdn.com") return new Response(null, { status: 404 });
-    const title = url.searchParams.get("titles")?.replace(/^File:/, "");
-    const found = title && (title === options.exact || options.hits?.includes(`File:${title}`));
+    const titles = (url.searchParams.get("titles") ?? "").split("|").filter(Boolean);
+    const pages = Object.fromEntries(titles.map((full, i) => {
+      const title = full.replace(/^File:/, "");
+      const found = title === options.exact || options.hits?.includes(full);
+      return [String(i + 1), found ? { title: full, imageinfo: [{ url: artwork(options.redirect ?? title) }] } : { title: full, missing: "" }];
+    }));
     const body = url.searchParams.get("list") === "search"
       ? { query: { search: (options.hits ?? []).map((hit) => ({ title: hit })) } }
-      : { query: { pages: { "1": found
-        ? { imageinfo: [{ url: artwork(options.redirect ?? title) }] }
-        : { missing: "" } } } };
+      : { query: { pages } };
     return Response.json(body);
   }));
   return requests;
@@ -51,6 +53,13 @@ describe("subdivision-specific flag resolution", () => {
     const flag = await findFreeNationFlag("Adrar (Algeria)");
     expect(flag).not.toBeNull();
     expect(isPlaceholderFlag(flag ?? "")).toBe(true);
+  });
+
+  it("checks many candidate titles in one request", async () => {
+    const requests = mockCommons({ exact: "Flag of Adrar (Algeria).svg" });
+    await identifyNation("Adrar (Algeria)");
+    const lookups = requests.filter((u) => new URL(u).searchParams.has("titles"));
+    expect(lookups.length).toBeLessThanOrEqual(2);
   });
 
   it("returns a replacement for old saved parent flags after exhausting fan-made searches", async () => {

@@ -23,3 +23,5 @@
 - Combined nation rosters use the pure uniqueNations helper to collapse normalized name or ID duplicates, preferring the first built-in entry without deleting saved rows or historical IDs.
 - Continent import choices use a bundled ISO 3166-2 catalog (pycountry, country grouping from mledoze/countries); Antarctica uses explicitly labeled claim/unclaimed sectors because it has no ISO administrative subdivisions. Imports reuse authenticated nation creation sequentially and pause on errors to avoid repeated AI charges.
 - Subdivision imports and saved-flag refresh share the same regional-only resolver, including redirect checks and fallback replacement, so refresh cannot retain a parent flag when regional lookup fails.
+- Commons flag lookups batch candidate titles into one `titles=a|b|c` request and retry on 429, so refreshing thousands of saved nations stays fast and isn't rate-limited into stand-ins.
+- Refresh saved flags processes suspect rows first (subdivisions on a whole-country flag, stand-ins) so wrong flags are fixed before the long tail.

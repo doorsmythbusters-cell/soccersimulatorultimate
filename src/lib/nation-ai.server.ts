@@ -24,23 +24,52 @@ Return:
 - flagFiles: up to 6 likely Wikimedia Commons file titles for its flag, most likely first, WITHOUT the "File:" prefix, e.g. "Flag of Sealand.svg". For places with no official flag (private islands, unofficial regions, uninhabited islands) include unofficial, proposed, local, historical or fictional flags, e.g. "Flag of Little Saint James (unofficial).svg", "Proposed flag of X.svg", "Flag of X (local).svg".
 - searchTerms: 2-4 short search phrases to find its flag on Wikimedia Commons, e.g. "Little Saint James flag".`;
 
-async function commonsUrl(title: string, names?: string[]): Promise<string | null> {
-  const t = title.replace(/^File:/i, "").trim();
-  if (!t || !isFlagTitle(t)) return null;
-  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=320&redirects=1&titles=${encodeURIComponent("File:" + t)}`;
-  const r = await fetch(u, { headers: { "User-Agent": "MatchdaySimApp/1.0 (https://soccersimulatorultimate.lovable.app)" } });
-  if (!r.ok) return null;
-  const j = (await r.json()) as { query?: { pages?: Record<string, { missing?: string; imageinfo?: { thumburl?: string; url?: string }[] }> } };
-  const page = Object.values(j.query?.pages ?? {})[0];
-  if (!page || "missing" in page) return null;
-  const url = page.imageinfo?.[0]?.thumburl ?? page.imageinfo?.[0]?.url ?? null;
-  if (url && names) {
-    // Commons redirects can silently replace a regional flag with a national one.
-    const filename = decodeURIComponent(new URL(url).pathname.split("/").pop() ?? "");
-    if (!isFlagTitle(filename) || !relevantTo(filename, names)) return null;
+const UA = { "User-Agent": "MatchdaySimApp/1.0 (https://soccersimulatorultimate.lovable.app)" };
+
+/** Fetch with one polite retry when Wikimedia rate-limits us. */
+async function commonsFetch(u: string) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const r = await fetch(u, { headers: UA });
+    if (r.status !== 429 && r.status !== 503) return r;
+    await new Promise((res) => setTimeout(res, 800 * (attempt + 1)));
   }
-  return url;
+  return null;
 }
+
+type Pages = {
+  normalized?: { from: string; to: string }[];
+  redirects?: { from: string; to: string }[];
+  pages?: Record<string, { title?: string; missing?: string; imageinfo?: { thumburl?: string; url?: string }[] }>;
+};
+
+/** Resolve many Commons file titles in one request; returns the first usable one in candidate order. */
+async function commonsFirst(titles: string[], names?: string[]): Promise<string | null> {
+  const clean = [...new Set(titles.map((t) => t.replace(/^File:/i, "").trim()).filter((t) => t && isFlagTitle(t)))];
+  for (let i = 0; i < clean.length; i += 40) {
+    const chunk = clean.slice(i, i + 40);
+    const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=320&redirects=1&titles=${encodeURIComponent(chunk.map((t) => "File:" + t).join("|"))}`;
+    const r = await commonsFetch(u);
+    if (!r?.ok) continue;
+    const q = ((await r.json()) as { query?: Pages }).query ?? {};
+    const follow = (list: { from: string; to: string }[] | undefined, t: string) => list?.find((x) => x.from === t)?.to ?? t;
+    const byTitle = new Map(Object.values(q.pages ?? {}).map((p) => [p.title ?? "", p]));
+    for (const t of chunk) {
+      const page = byTitle.get(follow(q.redirects, follow(q.normalized, "File:" + t)));
+      if (!page || "missing" in page) continue;
+      const url = page.imageinfo?.[0]?.thumburl ?? page.imageinfo?.[0]?.url;
+      if (!url) continue;
+      if (names) {
+        // Commons redirects can silently replace a regional flag with a national one.
+        const filename = decodeURIComponent(new URL(url).pathname.split("/").pop() ?? "");
+        if (!isFlagTitle(filename) || !relevantTo(filename, names)) continue;
+      }
+      return url;
+    }
+  }
+  return null;
+}
+
+const commonsUrl = (title: string, names?: string[]) => commonsFirst([title], names);
 
 const GENERIC = new Set(["the", "of", "and", "island", "islands", "flag", "republic", "svg", "png", "gif", "de", "la", "del", "do", "da", "provincia", "estado", "region", "voblast"]);
 const tokens = (x: string) =>
@@ -57,23 +86,19 @@ function relevantTo(title: string, names: string[]) {
 
 async function commonsSearch(q: string, names: string[]): Promise<string | null> {
   const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=15&srsearch=${encodeURIComponent(q)}`;
-  const r = await fetch(u, { headers: { "User-Agent": "MatchdaySimApp/1.0 (https://soccersimulatorultimate.lovable.app)" } });
-  if (!r.ok) return null;
+  const r = await commonsFetch(u);
+  if (!r?.ok) return null;
   const j = (await r.json()) as { query?: { search?: { title: string }[] } };
   const hits = (j.query?.search ?? []).map((h) => h.title).filter((t) =>
     isFlagTitle(t) &&
-    /\.(svg|png|jpe?g|gif|webp)$/i.test(t) &&
+    /\.(svg|png|gif|webp)$/i.test(t) &&
     relevantTo(t, names)
   );
   // Prefer conventional flag titles, then proposed, unofficial and fan-made designs.
   const score = (title: string) =>
     /(proposed|unofficial|fan[ _-]?made|alternative)/i.test(title) ? 0 : 1;
   hits.sort((a, b) => score(b) - score(a));
-  for (const h of hits.slice(0, 8)) {
-    const url = await commonsUrl(h, names);
-    if (url) return url;
-  }
-  return null;
+  return commonsFirst(hits.slice(0, 8), names);
 }
 
 async function flagcdnOk(code: string) {
@@ -179,7 +204,7 @@ async function aiIdentify(input: string, ownFlagUrl?: string) {
 
   let flag: string | null = ownFlagUrl ?? null;
   const names = [info.name, input];
-  if (!flag) for (const f of info.flagFiles.filter((f) => relevantTo(f, names) && isFlagTitle(f))) if ((flag = await commonsUrl(f))) break;
+  if (!flag) flag = await commonsFirst(info.flagFiles.filter((f) => relevantTo(f, names)));
   if (!flag) for (const q of info.searchTerms) if ((flag = await commonsSearch(q, names))) break;
   if (!flag && info.iso2 && (await flagcdnOk(info.iso2.toLowerCase()))) flag = `https://flagcdn.com/w320/${info.iso2.toLowerCase()}.png`;
   if (!flag) flag = placeholderFlag(info.name);
@@ -242,10 +267,7 @@ async function freeIdentify(input: string, ownFlagUrl?: string) {
       ]
     : [`Flag of ${cleanName}.svg`, `Flag of ${baseName}.svg`, `Flag of the ${cleanName}.svg`, `Flag of ${cleanName}.png`];
 
-  for (const t of exact) {
-    if (flag) break;
-    flag = await commonsUrl(t, sub ? names : undefined).catch(() => null);
-  }
+  if (!flag) flag = await commonsFirst(exact, sub ? names : undefined).catch(() => null);
 
   // 4. Commons deep search: official, local, proposed and fan-made flags only
   const queries = sub

@@ -103,7 +103,10 @@ export function MenuDialog({
     let changed = 0;
     let failed = 0;
     let processed = 0;
-    const list = [...rows];
+    // Fix the obviously wrong ones first: subdivisions showing a whole-country flag, and stand-ins.
+    const suspect = (r: { name: string; flag_url: string }) =>
+      r.flag_url.startsWith("data:") || (/\(.+\)$/.test(r.name) && /flagcdn\.com\/w320\/[a-z]{2}\.png$/.test(r.flag_url));
+    const list = [...rows].sort((a, b) => Number(suspect(b)) - Number(suspect(a)));
     const BATCH = 6;
     for (let i = 0; i < list.length; i += BATCH) {
       if (stopImport.current) break;

@@ -39,7 +39,7 @@ export const refreshCustomNationFlag = createServerFn({ method: "POST" })
     const found = await findFreeNationFlag(row.name);
     // Replace photos, maps and symbols even when no better flag exists.
     const flagUrl = found ?? (isFlagAssetUrl(row.flag_url) ? null : placeholderFlag(row.name));
-    if (!flagUrl || flagUrl === row.flag_url || (isPlaceholderFlag(flagUrl) && isPlaceholderFlag(row.flag_url))) return { changed: false, flagUrl: row.flag_url };
+    if (!flagUrl || flagUrl === row.flag_url) return { changed: false, flagUrl: row.flag_url };
     const { error } = await context.supabase.from("custom_nations").update({ flag_url: flagUrl }).eq("id", data.id).eq("user_id", context.userId);
     if (error) throw new Error(error.message);
     return { changed: true, flagUrl };
